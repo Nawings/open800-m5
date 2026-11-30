@@ -51,7 +51,7 @@ li{margin:3px 0}
 <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
   <canvas id="view" aria-label="Большой блок на плите салазок и варианты запора эксцентриком"></canvas>
-  <div class="badge"><h1>Запор салазок</h1><span>большой блок 120 × 186, 18 мм от стенки · плита в кармане спинки · варианты запора · мм</span></div>
+  <div class="badge"><h1>Запор салазок</h1><span>клин + скрытая защёлка — настоящие детали пробы 2 (как печатаются) · остальные варианты — наброски · мм</span></div>
   <div class="tools" role="group" aria-label="Вариант и действие">
     <button type="button" data-v="6" aria-pressed="true">Клин + скрытая защёлка</button>
     <button type="button" data-v="4" aria-pressed="false">Винт снизу</button>
@@ -266,8 +266,17 @@ const knurl=()=>{const k=new T.Group();const c=new T.Mesh(new T.CylinderGeometry
 let REL='btn';
 function rad(d){return d*Math.PI/180;}
 // ---------- состояние ----------
+// ---------- «Клин + скрытая защёлка»: настоящие детали пробы 2 (те же модели, что печатаются) — вместо наброска (30.11) ----------
+const PR=new T.Group();PR.visible=false;scene.add(PR);const PRB=new T.Group();PR.add(PRB);
+const prM={plate:M(0x3f7fbf),back:M(0x2f5d8a,{transparent:true,opacity:0.35,depthWrite:false}),latch:M(0xd04a2a),button:M(0xf0a030)};
+const prL={plate:'плита салазок (кусок пробы): два коротких Т-упора — под головкой скос 4° (клин), зубчатая рейка храповика; к стенке — 2 винта М3',
+  back:'спинка блока (кусок пробы): карман под плиту, узкие пазы и широкие окна упоров, канал рейки, гнездо защёлки и кнопки',
+  latch:'вставка защёлки: рамка, пружина-«змейка» и язычок с зубом — язычок ходит вбок и цепляет зубья рейки',button:'кнопка Ø 9,6 мм, выступает снизу на 3 мм: нажать — толкатель уводит язычок из зубьев'};
+const PRG={};const prL2=new T.STLLoader(),prB=t=>{const x=atob(t.trim()),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u.buffer;};
+['plate','back','latch','button','latch_open','button_open'].forEach(k=>fetch('stl/'+k+'.txt').then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{const g=prL2.parse(prB(t));g.computeVertexNormals();const b=k.replace('_open','');
+  const m=new T.Mesh(g,prM[b]);m.userData.label=prL[b]+(k.endsWith('_open')?' — кнопка нажата':'');PRG[k]=m;(k==='plate'?PR:PRB).add(m);}).catch(()=>{}));
 let v=1,open=0,lift=0,tOpen=0,tLift=0,glass=false;
-function setV(n){v=n;if(n===6){camera.position.set(230,-30,170);controls.target.set(0,45,6);}else{camera.position.set(300,10,400);controls.target.set(0,55,10);}$('rBtn').hidden=$('rClip').hidden=n!==6;if((n===6)!==glass)$('aGlass').onclick();Object.entries(V).forEach(([k,o])=>{o.g.visible=(+k===n);o.parts.forEach(p=>p.visible=(+k===n));});document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===n)));setAct(0);}
+function setV(n){v=n;PR.visible=n===6;plate.visible=block.visible=n!==6;if(n===6){camera.position.set(150,110,230);controls.target.set(0,40,6);}else{camera.position.set(300,10,400);controls.target.set(0,55,10);}$('rBtn').hidden=$('rClip').hidden=n!==6;if((n===6)!==glass)$('aGlass').onclick();Object.entries(V).forEach(([k,o])=>{o.g.visible=(+k===n);o.parts.forEach(p=>p.visible=(+k===n));});if(V[6])V[6].g.visible=false;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===n)));setAct(0);}
 function setAct(s){tOpen=s>=1?1:0;tLift=s>=2?1:0;$('aClose').setAttribute('aria-pressed',String(s===0));$('aOpen').setAttribute('aria-pressed',String(s===1));$('aLift').setAttribute('aria-pressed',String(s===2));}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setV(+b.dataset.v)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{setV(+b.dataset.go);stage.scrollIntoView({behavior:'smooth',block:'start'});}));
@@ -285,7 +294,7 @@ canvas.addEventListener('pointerleave',()=>tip.style.display='none');
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',size);size();
 (function loop(){open+=(tOpen-open)*0.12;lift+=((tOpen>0.5?tLift:0)-lift)*0.08;
-  V[v].anim(open,lift);block.position.set(0,lift*18,lift>0.5?(lift-0.5)*2*60:0);
+  V[v].anim(open,lift);block.position.set(0,lift*18,lift>0.5?(lift-0.5)*2*60:0);if(v===6){const op=open>0.5;['latch','button'].forEach(k=>{if(PRG[k])PRG[k].visible=!op;if(PRG[k+'_open'])PRG[k+'_open'].visible=op;});PRB.position.set(0,lift*18,lift>0.5?(lift-0.5)*2*40:0);prM.back.opacity=glass?0.35:1;prM.back.transparent=glass;prM.back.depthWrite=!glass;}
   controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);})();
 })();
 </script>
