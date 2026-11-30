@@ -245,7 +245,7 @@ code{font-family:var(--f-mono);font-size:12px}
     <div class="tbl"><table class="parts"><tbody>
       <tr><td>Карбоновая трубка 25 × 23 мм, 0,75 м</td><td>вынос: нужно 727 мм от дна до дна гнёзд</td></tr>
       <tr><td>Карбоновая трубка 4 × 3 мм, 0,35 м</td><td>плечо пера и плечо противовеса</td></tr>
-      <tr><td>Карбоновый пруток Ø3 мм, 3 × 38 мм</td><td>спицы чашек</td></tr>
+      <tr><td>Карбоновая трубка 4 × 3 мм (та же, что плечо), 3 × 38 мм</td><td>спицы чашек (решение 30.11: одна трубка на всё)</td></tr>
       <tr><td>Подшипники 683 3 × 7 × 3 мм, полностью керамические ZrO₂, сепаратор PTFE</td><td>4 шт.: по 2 на ось флюгера и ось чашек; сверить толщину 3 мм</td></tr>
       <tr><td>Пруток Ø3 мм, нержавейка A4 (316)</td><td>2 оси, по 60 мм; магнит к прутку прилипать не должен</td></tr>
       <tr><td>Термовставка М2,5, длина 4, наружный Ø3,5</td><td>16 шт.</td></tr>
@@ -1312,7 +1312,7 @@ function buildCups(){
   const mg=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.5,20),M(0x9b2335,{metalness:0.5}));mg.position.y=16.95;cupR.add(lab(mg,'магнит 6 × 2,5 мм на оси чашек: снаружи, под окном; до MT6701 ≈ 1,8 мм'));
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(12,12,12,28),cm);hub.position.y=YH;cupR.add(lab(hub,'ступица чашек: ASA, на оси держится установочным винтом М3 в лыску'));
   for(let i=0;i<3;i++){const h=new THREE.Group();h.rotation.y=i*2*Math.PI/3;cupR.add(h);
-    h.add(lab(rod(V(12,YH,0),V(R,YH,0),1.5,carb,10),'спица: карбоновый пруток Ø3'));
+    h.add(lab(rod(V(12,YH,0),V(R,YH,0),2,carb,10),'спица: карбоновая трубка 4 × 3 — та же, что плечо флюгера'));
     let cup;
     if(CP.shape==='cone'){cup=new THREE.Mesh(new THREE.ConeGeometry(d/2,d/2,32,1,true),cm);cup.rotation.x=-Math.PI/2;}
     else{cup=new THREE.Mesh(new THREE.SphereGeometry(d/2,28,14,Math.PI,Math.PI),cm);}
