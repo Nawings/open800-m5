@@ -1205,8 +1205,8 @@ function tubeJoint(parent,zs,flat,tubeZ0,tubeZ1,tubeEx,spacerEx,tubeLabel,tubeMa
     add(rod(V(0,-11.4,z),V(0,11.4,z),4,al,20),parent,V(0,0,spacerEx),'распорка внутри трубки: не даёт смять трубку при затяжке, '+n);});
 }
 const padG=at_pad();root.add(padG);
-add(cylZ(6.3,-8,3,M(0x1c1d22),24),padG,V(0,0,62),'гермоввод PG7: кабель из трубки в капсулу');
-tubeJoint(padG,[18,38],15.5,3,700,135,70,'труба выноса AISI 316L 25 × 1: входит в гнездо на 45 мм, съёмная; длина ≈ 0,74 м до приёмной трубы сварного узла на мачте; здесь полупрозрачная — видно кабель внутри',M(0xc9ced3,{metalness:0.5,roughness:0.3,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide}));   /*bme-top*/ /*boom-cable*/
+add(cylZ(6.3,-6,17.5,M(0x1c1d22),24),padG,V(0,0,62),'гермоввод PG7: кабель из трубы в капсулу; колпачок с уплотнением — в трубе, выступает в неё на ≈ 17,5 мм, поэтому первый болт выноса — дальше, в 24 мм от дна гнезда');add(cylZ(10.4,-5,-1,M(0x1c1d22),6),padG,V(0,0,40),'гайка гермоввода PG7 (шестигранник 18): внутри капсулы, в углублении Ø22 — стенка под ней 4 мм, гайка навинчивается полностью');
+tubeJoint(padG,[27,41],15.5,3,700,135,70,'труба выноса AISI 316L 25 × 1: входит в гнездо на 45 мм, съёмная; длина ≈ 0,74 м до приёмной трубы сварного узла на мачте; здесь полупрозрачная — видно кабель внутри',M(0xc9ced3,{metalness:0.5,roughness:0.3,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide}));   /*bme-top*/ /*boom-cable*/
 // ---------- кабель внутри выноса (в системе гермоввода: z — вдоль трубы к мачте, −x — вниз, к дну трубы) ----------
 {const cabM=M(0x2b2d31,{roughness:0.7}),mainM=M(0x4a4f57,{roughness:0.7}),tube=(pts,r,m)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],p[2])),false,'centripetal'),96,r,10,false),m);
   add(tube([[0,0,-8],[0,0,3],[-5,0,12],[-9,0,26],[-9,0,300],[-9,0,578]],2.25,cabM),padG,V(0,0,0),'кабель 8 жил в экране, Ø4,5, внутри выноса по дну трубы: 4 жилы — кабель мачты, 4 — BME280; от гермоввода PG7 до будки у мачты');
