@@ -112,7 +112,7 @@ const OWNER='Nawings',REPO='open800-m5',BR='main',DATA='zakupki/data.json',PH='z
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
 const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BR+'/';
 const MAXPH=5;
-const SECS=[['cockpit','Блок в кокпите — модули'],['pcb','Плата кокпита — мелкие детали'],['case','Корпус F1C и салазки'],['reserve','Резервный блок'],['top','Топ мачты, флюгер, кронштейн'],['cable','Кабели и разъёмы'],['boards','Платы на заказ'],['extra','Куплено, но больше не нужно'],['other','Прочее']];
+const SECS=[['cockpit','Блок в кокпите — модули'],['pcb','Плата кокпита — мелкие детали'],['case','Корпуса блоков и крепление'],['reserve','Резервный блок'],['top','Топ мачты, флюгер, кронштейн'],['cable','Кабели и разъёмы'],['boards','Платы на заказ'],['extra','Куплено, но больше не нужно'],['other','Прочее']];
 const SECN=Object.fromEntries(SECS);
 const ST={buy:'Купить',ordered:'Заказано',arrived:'Пришло',skip:'Не покупаем'};
 let D=null,sha=null,token=null,filter='all',q='',photoFor=null,queue=Promise.resolve(),fresh={};
