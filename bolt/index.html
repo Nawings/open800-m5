@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полый болт блока</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#edf1f3;--surface:#fff;--ink:#14202b;--muted:#536373;--line:#d3dbe1;--accent:#0d6b78;
+  --wall:#cdb98f;--wallh:#a58e5c;--block:#2f5d8a;--plate:#6f9fd0;--bolt:#7d8b98;--washer:#e08a1e;--nut:#e8b923;--gasket:#3a3f45;--cable:#1d232a;--conn:#f4f4f2;--connb:#5b6670;--board:#2e8b57;--rec:#e7f4f2;--recb:#0d6b78}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151b;--surface:#162029;--ink:#e2e9ee;--muted:#93a3b0;--line:#27343f;--accent:#4db6c2;
+  --wall:#8a7a58;--wallh:#6b5d40;--block:#4a7db0;--plate:#7fb0e0;--bolt:#9aa8b4;--cable:#d8dee3;--conn:#cfd6db;--connb:#9aa8b4;--board:#3fae72;--rec:#12302f;--recb:#4db6c2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151b;--surface:#162029;--ink:#e2e9ee;--muted:#93a3b0;--line:#27343f;--accent:#4db6c2;
+  --wall:#8a7a58;--wallh:#6b5d40;--block:#4a7db0;--plate:#7fb0e0;--bolt:#9aa8b4;--cable:#d8dee3;--conn:#cfd6db;--connb:#9aa8b4;--board:#3fae72;--rec:#12302f;--recb:#4db6c2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Onest",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 16px 56px;display:grid;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.home{padding:8px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--ink);font:600 13px "Onest",sans-serif;text-decoration:none}
+.home:hover,.home:focus-visible{background:var(--accent);color:#fff;outline:none}
+h1{font:500 26px/1.25 "Unbounded","Arial Black",sans-serif;margin:0}
+h2{font:500 19px/1.3 "Unbounded","Arial Black",sans-serif;margin:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 18px 20px;display:grid;gap:12px}
+.card.rec{border:2px solid var(--recb)}
+.badge{display:inline-block;font:600 12px "Onest",sans-serif;padding:2px 8px;border-radius:999px;background:var(--rec);color:var(--recb);border:1px solid var(--recb);vertical-align:3px;margin-left:6px}
+.row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:"Onest",system-ui,sans-serif;fill:var(--ink)}
+.lbl{font-size:13px}.lbls{font-size:11.5px;fill:var(--muted)}.lblb{font-size:13px;font-weight:600}
+.steps{margin:0;padding-left:22px;display:grid;gap:4px}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:14px}
+.fact b{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+.tw{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Блок на полом болте: 3 варианта разъёма</h1><a class="home" href="../">← Главное меню</a></div>
+  <p>Общее у всех трёх вариантов (решение 02.12): блок надевают на пазы и опускают на 18 мм. Из спинки блока назад выходит <b>полый болт</b>, внутри него идёт кабель. Болт проходит сквозь <b>прорезь</b> в плите и стенке рубки (15 мм). Изнутри каюты на болт надеваются прокладка, <b>крупная шайба</b> и <b>гайка</b>. Шайба закрывает прорезь, поэтому вода в каюту не идёт.</p>
+  <p>Варианты отличаются только тем, <b>где разъединяется кабель</b>, когда блок снимают. От этого зависит толщина болта и размер прорези в стенке.</p>
+  <div class="legend">
+    <span><i style="background:var(--block)"></i>внешний блок</span><span><i style="background:var(--plate)"></i>плита с пазами</span>
+    <span><i style="background:var(--wall)"></i>стенка рубки 15 мм</span><span><i style="background:var(--bolt)"></i>полый болт</span>
+    <span><i style="background:var(--washer)"></i>шайба</span><span><i style="background:var(--nut)"></i>гайка</span>
+    <span><i style="background:var(--cable)"></i>кабель 10 жил (используются 8)</span><span><i style="background:var(--board)"></i>основная плата</span>
+  </div>
+  <p class="muted">Схемы — вид сбоку в разрезе через стенку, не в масштабе; размеры болта, прорези и шайбы — подписаны. Справа — вид из каюты: прорезь в стенке (пунктир) и шайба поверх неё.</p>
+  <div id="vars"></div>
+
+  <section class="card">
+    <h2>Длина кабеля и толщина жил</h2>
+    <p><b>Толстые жилы сигналам не помогут.</b> Толщина жилы влияет только на падение напряжения питания. Для питания тонких жил хватает: на 3 м блок теряет ≈ 0,2 В из 5 В, стабилизатор в блоке это выравнивает.</p>
+    <p>Сигналы экрана и кнопок портит не сопротивление, а <b>ёмкость</b> между жилами: чем длиннее кабель, тем сильнее «заваливаются» фронты сигнала. У толстого кабеля ёмкость такая же или больше. Помогает другое:</p>
+    <ul class="steps">
+      <li><b>до ≈ 3 м</b> — тот же кабель 10 жил в экране: в прошивке замедлить сигналы (экрану на электронных чернилах скорость не нужна), на основной плате поставить подтягивающие резисторы посильнее. Проверить на столе с кабелем нужной длины до того, как вешать на лодку;</li>
+      <li><b>дальше 3 м</b> — нужен усилитель шины на обоих концах кабеля или свой маленький процессор в блоке с линией RS-485, как у мачты. Это переделка блоков — лучше выбрать место основной платы ближе.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Сравнение</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Вариант</th><th>Где разъединять</th><th>Болт</th><th>Прорезь в стенке</th><th>Шайба</th><th>Снять блок</th><th>Докупить</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table></div>
+    <p><b>Совет: вариант 1.</b> Разъединяется прямо за стенкой, в каюте, двумя маленькими разъёмами. Болт средний, прорезь в стенке небольшая, детали — копеечные. Вариант 2 удобнее одним разъёмом, но болт и дырка в стенке заметно больше. Вариант 3 без разъёмов, но снимать блок долго, особенно если основная плата далеко.</p>
+  </section>
+</main>
+<script>
+const V=[
+ {n:1,rec:true,title:'Два маленьких разъёма за стенкой',od:27,bore:16,thread:'М27',washer:75,
+  where:'за стенкой, в каюте',conn:'2 разъёма «провод — провод» на 4 контакта (JST SM 4P), вилка ≈ 12 × 7 мм',
+  steps:['Разъединить 2 разъёма за стенкой.','Открутить гайку, снять шайбу.','Поднять блок на 18 мм и снять — вилки по одной проходят сквозь болт.'],
+  buy:'2 пары JST SM 4P — копейки',remove:'2 разъёма + гайка'},
+ {n:2,title:'Один круглый разъём за стенкой',od:36,bore:21,thread:'М36',washer:90,
+  where:'за стенкой, в каюте',conn:'1 круглый разъём GX16 на 10 контактов, вилка Ø ≈ 19 мм',
+  steps:['Открутить гайку разъёма GX16 и разъединить его.','Открутить гайку болта, снять шайбу.','Поднять блок на 18 мм и снять — вилка проходит сквозь болт.'],
+  buy:'пара GX16-10 — ≈ 200–400 ₽',remove:'1 разъём + гайка'},
+ {n:3,title:'Без разъёма — кабель целиком до платы',od:20,bore:11,thread:'М20',washer:65,
+  where:'на основной плате',conn:'нет: кабель идёт до платы и включается в разъём XH-10 на ней',
+  steps:['На основной плате вынуть иглой 10 обжатых контактов из колодки XH-10.','Вытянуть весь кабель от платы до стенки.','Открутить гайку, снять шайбу, поднять блок и снять вместе с кабелем.'],
+  buy:'ничего',remove:'10 контактов + весь кабель + гайка'}];
+const TR=18, K=2;   // ход клина, мм; масштаб болта и стенки на схеме, px на мм
+function section(p){
+  const cy=170,R=p.od/2*K,B=p.bore/2*K,wx=318,wt=15*K,slotTop=cy-R-TR*K-2,slotBot=cy+R+2;
+  const wr=p.washer/2*K>140?140:p.washer/2*K, nutR=Math.round(p.od*0.78)*K/1.6;
+  const bx0=286,bx1=wx+wt+52;
+  let s=`<svg viewBox="0 0 760 340" role="img" aria-label="Вариант ${p.n}: разрез через стенку">`;
+  s+=`<defs><pattern id="h${p.n}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--wall)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--wallh)" stroke-width="2"/></pattern></defs>`;
+  s+=`<text x="150" y="22" class="lblb">снаружи (кокпит)</text><text x="${wx+wt+20}" y="22" class="lblb">каюта</text>`;
+  s+=`<rect x="96" y="44" width="${bx0-96+4}" height="252" rx="12" fill="var(--block)"/><text x="112" y="70" class="lbl" style="fill:#fff">внешний блок</text>`;
+  s+=`<rect x="${wx-10}" y="36" width="10" height="${slotTop-36}" fill="var(--plate)"/><rect x="${wx-10}" y="${slotBot}" width="10" height="${304-slotBot}" fill="var(--plate)"/>`;
+  s+=`<rect x="${wx}" y="0" width="${wt}" height="${slotTop}" fill="url(#h${p.n})"/><rect x="${wx}" y="${slotBot}" width="${wt}" height="${340-slotBot}" fill="url(#h${p.n})"/>`;
+  s+=`<text x="${wx+wt+40}" y="${slotTop+4}" class="lbls">← прорезь в стенке: ход блока 18 мм</text>`;
+  s+=`<rect x="${bx0}" y="${cy-R}" width="${bx1-bx0}" height="${2*R}" fill="var(--bolt)"/>`;
+  for(let x=wx+wt+2;x<bx1-2;x+=5)s+=`<line x1="${x}" y1="${cy-R}" x2="${x+3}" y2="${cy-R+4}" stroke="var(--ink)" stroke-opacity=".35"/><line x1="${x}" y1="${cy+R}" x2="${x+3}" y2="${cy+R-4}" stroke="var(--ink)" stroke-opacity=".35"/>`;
+  s+=`<rect x="${bx0}" y="${cy-B}" width="${bx1-bx0}" height="${2*B}" fill="var(--surface)" stroke="var(--bolt)"/>`;
+  s+=`<rect x="${wx+wt}" y="${cy-wr+3}" width="3" height="${2*wr-6}" fill="var(--gasket)"/><rect x="${wx+wt+3}" y="${cy-wr}" width="8" height="${2*wr}" fill="var(--washer)"/>`;
+  s+=`<rect x="${wx+wt+11}" y="${cy-nutR}" width="20" height="${2*nutR}" fill="var(--nut)"/>`;
+  // кабель внутри блока и болта
+  s+=`<path d="M150 230 C190 230 200 ${cy} 240 ${cy} L${bx1+18} ${cy}" fill="none" stroke="var(--cable)" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<rect x="610" y="112" width="140" height="120" rx="8" fill="var(--board)"/><text x="680" y="138" class="lbl" text-anchor="middle" style="fill:#fff">основная плата</text><text x="680" y="206" class="lbls" text-anchor="middle" style="fill:#e8fff2">где угодно в лодке;</text><text x="680" y="221" class="lbls" text-anchor="middle" style="fill:#e8fff2">длина кабеля — ниже</text>`;
+  const plug=(x,y,w,h)=>`<rect x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="2" fill="var(--conn)" stroke="var(--connb)"/>`;
+  if(p.n===1){
+    s+=`<path d="M${bx1+18} ${cy} C${bx1+40} ${cy} ${bx1+40} ${cy-14} ${bx1+60} ${cy-14} L452 ${cy-14} M${bx1+18} ${cy} C${bx1+40} ${cy} ${bx1+40} ${cy+14} ${bx1+60} ${cy+14} L452 ${cy+14}" fill="none" stroke="var(--cable)" stroke-width="3"/>`;
+    s+=plug(452,cy-14,16,12)+plug(469,cy-14,16,12)+plug(452,cy+14,16,12)+plug(469,cy+14,16,12);
+    s+=`<path d="M485 ${cy-14} C505 ${cy-14} 505 ${cy} 525 ${cy} M485 ${cy+14} C505 ${cy+14} 505 ${cy} 525 ${cy} L610 ${cy}" fill="none" stroke="var(--cable)" stroke-width="3"/>`;
+    s+=`<text x="470" y="${cy-34}" class="lblb" text-anchor="middle">разъединять здесь</text><text x="470" y="${cy+44}" class="lbls" text-anchor="middle">2 × JST SM на 4 контакта</text>`;
+  }else if(p.n===2){
+    s+=`<line x1="${bx1+18}" y1="${cy}" x2="448" y2="${cy}" stroke="var(--cable)" stroke-width="5"/>`;
+    s+=`<rect x="448" y="${cy-19}" width="26" height="38" rx="6" fill="var(--conn)" stroke="var(--connb)"/><rect x="474" y="${cy-22}" width="14" height="44" rx="3" fill="var(--bolt)"/><rect x="488" y="${cy-19}" width="26" height="38" rx="6" fill="var(--conn)" stroke="var(--connb)"/>`;
+    s+=`<line x1="514" y1="${cy}" x2="610" y2="${cy}" stroke="var(--cable)" stroke-width="5"/>`;
+    s+=`<text x="481" y="${cy-34}" class="lblb" text-anchor="middle">разъединять здесь</text><text x="481" y="${cy+44}" class="lbls" text-anchor="middle">GX16, 10 контактов, Ø ≈ 19</text>`;
+  }else{
+    s+=`<line x1="${bx1+18}" y1="${cy}" x2="620" y2="${cy}" stroke="var(--cable)" stroke-width="5"/>`;
+    s+=`<rect x="620" y="${cy-10}" width="60" height="20" rx="2" fill="var(--conn)" stroke="var(--connb)"/>`;
+    s+=`<text x="520" y="${cy-34}" class="lblb" text-anchor="middle">разъединять на плате:</text><text x="520" y="${cy-18}" class="lbls" text-anchor="middle">XH-10, 10 контактов иглой</text>`;
+  }
+  s+=`<text x="${wx+wt+6}" y="332" class="lbls">← стенка 15 мм</text>`;
+  s+=`<text x="${wx-16}" y="${cy-R-10}" class="lbl" text-anchor="end" style="fill:#fff">болт ${p.thread}, внутри Ø${p.bore} →</text>`;
+  s+=`<text x="${wx+wt+16}" y="${cy+wr+16 > 320 ? 320 : cy+wr+16}" class="lbls">шайба Ø${p.washer} + гайка</text>`;
+  return s+`</svg>`;
+}
+function inside(p){
+  const k=1.5,cx=100,cy=125,R=p.od/2*k,W=(p.od+1)*k,H=(p.od+1+TR)*k,wr=p.washer/2*k;
+  let s=`<svg viewBox="0 0 200 230" role="img" aria-label="Вариант ${p.n}: вид из каюты">`;
+  s+=`<rect x="0" y="0" width="200" height="200" fill="var(--wall)" rx="6"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${wr}" fill="var(--washer)" fill-opacity=".9"/>`;
+  s+=`<rect x="${cx-W/2}" y="${cy+W/2-H}" width="${W}" height="${H}" rx="${W/2}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R*0.62}" fill="var(--nut)"/><circle cx="${cx}" cy="${cy}" r="${p.bore/2*k}" fill="var(--surface)"/>`;
+  s+=`<text x="100" y="218" class="lbls" text-anchor="middle">прорезь ${p.od+1} × ${p.od+1+TR} мм, шайба Ø${p.washer}</text>`;
+  return s+`</svg>`;
+}
+const box=document.getElementById('vars');
+for(const p of V){
+  const c=document.createElement('section');c.className='card'+(p.rec?' rec':'');
+  c.innerHTML=`<h2>Вариант ${p.n}. ${p.title}${p.rec?'<span class="badge">рекомендую</span>':''}</h2>
+  <div class="facts"><span class="fact"><b>Разъединять:</b> ${p.where}</span><span class="fact"><b>Болт:</b> ${p.thread}, внутри Ø${p.bore}</span><span class="fact"><b>Прорезь в стенке:</b> ${p.od+1} × ${p.od+1+TR} мм</span><span class="fact"><b>Шайба:</b> Ø${p.washer}</span></div>
+  <div class="row"><div>${section(p)}</div><div>${inside(p)}</div></div>
+  <p><b>Разъём:</b> ${p.conn}.</p>
+  <div><b>Как снять блок:</b><ol class="steps">${p.steps.map(t=>'<li>'+t+'</li>').join('')}</ol></div>`;
+  box.appendChild(c);
+  document.getElementById('cmp').insertAdjacentHTML('beforeend',`<tr><td><b>${p.n}</b>${p.rec?' (совет)':''}</td><td>${p.where}</td><td>${p.thread}, Ø${p.bore} внутри</td><td>${p.od+1} × ${p.od+1+TR} мм</td><td>Ø${p.washer}</td><td>${p.remove}</td><td>${p.buy}</td></tr>`);
+}
+</script>
+</body>
+</html>
