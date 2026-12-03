@@ -1117,7 +1117,7 @@ const STLS=[
  ['cup_hub',grp([0,0,-38]),AS,V(0,0,-110),'ступица чашек: ASA, на оси держится установочным винтом М3 в лыску, съёмная; 3 ложа спиц с воротниками-конусами — карбоновая трубка 4 × 3 на штырь, вклеена на 12 мм'],
 ];
 for(let a=0;a<3;a++){const g=grp([0,0,0],[0,0,a*120]);root.add(g);const g2=grp([60,-9,-32],[-90,0,0]);g.add(g2);
-  STLS.push(['cup',g2,AS,V(32*Math.cos(a*120*D),32*Math.sin(a*120*D),-110),'чашка '+(a+1)+' из 3: ASA, конус 90°, Ø50, стенка 0,8; спица — карбоновая трубка 4 × 3 на штырь, вклеена в конусный прилив на 18 мм']);}
+  STLS.push(['cup',g2,AS,V(32*Math.cos(a*120*D),32*Math.sin(a*120*D),-110),'чашка '+(a+1)+' из 3: ASA, конус 90°, Ø50, стенка 0,8; спица — карбоновая трубка 4 × 3 вклеена в конусный прилив на 18 мм (паз каплей, без штыря)']);}
 const b64=s=>{const bin=atob(s.replace(/\s+/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;};
 const loader=new THREE.STLLoader();let loaded=0;
 STLS.forEach(([name,g,col,ex,label,clip])=>{
