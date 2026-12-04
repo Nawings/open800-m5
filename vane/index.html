@@ -1240,7 +1240,9 @@ function buildVane(R){
   vaneG.add(lab(rod(V(0,0.5,0),V(0,37,0),1.5,M(0xb8bcc2,{metalness:0.8,roughness:0.3})),'ось Ø3 мм: нержавейка A4 — стойкая к морской воде и немагнитная, чтобы не искажать поле магнита'));
   const cup=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,4.5,24),asa);cup.position.y=-0.45;vaneG.add(lab(cup,'печатный стаканчик магнита на конце оси'));
   const mag=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2.5,24),M(0x9b2335,{metalness:0.5}));mag.position.y=-1.15;vaneG.add(lab(mag,'магнит 6 × 2,5 мм, диаметральный: снаружи, над окном крышки; до AS5600 ≈ 1,8 мм'));
-  const hub=new THREE.Mesh(GEO.vane_hub||new THREE.BufferGeometry(),asa);hub.rotation.x=-Math.PI/2;hub.position.y=4;vaneG.add(lab(hub,'ступица-колокол: ASA, накрывает башенку с подшипниками, открыта только вниз; на оси держится установочным винтом М3 в лыску'));
+  const hub=new THREE.Mesh(GEO.vane_hub||new THREE.BufferGeometry(),asa);hub.rotation.x=Math.PI/2;hub.position.y=41;   // vane_hub.txt выгружен колоколом вверх (z 0 = верх сердечника 37): переворот, низ юбки на y = 4
+  const arm=new THREE.Mesh(GEO.vane_arm||new THREE.BufferGeometry(),asa);arm.rotation.y=-Math.PI/2;arm.position.set(24,AY,0);vaneG.add(lab(arm,'плечо флюгера: ASA, стержень Ø9 × 48, вклеен в сердечник ступицы (04.12); в его ложа входят трубки пера и противовеса'));   // vane_arm.txt стоя, противовес (x = +24) на z 0
+  vaneG.add(lab(hub,'ступица-колокол: ASA, накрывает башенку с подшипниками, открыта только вниз; на оси держится установочным винтом М3 в лыску'));
   vaneG.add(lab(rod(V(-10,AY,0),V(-(rLE+cm*0.6),AY,0),2,carbon),'плечо: карбоновая трубка 4 × 3 мм, ≈ 8,5 г/м. Внутри пера работает как лонжерон'));
   vaneG.add(lab(rod(V(10,AY,0),V(Math.max(rcw-18,12),AY,0),2,carbon),'короткое плечо противовеса'));
   const nb=new THREE.Mesh(GEO.nose_body||new THREE.BufferGeometry(),M(0x3a3e45));nb.position.set(rcw-17,AY,0);nb.rotation.y=Math.PI/2;vaneG.add(lab(nb,'носик-противовес Ø20 × 56: цилиндр и конус к острию, внутри '+fx(R.mcw,0)+' г ('+CW[P.cw].n+'); смотрит туда, откуда дует'));
@@ -1476,7 +1478,7 @@ if(hasThree){
 }
 
 update(true);applyBg();resize();
-loadStl('vane_hub',g=>{GEO.vane_hub=g;if(R)buildVane(R);});
+loadStl('vane_hub',g=>{GEO.vane_hub=g;if(R)buildVane(R);});loadStl('vane_arm',g=>{GEO.vane_arm=g;if(R)buildVane(R);});
 loadStl('nose_body',g=>{GEO.nose_body=g;if(R)buildVane(R);});
 loadStl('nose_cap',g=>{GEO.nose_cap=g;if(R)buildVane(R);});
 let last=performance.now();

@@ -1588,7 +1588,9 @@ header(as,'AS',['SDA','SCL','VCC','GND'],-0.00421,0.01093,P254,0,-1);header(as,'
 // флюгер: ступица, плечо, перо 60 × 175, носик-противовес
 const vaneG=new THREE.Group();
 (function(){
-  const AY=0.111,s=mmG();vaneG.add(s);const hub=stl('vane_hub',M(0x444a52,{roughness:0.55}));hub.position.z=80;s.add(lab(hub,'ступица-колокол: ASA, накрывает башенку с подшипниками, открыта только вниз; на оси держится установочным винтом М3 в лыску'));
+  const AY=0.111,s=mmG();vaneG.add(s);const hub=stl('vane_hub',M(0x444a52,{roughness:0.55}));hub.rotation.x=Math.PI;hub.position.z=117;   // vane_hub.txt выгружен колоколом вверх: переворот, низ юбки на z = 80
+  const arm=stl('vane_arm',M(0x444a52,{roughness:0.55}));arm.rotation.y=-Math.PI/2;arm.position.set(24,0,111);s.add(lab(arm,'плечо флюгера: ASA, стержень Ø9 × 48, вклеен в сердечник ступицы на эпоксидку (04.12)'));
+  s.add(lab(hub,'ступица-колокол: ASA, накрывает башенку с подшипниками, открыта только вниз; на оси держится установочным винтом М3 в лыску'));
   vaneG.add(lab(rod(V(-0.010,AY,0),V(-0.325,AY,0),0.002,carbon,10),'плечо: карбоновая трубка 4 × 3 мм, 280 мм до ¼ хорды пера'));
   vaneG.add(lab(rod(V(0.010,AY,0),V(0.033,AY,0),0.002,carbon,10),'короткое плечо противовеса'));
   const nb=stl('nose_body',M(0x3a3e45,{roughness:0.5}));nb.position.set(38,0,111);nb.rotation.y=Math.PI/2;s.add(lab(nb,'носик-противовес Ø20 × 56: цилиндр и конус к острию, внутри свинцовая дробь на эпоксидке; смотрит туда, откуда дует'));
@@ -1614,7 +1616,10 @@ const cupG=new THREE.Group();
   cupG.add(lab(rod(V(0,0.0157,0),V(0,0.0182,0),0.003,M(0x9b2335,{metalness:0.5}),18),'магнит оси чашек: снаружи, под окном колодца; до MT6701 ≈ 1,8 мм'));
   for(let i=0;i<3;i++){const h=new THREE.Group();h.rotation.y=i*2*Math.PI/3;
     h.add(lab(rod(V(0.005,-0.032,0),V(0.0429,-0.032,0),0.002,carbon,10),'спица: карбоновая трубка 4 × 3 (та же, что плечо флюгера)'));
-    const c=mmG();const m=stl('cup',M(0x2a2d33,{side:THREE.DoubleSide,roughness:0.5}));m.position.set(60,-9,-32);m.rotation.x=-Math.PI/2;c.add(lab(m,'чашка: конус 90°, Ø50, радиус 60 мм'));h.add(c);
+    const c=mmG();const m=stl('cup',M(0x2a2d33,{side:THREE.DoubleSide,roughness:0.5}));m.position.set(60,-9,-32);m.rotation.x=-Math.PI/2;c.add(lab(m,'чашка: конус 90°, Ø50, радиус 60 мм; прилив спицы — отдельная деталь (04.12)'));
+    const sg=new THREE.Object3D();sg.position.set(60,-9,-32);sg.rotation.x=-Math.PI/2;const sg2=new THREE.Object3D();sg2.position.set(0,0,9);sg2.rotation.y=Math.PI/2;sg.add(sg2);const sl=stl('cup_sleeve',M(0x2a2d33,{roughness:0.5}));sl.position.z=-38.5;sg2.add(lab(sl,'прилив спицы: ASA, отдельная деталь, приклеен ацетоном на конус чашки; ложе трубки 18 мм'));c.add(sg);   // cup_sleeve.txt стоя устьем на z 0 → в координаты чашки
+    const cg=new THREE.Object3D();cg.position.set(17,0,-32);cg.rotation.y=-Math.PI/2;const cg2=new THREE.Object3D();cg2.rotation.z=Math.PI/2;cg.add(cg2);const col=stl('cup_collar',M(0x2a2d33,{roughness:0.5}));cg2.add(lab(col,'воротник спицы: ASA, отдельная деталь, приклеен ацетоном на ступицу чашек'));c.add(cg);   // cup_collar.txt стоя узким торцом вниз, седло сверху → ось к −X, седло к ступице
+    h.add(c);
     cupG.add(h);}
 })();
 reg(lab(cupG,'чашки'),topG,{s:6,e:[0,-0.12,0]});
