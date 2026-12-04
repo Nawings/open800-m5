@@ -5,6 +5,7 @@
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <title>Open 800 в 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Inter:ital,wght@0,400;0,700;1,700&display=swap">
 <style>
 /* Верстак-превью как у «Неваляшки в 3D»: модель на всю ширину, пульт сбоку, на телефоне — под моделью. Палитра — морская карта: холодная бумага, глубокая бирюза */
@@ -1566,6 +1567,7 @@ function marker(g,key,n,pos,nrm,own){PIN[key]=PIN[key]||{};const a=new THREE.Obj
 (function(){
   const g=new THREE.Group(),s=mmG();g.add(s);
   s.add(stl('capsule_bottom_d',M(0x2a2d33,{roughness:0.5,side:THREE.DoubleSide})));
+  s.add(stl('capsule_text',M(0x1d9e55,{roughness:0.5})));
   [['5V',0.0012,-0.0012],['A',0.0012,0.0012],['GND',-0.0012,-0.0012],['B',-0.0012,0.0012]].forEach(c=>marker(g,'CT',c[0],[-0.0325,0.0483+c[1],c[2]],[1,0,0]));
   reg(lab(g,'корпус капсулы: ASA, Ø76 × 72 мм, гнездо трубки Ø33 глубиной 45 мм заодно с корпусом, внутри колыбель MT6701'),topG,{s:1,shell:true,op:0.18});
 })();
