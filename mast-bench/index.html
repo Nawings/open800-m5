@@ -45,12 +45,12 @@ function table(rows){return '<table><thead><tr><th>Откуда</th><th>Куда
 function station(k){return pins.map((pin,j)=>[modules[k]+' · '+(j===0?'вход питания 3,3 В':pin),'C'+(bases[k]+2*j)])}
 function links(k){return pins.map((pin,j)=>['B'+(bases[k-1]+2*j),'A'+(bases[k]+2*j)])}
 const esp=['3V3','GND','GPIO6','GPIO7'].map((p,j)=>['ESP · '+p,'A'+(3+2*j)]);
-const power=[['GND источника USB 5 В','D5 (общая земля ESP)'],['+5 В источника','A61'],['Красный щуп (10A)','E61'],['Чёрный щуп (COM)','E63'],['A63','вход 5V ESP, НЕ 3V3']];
+const power=[['GND источника USB 5 В','D5 (общая земля ESP)'],['+5 В источника','F8'],['J8 · отдельная перемычка за край платы','свободный конец → красный щуп (10A)'],['J40 · отдельная перемычка за край платы','свободный конец → чёрный щуп (COM)'],['F40','вход 5V ESP, НЕ 3V3']];
 const rs=[['D16 (3V3)','C54 (ножка 8 VCC)'],['E16 (3V3)','H55 (ножка 2 /RE)'],['I55','H56 (ножка 3 DE)'],['E5 (GND)','C57 (ножка 5 GND)'],['ESP GPIO10','H57 (ножка 4 DI)'],['Конденсатор 100 нФ','B54 ↔ B57, между VCC и GND'],['Резистор 120 Ом','D56 ↔ D55, между A и B'],['Ножка 1 RO','не подключать']];
 function wiring(n){
  if(n===1)return table(esp)+'<p><a download href="mast_bench/mast_bench.ino">Скачать стендовый скетч</a>. Открой в Arduino IDE в папке mast_bench, выбери свою ESP32-C3, включи USB CDC On Boot и загрузи. Прошивка заменит предыдущий тест.</p>';
  if(n>=2&&n<=5){const k=n-2;return (k?'<b>Перемычки на нижнем поле</b>'+table(links(k)):'')+'<b>Провода к модулю</b>'+table(station(k))+'<p>Проверь подписи на своей плате. Если они отличаются или неизвестен допустимый вход питания — не включай, сначала сверь исполнение.</p>'}
- if(n===6)return '<p><b>Единственный путь тока:</b> плюс 5 В → красный щуп → мультиметр → чёрный щуп → вход 5V ESP. Минус источника идёт прямо на GND. Между 61 и 63 нет перемычки.</p>'+table(power);
+ if(n===6)return '<p><b>Единственный путь тока:</b> плюс 5 В → красный щуп → мультиметр → чёрный щуп → вход 5V ESP. Минус источника идёт прямо на GND. Если собрал прежнюю версию, обесточь и сними подключения 61/63. Из J8 и J40 выведи две перемычки за нижний край в разные стороны. Щупы прикладывай к их свободным концам, не вставляй в отверстия. Не соединяй J8 и J40 перемычкой.</p>'+table(power);
  if(n===7)return '<p>Вставь DIP поперёк щели, меткой-выемкой влево, к меньшим номерам: вывод 1 → F54, 4 → F57, 5 → E57, 8 → E54. На переходнике ориентируйся по напечатанным номерам, не по форме платы. Если расположение не совпадает — не подавай питание.</p>'+table(rs);
  return '<p>Станции слева направо: AS5600 → MT6701 → GY-50 → BME280 → MAX3485. Если какого-то датчика нет, оставь его место пустым, но проведи перемычки к следующей станции. При каждом изменении проводки питание выключено.</p>'
 }
@@ -64,7 +64,8 @@ function renderMap(n){
  const mark=(c,r,color)=>'<circle cx="'+x(r)+'" cy="'+y(c)+'" r="5" fill="'+color+'" stroke="white"/>';
  for(let k=0;k<4;k++){const b=bases[k];s+=text(x(b+3),15,modules[k]);if(n>=1&&k===0)for(let j=0;j<4;j++)s+=mark('A',b+2*j,colors[j]);if(n<k+2)continue;
  s+='<g opacity="'+(n===k+2?1:.62)+'">';for(let j=0;j<4;j++){let r=b+2*j;if(k){const last=bases[k-1]+2*j;s+='<polyline points="'+point('B',last)+' '+x(last+1)+','+(191+j*7)+' '+x(r-1)+','+(191+j*7)+' '+point('A',r)+'" fill="none" stroke="'+colors[j]+'" stroke-width="1.8"/>';s+=mark('B',last,colors[j])+mark('A',r,colors[j])}s+=mark('C',r,colors[j])}s+='</g>'}
- if(n===6||n===7){for(const [c,r,t] of [['A',61,'+'],['E',61,'R'],['E',63,'Ч'],['A',63,'5V'],['D',5,'−']]){s+=mark(c,r,'#334d58')+text(x(r),y(c)-6,t)}}
+ if(n>=6){for(const [c,r,t] of [['F',8,'+5 В USB'],['F',40,'к 5V ESP'],['D',5,'−']])s+=mark(c,r,'#334d58')+text(x(r),y(c)-6,t);
+ for(const [r,t,color] of [[8,'J8 · красный','#ac3228'],[40,'J40 · чёрный','#29394a']])s+=mark('J',r,color)+'<path d="M'+point('J',r)+' v24" stroke="'+color+'" stroke-width="3"/>'+text(x(r),225,t)}
  if(n===7){
    const jump=(c1,r1,c2,r2,color)=>'<path d="M'+point(c1,r1)+' Q'+x((r1+r2)/2)+','+(Math.min(y(c1),y(c2))-25)+' '+point(c2,r2)+'" fill="none" stroke="'+color+'" stroke-width="2"/>'+mark(c1,r1,color)+mark(c2,r2,color);
    s+=jump('D',16,'C',54,colors[0])+jump('E',16,'H',55,colors[0])+jump('I',55,'H',56,colors[0])+jump('E',5,'C',57,colors[1]);
@@ -76,7 +77,7 @@ steps.forEach((s,i)=>$('step').add(new Option((i+1)+' · '+s,i)));
 function show(n){$('step').value=n;$('heading').textContent=steps[n];$('action').textContent=action[n];$('check').textContent=checks[n];$('wiring').innerHTML=wiring(n);renderMap(n);$('prev').disabled=n===0;$('next').disabled=n===steps.length-1}
 $('step').onchange=e=>show(Number(e.target.value));$('prev').onclick=()=>show(Number($('step').value)-1);$('next').onclick=()=>show(Number($('step').value)+1);
 for(const name of ['Только ESP',...modules.map(m=>'После '+m),'После MAX3485 + 120 Ом']){const row=document.createElement('p'),label=document.createElement('label'),input=document.createElement('input');input.type='text';input.inputMode='decimal';const key='open800-mast-ma-'+name;try{input.value=localStorage.getItem(key)||''}catch{}input.oninput=()=>{try{localStorage.setItem(key,input.value)}catch{}};label.append(name+' · ',input,' мА');row.append(label);$('log').append(row)}
-show(0);
+const initialStep=Number(location.hash.replace('#step-',''));show(Number.isInteger(initialStep)&&initialStep>=1&&initialStep<=8?initialStep-1:0);
 </script></html>
 
 
