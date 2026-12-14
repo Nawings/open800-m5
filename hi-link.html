@@ -1,0 +1,40 @@
+﻿<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hi-Link на макетке | Open800</title><style>:root{--muted:#dde4e8;--secondary:#b8c5cf;--red:#b52230;--blue:#245aa0;--orange:#b7680a;--background:white}body{max-width:740px;margin:2em auto;padding:0 1em;color:#182a36;font:18px/1.5 system-ui}button{padding:.6em 1em;margin-right:.5em;cursor:pointer}svg{display:block;margin:auto}</style><main><a href="./">Open800</a><h1>Hi-Link на макетке</h1><div id="hilink-guide">
+<div class="viz-row"><button class="btn prev">Назад</button><button class="btn btn-primary next">Дальше →</button><span class="count"></span></div>
+<h3 aria-live="polite"></h3><p class="caption"></p>
+<svg viewBox="0 0 310 348" style="width:100%;max-width:510px" role="img" aria-label="Макетка сверху. Ярко выделены соединения текущего шага."></svg>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('hilink-guide'),svg=root.querySelector('svg');
+const steps=[
+['USB отключён · установи Hi-Link','Ножки 1, 2, 3, 4 → D10, D11, D12, D13. Ножка 1 — известный минус входа. Если не уверен в ориентации, не включай питание.'],
+['Подведи отключённый USB','Проверенный минус USB → A10; плюс 5 В → A11. Боковые шины не используем.'],
+['Отведи вход к свободным рядам','Две перемычки: B10 → A2 (минус) и B11 → A6 (плюс).'],
+['Отведи выход отдельно от входа','Две перемычки: A12 → A20 (минус выхода) и A13 → A28 (плюс выхода). Минусы входа и выхода не соединяй.'],
+['Перенеси выход через щель','B20 → F20 и B28 → F28. Это две отдельные перемычки: между рядами 20 и 28 провода быть не должно.'],
+['Поставь первый резистор','220 Ом, от 0,25 Вт: одна ножка в J20, другая в J28. Для щупов вставь отдельные перемычки в E2, E6, E20, E28. Их свободные концы не должны касаться.'],
+['Включи USB · измерь вход','ET2010A: чёрный провод в COM, красный в VΩCx, режим V⎓. Чёрный щуп → E2, красный → E6. Запиши вход. Если не около +5 В, отключи USB и проверь сборку.'],
+['Измерь выход · один резистор','Перенеси ОБА щупа: чёрный → E20, красный → E28. Запиши выход. Затем отключи USB.'],
+['USB отключён · добавь второй','Оставь первый. Второй 220 Ом → G20 и G28. Включи USB, запиши вход (E2− / E6+) и выход (E20− / E28+). Отключи USB.'],
+['USB отключён · добавь ещё два','Третий 220 Ом → D20 и D28; четвёртый → C20 и C28. Разнеси корпуса вдоль ножек. Включи USB, повтори оба замера и отключи питание.']
+];
+let n=0;
+const cols='ABCDEFGHIJ',rows=[2,6,10,11,12,13,20,28],ys=[39,73,109,135,161,187,233,312];
+function pos(a){let i=cols.indexOf(a[0]);return [27+i*24+(i>=5?17:0),ys[rows.indexOf(Number(a.slice(1)))]]}
+function draw(){
+root.querySelector('h3').textContent=steps[n][0];root.querySelector('.caption').textContent=steps[n][1];root.querySelector('.count').textContent=(n+1)+' / '+steps.length;
+root.querySelector('.prev').disabled=!n;root.querySelector('.next').disabled=n===steps.length-1;
+let s='';function label(x,y,t){s+='<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="currentColor" font-size="12">'+t+'</text>'}
+for(const c of cols)label(pos(c+'2')[0],16,c);
+for(const r of rows){let y=pos('A'+r)[1];label(9,y+4,r);for(const first of ['A','F']){let x=pos(first+r)[0];s+='<rect x="'+(x-6)+'" y="'+(y-7)+'" width="108" height="14" rx="5" fill="var(--muted)"/>'}for(const c of cols){let x=pos(c+r)[0];s+='<circle cx="'+x+'" cy="'+y+'" r="2" fill="currentColor"/>'}}
+function wire(step,a,b,color,bend=0,res=false){if(step>n)return;let [x,y]=pos(a),[u,v]=pos(b);s+='<g opacity="'+(step===n?1:.55)+'" stroke="var(--'+color+')" fill="none" stroke-width="3"><path d="M'+x+' '+y+' Q'+((x+u)/2+bend)+' '+((y+v)/2)+' '+u+' '+v+'"/><circle cx="'+x+'" cy="'+y+'" r="3"/><circle cx="'+u+'" cy="'+v+'" r="3"/></g>';if(res)s+='<rect x="'+(x-4)+'" y="'+((y+v)/2+(a[0]==='C'?10:-10))+'" width="8" height="20" rx="3" fill="var(--orange)"/>'}
+s+='<rect x="66" y="98" width="69" height="101" rx="5" fill="var(--secondary)" stroke="currentColor"/>';for(let i=0;i<4;i++){let [x,y]=pos('D'+(10+i));label(x,y+4,'● '+(i+1))}
+if(n>=1){label(27,113,'−');label(27,139,'+')}
+wire(2,'B10','A2','blue',-12);wire(2,'B11','A6','red',25);wire(3,'A12','A20','blue',-16);wire(3,'A13','A28','red',26);wire(4,'B20','F20','blue');wire(4,'B28','F28','red');
+for(const [i,c] of [[5,'J'],[8,'G'],[9,'D'],[9,'C']])wire(i,c+'20',c+'28','orange',0,true);
+if(n>=5)for(const r of [2,6,20,28]){let [x,y]=pos('E'+r);let active=n===6?r<10:n===7?r>10:n>=8;s+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?8:4)+'" fill="var(--background)" stroke="currentColor"/>';if(active)label(x,y+4,[2,20].includes(r)?'−':'+')}
+svg.innerHTML=s}
+root.querySelector('.prev').onclick=()=>{n--;draw()};root.querySelector('.next').onclick=()=>{n++;draw()};draw()
+})();
+</script>
+</main></html>
