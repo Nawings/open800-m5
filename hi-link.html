@@ -8,7 +8,7 @@
 const root=document.getElementById('hilink-guide'),svg=root.querySelector('svg');
 const steps=[
 ['USB отключён · установи Hi-Link','Ножки 1, 2, 3, 4 → D10, D11, D12, D13. Ножка 1 — известный минус входа. Если не уверен в ориентации, не включай питание.'],
-['Подведи отключённый USB','Проверенный минус USB → A10; плюс 5 В → A11. Длинные шины не используем.'],
+['Подведи отключённый USB','Проверенный минус USB → C2; плюс 5 В → C6. USB пока отключён. Длинные шины не используем.'],
 ['Отведи вход к свободным рядам','Две перемычки: B10 → A2 (минус) и B11 → A6 (плюс).'],
 ['Отведи выход отдельно от входа','Две перемычки: A12 → A20 (минус выхода) и A13 → A28 (плюс выхода). Минусы входа и выхода не соединяй.'],
 ['Подведи выход к первому месту нагрузки','Сними старые нагрузки и перемычки B20–F20 и B28–F28, если они стояли. Поставь B20 → A33 (минус) и B28 → J33 (плюс). Щель разделяет эти две группы.'],
@@ -27,7 +27,7 @@ s+='<rect x="27" y="28" width="1280" height="230" fill="#f3f1ea"/><path d="M27 1
 for(const c of cols)label(14,pos(c+'1')[1]+4,c);
 for(let r=1;r<=63;r++){let [x]=pos('A'+r);label(x,18,r);for(const c of cols){let [,y]=pos(c+r);s+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#787870"/>'}}function wire(step,a,b,color,bend=0,res=false){if(step>n)return;let [x,y]=pos(a),[u,v]=pos(b);s+='<g opacity="'+(step===n?1:.55)+'" stroke="var(--'+color+')" fill="none" stroke-width="3"><path d="M'+x+' '+y+' Q'+((x+u)/2)+' '+((y+v)/2+bend)+' '+u+' '+v+'"/><circle cx="'+x+'" cy="'+y+'" r="3"/><circle cx="'+u+'" cy="'+v+'" r="3"/></g>';if(res)s+='<rect x="'+(x-5)+'" y="'+((y+v)/2-12)+'" width="10" height="24" rx="3" fill="var(--orange)"/>'}
 s+='<rect x="217" y="76" width="78" height="58" rx="5" fill="var(--secondary)" stroke="currentColor"/>';for(let i=0;i<4;i++){let [x,y]=pos('D'+(10+i));label(x,y+4,i+1)}
-if(n>=1){label(226,49,'−');label(246,49,'+')}
+if(n>=1){label(66,88,'⊖');label(146,88,'⊕')}
 wire(2,'B10','A2','blue',-12);wire(2,'B11','A6','red',25);wire(3,'A12','A20','blue',-16);wire(3,'A13','A28','red',26);wire(4,'B20','A33','blue',-10);wire(4,'B28','J33','red',25);
 for(const [step,from,to] of [[8,33,42],[9,42,51],[9,51,60]]){
   wire(step,'B'+from,'A'+to,'blue',-12);
@@ -39,5 +39,6 @@ root.querySelector('.prev').onclick=()=>{n--;draw()};root.querySelector('.next')
 })();
 </script>
 </main></html>
+
 
 
