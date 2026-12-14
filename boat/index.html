@@ -156,6 +156,7 @@ code{font-family:var(--f-mono);font-size:12px}
     <div class="ctl"><label for="explode">Разобрать блоки на детали <output id="exO">собрано</output></label><input id="explode" type="range" min="0" max="100" value="0"></div>
 
     <h2>Верхний блок: капсула, флюгер, вынос</h2>
+    <p class="note"><a href="../vane/#shaft-cuts">Размеры для нарезки осей флюгера и чашек</a></p>
 <p class="note">На топе — печатная капсула из ASA. Флюгер с пером 60 × 175 мм сверху, три конические чашки снизу. BME280 показан в утопленном кармане; <a href="../capsule/#bme280">посмотреть карман крупно</a>. Подробности о флюгере — на странице <a href="../vane/">«Флюгер Open 800»</a>.</p>
     <ul class="change">
       <li>AS5600 висит на 4 стойках крышки, MT6701 лежит в колыбели на дне, обе на винтах в термовставках.</li>
@@ -1603,7 +1604,7 @@ const vaneG=new THREE.Group();
    [[x0-0.012,AY+0.00605],[x1+0.012,AY+0.00605],[x0-0.012,AY-0.00605],[x1+0.012,AY-0.00605]].forEach(q=>vaneG.add(lab(rod(V(q[0],q[1],-0.0032),V(q[0],q[1],0.0032),0.001,M(0x1b1c1f),10),'винт М2 × 6 с гайкой, нейлон: держит половину пера')));}
   const sh=new THREE.Shape();sh.moveTo(x0,y0);sh.lineTo(x0,y1);sh.lineTo(x1,y1);sh.lineTo(x1,y0);sh.closePath();
   vaneG.add(lab(new THREE.Mesh(new THREE.ShapeGeometry(sh),M(0xe4e6e2,{side:THREE.DoubleSide,roughness:0.8})),'перо 60 × 175 мм: гофропластик ПП 2 мм, 2 половины в пазах зажима на винтах М2 (полипропилен не клеится), удлинение 3'));
-  vaneG.add(lab(rod(V(0,0.0765,0),V(0,0.113,0),0.0015,M(0xb8bcc2,{metalness:0.8,roughness:0.3}),12),'ось флюгера Ø3, нержавейка A4: немагнитная'));
+  vaneG.add(lab(rod(V(0,0.0765,0),V(0,0.1135,0),0.0015,M(0xb8bcc2,{metalness:0.8,roughness:0.3}),12),'ось флюгера Ø3 × 37,0 мм, нержавейка A4: лыска 0–5 мм от верхнего торца'));
   vaneG.add(lab(rod(V(0,0.0733,0),V(0,0.0778,0),0.0045,M(0xc9a227,{metalness:0.6,roughness:0.4}),18),'стаканчик магнита на нижнем конце оси'));
   vaneG.add(lab(rod(V(0,0.0736,0),V(0,0.0761,0),0.003,M(0x9b2335,{metalness:0.5}),18),'магнит оси флюгера: снаружи, над окном крышки; до AS5600 ≈ 1,8 мм'));
 })();
@@ -1612,7 +1613,7 @@ reg(lab(vaneG,'флюгер'),topG,{s:6,e:[0,0.16,0]});
 const cupG=new THREE.Group();
 (function(){
   const s=mmG();cupG.add(s);const hub=stl('cup_hub',M(0x2a2d33,{roughness:0.55}));hub.position.z=-38;s.add(lab(hub,'ступица чашек: ASA, на оси держится установочным винтом М3 в лыску'));
-  cupG.add(lab(rod(V(0,-0.035,0),V(0,0.0153,0),0.0015,M(0xb8bcc2,{metalness:0.8,roughness:0.3}),12),'ось чашек Ø3, нержавейка A4: немагнитная'));
+  cupG.add(lab(rod(V(0,-0.035,0),V(0,0.0153,0),0.0015,M(0xb8bcc2,{metalness:0.8,roughness:0.3}),12),'ось чашек Ø3 × 50,3 мм, нержавейка A4: лыска 2–8 мм от нижнего торца'));
   [[-0.0094,-0.0064],[0.0106,0.0136]].forEach(b=>cupG.add(lab(rod(V(0,b[0],0),V(0,b[1],0),0.0035,M(0xece8dc,{roughness:0.35}),20),'керамический подшипник 683 оси чашек: разнос 20 мм, нижний в бобышке под дном')));
   cupG.add(lab(rod(V(0,0.0140,0),V(0,0.0185,0),0.0045,M(0xc9a227,{metalness:0.6,roughness:0.4}),18),'стаканчик магнита на верхнем конце оси'));
   cupG.add(lab(rod(V(0,0.0157,0),V(0,0.0182,0),0.003,M(0x9b2335,{metalness:0.5}),18),'магнит оси чашек: снаружи, под окном колодца; до MT6701 ≈ 1,8 мм'));
