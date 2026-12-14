@@ -1216,6 +1216,8 @@ if(hasThree){
   const part=(name,mat,set,label,dir)=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);set(m);root.add(lab(m,label));loadStl(name,g=>{m.geometry=g;},dir);return m;};
   part('capsule_bottom_bme',asaM(0x2a2d33),m=>{},'корпус капсулы: ASA, из трёх деталей; пробный карман BME280 утоплен в боковую стенку','../capsule/stl/');
   part('bme_cover',asaM(0xddd9cb),m=>{},'накладка кармана BME280 с нижними щелями для воздуха и стока','../capsule/stl/');
+  part('silica_box',asaM(0xc18b4d),m=>{},'коробочка сменного пакетика силикагеля в сухом отсеке, за этажеркой','../capsule/stl/');
+  part('silica_lid',asaM(0xe3be80),m=>{},'съёмная перфорированная крышка коробочки','../capsule/stl/');
   part('capsule_text',asaM(0x1d9e55),m=>{},'надписи «M5 RACE» и «Создано для гонок» на передней стенке: 23 буквы из зелёного ASA, печатаются отдельно и вклеиваются ацетоном в карманы глубиной 1,0 мм; за ними стенка утолщена изнутри на 1 мм (07.12)');
   part('capsule_lid',asaM(0x3a3e45),m=>{m.position.z=72;},'крышка: ASA, Ø80, ложится вровень на воротник корпуса; нижняя кромка — фаска 45° × 1,2, печатается без поддержки (09.12); башенка с подшипниками снаружи, камера магнита с окном, 4 короткие стойки AS5600, канавка кольца');
   part('rack',M(0x556070,{roughness:0.6}),m=>{m.position.set(0,11.3,24);m.rotation.set(Math.PI/2,0,Math.PI,'ZYX');},'этажерка плат: 2 винта снизу через дно');
