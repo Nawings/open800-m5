@@ -1,28 +1,25 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка питания ESP · Open800</title>
+<title>Питание ESP на свободном поле · Open800</title>
 <style>
-*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:20px;font:17px/1.5 system-ui,sans-serif;color:#182d39;background:#fafbf8}a{color:#145c70}li{margin:.5em 0}
-.scroll{overflow-x:auto}.board{min-width:520px;display:grid;grid-template-columns:3em repeat(4,1fr);align-items:center;text-align:center;padding:12px 0;background:#f1eee3;border:1px solid #c5c1b6}.board span,.board strong{padding:.35em}.row{display:contents}.probe{border:2px solid currentColor;background:white;border-radius:8px;margin:2px;color:#a93227}.black{color:#222}small{display:block}
+*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:16px;color:#192e3c;background:#fafbf8;font:17px/1.45 system-ui,sans-serif}a{color:#145c70}h1{font-size:clamp(25px,5vw,36px);line-height:1.15}h2{font-size:21px;margin:1.3em 0 .4em}p{margin:.5em 0}.board{width:100%;margin:12px 0;border-spacing:3px;table-layout:fixed;background:#f1eee5;border:1px solid #bebab0;border-radius:8px;text-align:center}.board th,.board td{padding:.35em .1em;overflow-wrap:anywhere}.board thead th:first-child{width:2em}.board thead th{vertical-align:bottom}.board th small,.board td small{display:block;font-weight:400}.board td{border-radius:4px;background:white}.board .free{color:#807e7b;background:transparent}.board .ground{border-bottom:3px solid #394957}.board .supply{border-bottom:3px solid #ac3d32}.board .output{border-bottom:3px solid #23755b}.board caption{text-align:left;font-weight:bold;padding:6px 0}li{margin:6px 0}ol{padding-left:1.5em}
 </style></head><body><main>
-<a href="./#step-7">← Стенд мачты</a>
-<h1>Проверка питания ESP без датчиков</h1>
-<p>Используем нижнее белое поле BX‑4123. Шины «+» и «−» не нужны. В каждой из показанных колонок отверстия F–J соединены внутри; разные номера между собой не соединены. Пустые колонки на рисунке пропущены.</p>
-<h2>1. Один раз собери без питания</h2>
-<ol>
-<li>Отключи внешний источник и вынь USB-C из ESP. Датчики оставь на месте. Только три провода от ESP отсоедини от A3, A7, A9, если они ещё там. Конец провода из A3 (это 3V3 ESP) вставь в <b>F60</b>. Свободные концы SDA и SCL оставь раздельно. Землю ESP в A5 оставь.</li>
-<li>Сохрани прежние соединения: плюс источника в <b>F8</b>, минус в <b>D5</b>, <b>F40 → вывод 5V ESP</b> (не GPIO5 и не 3V3). Для проверки напряжения нужна перемычка <b>H8–H40</b>. Если она уже стоит, не трогай её.</li>
-<li>Перемычка <b>E5–F23</b> выносит общий минус подальше от остальных точек. В <b>J8, J23, J40 и J60</b> поставь по проводу со свободным концом для щупа. Провода из J8 и J40 от прежнего замера годятся. Разложи концы на расстоянии, чтобы они не касались друг друга.</li>
-</ol>
-<div class="scroll"><div class="board" role="table" aria-label="Нижнее поле, вид сверху">
-<div class="row" role="row"><strong>№</strong><strong>8</strong><strong>23</strong><strong>40</strong><strong>60</strong></div>
-<div class="row" role="row"><strong>F</strong><span>+ источника</span><span>из E5 (−)</span><span>к 5V ESP</span><span>от 3V3 ESP</span></div>
-<div class="row" role="row"><strong>H</strong><span>H8 ──┐</span><span>не подключать</span><span>└── H40</span><span>—</span></div>
-<div class="row" role="row"><strong>J</strong><span class="probe">J8<small>источник</small></span><span class="probe black">J23<small>чёрный щуп</small></span><span class="probe">J40<small>линия 5 В</small></span><span class="probe">J60<small>выход 3,3 В</small></span></div>
-</div></div>
-<h2>2. Включи питание один раз и сними три показания</h2>
-<p>На ET2010A: чёрный в <b>COM</b>, красный в <b>VΩCx</b>, режим <b>V⎓</b>. Закрепи чёрный щуп на конце из <b>J23</b> и оставь там. Включи только внешний источник 5 В. Красным щупом по очереди коснись трёх свободных концов:</p>
-<ol><li><b>J8</b> — ожидаем около +5 В на источнике с подключённой ESP.</li><li><b>J40</b> — ожидаем около +5 В на проводе, который идёт к входу ESP.</li><li><b>J60</b> — ожидаем около +3,3 В на выходном проводе ESP.</li></ol>
-<p>Выключи источник. Если на J8 или J40 около 5 В нет, проверяем питание до платы. Если там около 5 В, но на J60 снова около 0,56 В, проверяем провода и контакты ESP; одно это показание не доказывает неисправность стабилизатора.</p>
-<p>Это проверка <b>напряжения</b>. Перед возвратом к <a href="./#step-7">замеру тока</a> при выключенном источнике обязательно сними H8–H40: иначе ток пойдёт мимо прибора. Чтобы вернуть датчики, при выключенном питании верни выводы ESP: 3V3 из F60 в A3, SDA в A7, SCL в A9.</p>
+<a href="./">← Стенд мачты</a>
+<h1>Проверяем только питание ESP</h1>
+<p><strong>Отключи внешний источник и USB-C от ESP.</strong> Отсоедини ESP и оба провода источника от прежней сборки. Датчики и их перемычки оставь внизу как есть: нижнее поле в этом тесте не участвует.</p>
+<h2>1. Подключи пять проводов</h2>
+<p>Поверни макетку клеммами от себя. Нужна <b>верхняя белая макетка, ближайшая к клеммам</b>. На ней найди буквы F–J ниже щели и три свободных столбца: <b>10, 30, 50</b>. Убери из этих столбцов старые провода и детали. Длинные цветные полосы не используй.</p>
+<table class="board"><caption>Вид сверху · показаны только три нужных столбца</caption>
+<thead><tr><th></th><th>10<small>Минус</small></th><th>30<small>Вход 5 В</small></th><th>50<small>Выход 3,3 В</small></th></tr></thead>
+<tbody><tr><th>F</th><td class="ground"><b>F10</b><small>− источника</small></td><td class="supply"><b>F30</b><small>+5 В источника</small></td><td class="free">·</td></tr>
+<tr><th>G</th><td class="ground"><b>G10</b><small>GND платы ESP</small></td><td class="supply"><b>G30</b><small>5V платы ESP</small></td><td class="output"><b>G50</b><small>3V3 платы ESP</small></td></tr>
+<tr><th>H</th><td class="free">·</td><td class="free">·</td><td class="free">·</td></tr>
+<tr><th>I</th><td class="free">·</td><td class="free">·</td><td class="free">·</td></tr>
+<tr><th>J</th><td class="ground"><b>J10</b><small>чёрный щуп</small></td><td class="supply"><b>J30</b><small>① красный</small></td><td class="output"><b>J50</b><small>② красный</small></td></tr></tbody></table>
+<p>F, G и J одного номера уже соединены внутри макетки. <b>Между 10, 30 и 50 никаких перемычек.</b> Подпись питания на ESP — <b>5V</b>, не GPIO5. Для удобства в каждую точку J вставь отдельный провод и касайся щупом его свободного конца.</p>
+<h2>2. Включи питание и проверь две точки</h2>
+<p>Мультиметр: <b>V⎓</b>, чёрный штекер в <b>COM</b>, красный в <b>VΩCx</b>. Чёрный щуп оставь на <b>J10</b>. Включи только внешний источник. USB-C платы остаётся пустым.</p>
+<ol><li>Красный на <b>J30</b> → ожидаем около <b>+5 В</b>. Если показание отрицательное или сильно отличается от +5 В, выключи источник и проверь подключение.</li>
+<li>Красный на <b>J50</b> → ожидаем около <b>+3,3 В</b>. Запиши показание и выключи источник.</li></ol>
+<p>Результат: <b>J30 = … В; J50 = … В</b>. Это тест напряжения, не тока. Если второе число снова около 0,56 В, не подключай датчики обратно до проверки результата.</p>
 </main></body></html>
