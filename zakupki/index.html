@@ -43,7 +43,7 @@ button:disabled{opacity:.5;cursor:default}
 section h2{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 8px;display:flex;justify-content:space-between;gap:8px}
 .list{display:grid;gap:6px}
 .row{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--st,var(--line));border-radius:6px;padding:8px 10px;display:grid;grid-template-columns:120px minmax(0,1fr) 120px auto;gap:6px 12px;align-items:start}
-.row[data-s="buy"]{--st:var(--buy);--sb:var(--buy-bg)}.row[data-s="ordered"]{--st:var(--ord);--sb:var(--ord-bg)}.row[data-s="arrived"]{--st:var(--arr);--sb:var(--arr-bg)}.row[data-s="skip"]{--st:var(--skip);--sb:var(--skip-bg)}
+.row[data-s="buy"]{--st:var(--buy);--sb:var(--buy-bg)}.row[data-s="hold"],.row[data-s="ordered"]{--st:var(--ord);--sb:var(--ord-bg)}.row[data-s="arrived"]{--st:var(--arr);--sb:var(--arr-bg)}.row[data-s="skip"]{--st:var(--skip);--sb:var(--skip-bg)}
 @media (max-width:720px){.row{grid-template-columns:1fr 1fr}.row .main{grid-column:1/-1;order:-1}}
 .st{font:600 12.5px var(--f-body);color:var(--st);background:var(--sb);border-radius:4px;padding:3px 7px;justify-self:start}
 .row select{font:600 13px var(--f-body);border-radius:4px;padding:4px 6px;border:1px solid var(--st);background:var(--surface);color:var(--ink);width:100%}
@@ -69,7 +69,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
-    <h1>Закупки М5</h1>
+    <h1>Закупки М5</h1><p style="max-width:70ch;line-height:1.55"><a href="../boards/audit.html"><b>Что нужно на один прибор · 20.12 →</b></a> Платы пока не заказывать. «Купить» — недостающие позиции, а не заказ на сегодня. «Уточнить» — сначала проверка, эти позиции не входят в сумму к покупке.</p>
     <p class="sub">Всё, что нужно купить для прибора, что уже заказано и что пришло, и сколько потрачено. <b>Фото детали — подтверждение, что она на руках:</b> после загрузки фото позиция сама становится «Пришло».</p>
   </div>
   <div class="sum">
@@ -95,6 +95,7 @@ a{color:var(--accent)}
   <div class="filters" role="toolbar" aria-label="Фильтр">
     <button type="button" class="chip" data-f="all" aria-pressed="true">Все</button>
     <button type="button" class="chip" data-f="buy" aria-pressed="false">Купить</button>
+    <button type="button" class="chip" data-f="hold" aria-pressed="false">Уточнить</button>
     <button type="button" class="chip" data-f="ordered" aria-pressed="false">Заказано</button>
     <button type="button" class="chip" data-f="arrived" aria-pressed="false">Пришло</button>
     <button type="button" class="chip" data-f="nophoto" aria-pressed="false">Пришло, но без фото</button>
@@ -114,7 +115,7 @@ const RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BR+'/';
 const MAXPH=5;
 const SECS=[['cockpit','Блок в кокпите — модули'],['pcb','Плата кокпита — мелкие детали'],['case','Корпуса блоков и крепление'],['reserve','Резервный блок'],['top','Топ мачты, флюгер, кронштейн'],['cable','Кабели и разъёмы'],['boards','Платы на заказ'],['extra','Куплено, но больше не нужно'],['other','Прочее']];
 const SECN=Object.fromEntries(SECS);
-const ST={buy:'Купить',ordered:'Заказано',arrived:'Пришло',skip:'Не покупаем'};
+const ST={hold:'Уточнить',buy:'Купить',ordered:'Заказано',arrived:'Пришло',skip:'Не покупаем'};
 let D=null,sha=null,token=null,filter='all',q='',photoFor=null,queue=Promise.resolve(),fresh={};
 const ls={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}};
 const rub=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU')+' ₽';
@@ -152,7 +153,7 @@ $('file').addEventListener('change',async e=>{
   for(const f of take){try{say('Загружаю фото: '+it.name+'…');const s=await shrink(f);const name=it.id+'-'+Date.now().toString(36)+'.jpg';
       await gh('PUT',PH+name,{message:'Фото: '+it.name,branch:BR,content:b64e(s.bytes)});fresh[name]=s.url;done.push(name);}
     catch(err){say('Фото не загрузилось ('+err.message+').','err');}}
-  if(done.length)commit('фото '+it.name,d=>{const x=d.items.find(y=>y.id===it.id);if(!x)return;x.photos=(x.photos||[]).concat(done).slice(0,MAXPH);if(x.status!=='skip')x.status='arrived';});});
+  if(done.length)commit('фото '+it.name,d=>{const x=d.items.find(y=>y.id===it.id);if(!x)return;x.photos=(x.photos||[]).concat(done).slice(0,MAXPH);if(x.status!=='skip'&&x.status!=='hold')x.status='arrived';});});
 async function delPhoto(it,name,btn){btn.closest('.ph').classList.add('busy');
   try{const f=await gh('GET',PH+name);await gh('DELETE',PH+name,{message:'Удалено фото: '+it.name,branch:BR,sha:f.sha});}catch(e){if(e.status!==404){say('Не удалилось ('+e.message+').','err');btn.closest('.ph').classList.remove('busy');return;}}
   commit('удалено фото '+it.name,d=>{const x=d.items.find(y=>y.id===it.id);if(!x)return;x.photos=(x.photos||[]).filter(p=>p!==name);if(!x.photos.length&&x.status==='arrived')x.status='ordered';});}
