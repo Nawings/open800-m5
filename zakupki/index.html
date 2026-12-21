@@ -70,7 +70,7 @@ a{color:var(--accent)}
   <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
     <h1>Закупки М5</h1><p style="max-width:70ch;line-height:1.55"><a href="../boards/order.html"><b>План заказа и сверка по платам · 21.12 →</b></a> · <a href="../boards/order.html#reserve">Что с резервным питанием</a> · <a href="../boards/fit.html">Шаблон 1:1</a> · <a href="../boards/audit.html">Аудит</a>. Платы пока не заказывать. «Купить» — недостающие позиции, а не заказ на сегодня. «Уточнить» — сначала проверка, эти позиции не входят в сумму к покупке.</p>
-    <p class="sub">Рабочий список, не финальная корзина. Резервный блок планируем отдельно: элементы 18650 повторно не брать, остальные детали — после утверждения схемы. <b>Фото детали — подтверждение, что она на руках:</b> после загрузки фото позиция становится «Пришло», кроме строк «Уточнить» и «Не покупаем».</p>
+    <p class="sub">Рабочий список, не финальная корзина. <a href="../boards/power.html">Резерв: AA, отдельный EXT и питание через J1.</a> Элементы 18650 повторно не брать, сборку и защиту пока не заказывать. <b>Фото детали — подтверждение, что она на руках:</b> после загрузки фото позиция становится «Пришло», кроме строк «Уточнить» и «Не покупаем».</p>
   </div>
   <div class="sum">
     <div class="tile"><span>Потрачено</span><b id="tSpent">—</b><small id="tSpentN"></small></div>
@@ -176,7 +176,7 @@ function row(i){
     :el('div',{class:'price'},num(i.price)==null?el('span',{class:'meta',text:'цена —'}):rub(num(i.price)));
   const n=(i.photos||[]).length;
   const acts=el('div',{class:'acts'},token&&i.status!=='skip'?el('button',{type:'button',class:'ghost',disabled:n>=MAXPH,text:n>=MAXPH?MAXPH+' фото':'Фото + ('+n+'/'+MAXPH+')',onclick:()=>{photoFor=i.id;$('file').click();}}):null,
-    i.model?el('a',{href:'../'+i.model,class:'meta',text:'3D ↗'}):null);
+    i.model?el('a',{href:'../'+i.model,class:'meta',text:i.model==='boards/power.html'?'Схема ↗':'3D ↗'}):null);
   return el('div',{class:'row','data-s':i.status},stEl,
     el('div',{class:'main'},el('div',{class:'name'},tags,i.name||''),meta?el('div',{class:'meta',text:meta}):null,i.note?el('div',{class:'meta',text:i.note}):null),
     price,acts,
