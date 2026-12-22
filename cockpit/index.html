@@ -23,12 +23,12 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);margin:0}
 .stage{position:relative;min-width:0;overflow:hidden;height:100vh}
 @media (max-width:900px){.stage{height:66vh;min-height:400px}}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.badge{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;display:grid;gap:2px;pointer-events:none;max-width:calc(100% - 32px)}
+.badge{background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--surface) 94%,transparent);border-radius:3px;position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:14px;display:grid;gap:2px;pointer-events:none;max-width:calc(100% - 32px)}
 .badge h1{font:500 20px/1.2 var(--f-display);margin:0}
 .badge span{font:12px var(--f-mono);color:var(--muted)}
 .tools{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:74px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 32px)}
 .load{position:absolute;right:16px;top:16px;font:12px var(--f-mono);color:var(--muted)}
-.hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:16px;bottom:12px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.hint{background:color-mix(in srgb,var(--surface) 91%,transparent);border-radius:4px;padding:4px 6px;position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:16px;bottom:12px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--accent);padding:5px 9px;font:13px/1.4 var(--f-body);border-radius:4px;max-width:320px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
 .co{position:absolute;pointer-events:none;font:600 12px/1.25 var(--f-body);color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--accent);border-radius:4px;padding:3px 6px;max-width:230px;white-space:normal}
 .dot{position:absolute;width:8px;height:8px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);pointer-events:none}
@@ -83,9 +83,12 @@ code{font-family:var(--f-mono);font-size:12px}
   <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
     <canvas id="view" aria-label="Прибор М5 в кокпите: большой блок 7,5″ справа от входа, малый блок 4,2″ слева, плиты салазок на стенке рубки, полые болты М36 сквозь стенку с шайбой и гайкой в каюте, разъёмы GX16, основная плата в лотке внутри каюты и кабели между ними"></canvas>
-    <div class="badge"><h1>Блок в кокпите</h1><span>два тонких блока 120 × 186 и 98 × 104, ≈ 18 и 22 мм от стенки · основная плата и GPS внутри · мм</span></div>
+    <div class="badge"><h1>Блок в кокпите</h1><span>два тонких блока 120 × 196 и 98 × 108, 22,5 мм от стенки, планки до 25,5 мм · основная плата и GPS внутри · мм</span></div>
     <div class="tools" role="group" aria-label="Вид">
       <button type="button" id="bAll" aria-pressed="true">Всё</button>
+      <button type="button" data-go="sensor" aria-pressed="false">BH1750</button>
+      <button type="button" data-go="cob75" aria-pressed="false">Свет 7,5″</button>
+      <button type="button" data-go="cob42" aria-pressed="false">Свет 4,2″</button>
       <button type="button" id="bBig" data-go="big" aria-pressed="false">Большой блок</button>
       <button type="button" id="bSmall" data-go="small" aria-pressed="false">Малый блок</button>
       <button type="button" id="bMain" data-go="main" aria-pressed="false">Основная плата</button>
@@ -117,25 +120,52 @@ code{font-family:var(--f-mono);font-size:12px}
       </ul>
     </div>
     <div class="card">
+      <section id="optics" style="border:1px solid #72879580;border-radius:14px;padding:14px;margin:12px 0">
+<h3 style="margin-top:0">Как помещается датчик света</h3>
+<p>Синяя плата не должна встать целиком в полоску над экраном. Нижний край уходит <b>за</b> экран, перед чипом остаётся отдельное окно. Гребёнку не ставим. Четыре тонких провода выходят вбок.</p>
+<p><button type="button" data-go="sensor">Показать без экрана</button> <button type="button" data-go="big" data-assemble>Собрать</button> <button type="button" data-go="cob75">Лента 7,5″</button> <button type="button" data-go="cob42">Лента 4,2″</button></p>
+<p><b>Кнопки покупать не нужно.</b> В наличии 10, используем 6 + 1. По <a href="https://img.klsele.com/admin/product_upload/20120515130549KLS7-TS1206.pdf">чертежу KLS</a> кнопки 12 × 12 × 7,3 мм, выводы вдоль ряда. Планка кнопок выше кармана на 0,9 мм. Под неё увеличена высота корпусов вниз на 10 и 4 мм: теперь 120 × 196 и 98 × 108 мм. Оси М36 и верхние кромки не сдвинулись. Это вариант для примерки, до печати проверить место снизу.</p>
+<svg viewBox="0 0 360 245" role="img" aria-label="Разрез верхнего края. Плата датчика между кнопками и экраном. Свет попадает через отдельное окно." style="width:100%;max-width:570px;display:block;margin:auto;background:#10232d;border-radius:10px">
+<g font-family="Arial,sans-serif" fill="#e1eff5" font-size="11">
+<text x="16" y="21" font-weight="bold">Верх большого блока · вид сбоку</text><text x="16" y="41" fill="#a2c2d3">К стенке ←</text><text x="340" y="41" text-anchor="end" fill="#a2c2d3">→ К рулевому</text>
+<path d="M56 207V53H270V81 M270 121V136" fill="none" stroke="#718494" stroke-width="9"/>
+<rect x="112" y="51" width="129" height="16" rx="3" fill="#4a645e"/><rect x="110" y="67" width="135" height="3" fill="#94b28b"/>
+<rect x="161" y="76" width="13" height="110" rx="2" fill="#558def"/><rect x="174" y="93" width="9" height="20" fill="#d9e3eb"/>
+<path d="M184 89H265 M184 120H265" stroke="#020507" stroke-width="7"/><path d="M270 82V121" stroke="#8bd6ef" stroke-width="9"/>
+<path d="M330 97L187 103l12-6m-12 6 13 6" fill="none" stroke="#ffe99c" stroke-width="2"/>
+<rect x="215" y="135" width="12" height="73" rx="2" fill="#e9dcc3"/><rect x="256" y="147" width="17" height="61" fill="#78bbcb"/>
+<text x="177" y="63" text-anchor="middle">KLS · 12 × 12</text><text x="339" y="79" text-anchor="end">Окно Ø6</text><text x="339" y="115" text-anchor="end" fill="#ffe99c">Свет</text>
+<path d="M162 155H94" stroke="#82baff"/><text x="66" y="149" fill="#82baff">BH1750</text>
+<text x="72" y="177">Зазор</text><text x="72" y="191">≥ 0,9 мм*</text><path d="M182 171H211m-29 0 5-4m-5 4 5 4m24-4-5-4m5 4-5 4" stroke="#bcead3" fill="none"/>
+<text x="220" y="224" text-anchor="middle">Экран</text><text x="269" y="224" text-anchor="middle">ПК</text><text x="15" y="232" fill="#a2c2d3">Схема не в масштабе</text>
+</g></svg>
+<p><b>* Вариант для примерки, не чертёж для резки.</b> Кнопки вынесены выше кармана датчика. На обратной стороне модуля под пайку оставляем до 0,8 мм. От стенки: датчик 14,6…17,7 мм с учётом корпуса до 3,1 мм; экран 18,6…19,85 мм; поликарбонат 20,5…22,5 мм. Между датчиком и экраном 0,9 мм при этих размерах. Место под плату 20 × 15,4 мм, оценка платы 18,6 × 14,1 мм. Проверьте размер и выступы пайки до сборки. Чёрная перегородка отделяет окно от подсветки и RGB. Прямой путь к чипу свободен, поле зрения сужено.</p>
+<p><b>Clever-Light · 5VCOB01</b> — 15 секций слева и 7 сверху. Жёлтая сторона направлена в торец прозрачной вставки, не в глаза. Нажмите «Корпус», чтобы вернуть планку. Лента IP33, монтаж только в сухом отсеке. <a href="../boards/power.html#light">Ток и проверка на столе →</a></p>
+<h4 id="gauge">Примерка без печати всего корпуса</h4>
+<p><a href="fit-bh1750-cob.3mf" download><b>Скачать шаблон 3MF · 30 × 24,3 мм</b></a>. Открыть в Bambu Studio как модель. Масштаб 100 %, дном на стол, без поддержек. Толщина слоя 0,10 мм, если позволяет профиль сопла. Это мерка, а не крепёж.</p>
+<ol><li>Проверьте ширину отпечатка: 30 мм. Результат зависит от усадки и точности принтера.</li><li>Без питания положите плату в большой карман чипом вверх, площадками к вырезу слева. Плата должна лечь свободно. Верх деталей не выше боковых стенок 3,1 мм. Не давите на чип. Примерять до пайки, отдельно учесть высоту выводов с обратной стороны.</li><li>Когда будет лента, вставьте конец в длинную щель на ребро, без клея и питания. Резать не нужно. Размер щели 2,5 × 5,3 мм. Если деталь не входит, не подрезайте её: проверьте размер самого паза.</li></ol>
+<p><b>Проверка:</b> до склейки при неизменном внешнем свете сравните показания с выключенным светом, затем с COB и отдельно с RGB. Закройте только окно датчика: включение ленты не должно менять решение «день/ночь». Если меняет — устранить боковой свет и повторить. Отдельно проверить видимость цифр у дальнего края и нагрев, затем уплотнение без электроники.</p>
+</section>
+
       <h3>Большой блок, 7,5″ <button type="button" data-go="big">Показать</button></h3>
       <ul>
-        <li><b>Лицо 120 × 186 мм, углы R 6, ≈ 18 мм от стенки</b> вместе с плитой салазок: она входит в карман спинки (решение 27.11). Слои от лица: окно 2 + экран 1,2 + зазор под шлейф ≈ 3 + плата 1,6 + детали на её обороте ≈ 5 + спинка 2. Окно — поликарбонат 2 мм, спинка — ASA 2 мм медленной печатью.</li>
+        <li><b>Лицо 120 × 196 мм, углы R 6.</b> От стенки до лица 22,5 мм вместо 18, по планке 25,5 мм. Лоток и салазки не сдвинуты. Установочные размеры — пробные.</li>
         <li><b>Надпись на лице</b> (владелец 27.11): «M5 Race» белым жирно, буквы ≈ 5 мм, под ней «Создано для гонок» ≈ 3 мм — в полосе лица над экраном, между светодиодом и окном датчика света (под экраном поле только ≈ 7 мм). Корпус чёрный матовый; надпись — заподлицо белым ASA на чёрном (печать вторым цветом, без выступа).</li>
-        <li><b>Экран e-paper 7,5″ стоит вертикально</b> (480 × 800, модуль GDEM075T42 111,2 × 170,2, поле изображения 97,9 × 163,2): на лице он занимает x 4,4…115,6, y 4…174,2 от левого нижнего угла. Класс GDEY075T7 / GDEM075T42: драйвер UC8179, частичное обновление ≈ 0,3 с. Ещё не куплен.</li>
-        <li><b>Полоса лица над экраном</b> (y 174…186): светодиод RGB Ø5 — в точке (20; 180), окно датчика света Ø6 — в точке (100; 180) <i>(предложение, не утверждено: окно можно перенести и на верхний торец, чтобы смотрело в небо)</i>.</li>
-        <li><b>Верхний торец 120 × 32 — 6 кнопок Ø11</b> в ряд по центру глубины, шаг 18 мм, мембраны из TPU. Порядок слева направо: БОЛЬШОЙ, «−», «+», СТАРТ, ЛИНИЯ, МЕНЮ — назначение задаётся прошивкой, порядок можно поменять без переделки корпуса. Подписи — гравировкой на верхнем торце. Плата кнопок — под верхней стенкой; кроме неё там только светодиод и окно датчика света.</li>
+        <li><b>Панель GDEY075T7</b> стоит вертикально: 111,2 × 170,2 × 1,25 мм, x 4,4…115,6; y 3,6…173,8. Для проверки оставили поле с запасом 97,92 × 163,2. <a href="https://www.good-display.com/product/396.html">Данные Good Display</a>. Перед резкой сверить поля и шлейф своей ревизии.</li>
+        <li><b>Над экраном:</b> RGB Ø5 в точке (20; 180); отдельное окно BH1750 Ø6 в точке (100; 178,15). Координаты в мм от левого нижнего угла.</li>
+        <li><b>Верхний торец 120 × 22,5 — 6 мембран Ø11</b> в ряд, ось в 13,75 мм от стенки рубки, шаг 18 мм, мембраны из TPU. Порядок слева направо: БОЛЬШОЙ, «−», «+», СТАРТ, ЛИНИЯ, МЕНЮ — назначение задаётся прошивкой, порядок можно поменять без переделки корпуса. Подписи — гравировкой на верхнем торце. Плата кнопок — под верхней стенкой; кроме неё там только светодиод и окно датчика света.</li>
         <li><b>Плата блока</b> (решение 27.11 — своя плата): на неё с платы v6 переезжает схема питания экрана 7,5″ — гнездо FPC на 24 контакта и повышающая схема; на ней же PCA9555D, стабилизатор 3,3 В ME6211C33 (или AP2112K-3.3 — та же цоколёвка; 09.12 вместо AMS1117), кнопки, светодиод, BH1750. Компаса и GPS в блоке нет — они на основной плате внутреннего блока (решение 07.12). Размер платы на модели условный.</li>
-        <li><b>Сзади — полый болт М36</b> по центру спинки: шляпка внутри блока, в выемке спинки; сквозь болт выходит кабель блока, 10 жил, заняты все 10 (см. «Крепление» и «Провода»).</li>
+        <li><b>Сзади — полый болт М36</b> по центру плиты салазок, на 103 мм от нижней кромки корпуса: шляпка внутри блока, в выемке спинки; сквозь болт выходит кабель блока, 10 жил, заняты все 10 (см. «Крепление» и «Провода»).</li>
         <li><b>Место:</b> стенка справа от входа, левый край в 20 мм от направляющей щитов, верх в 40 мм ниже края крыши. Над блоком остаётся место для пальца. Блок закрывает старое отверстие Ø20 (≈ 3 см от направляющей, ≈ 8 см ниже края).</li>
       </ul>
     </div>
     <div class="card">
       <h3>Малый блок, 4,2″ <button type="button" data-go="small">Показать</button></h3>
       <ul>
-        <li><b>Лицо 98 × 104 мм, углы R 6, 22 мм от стенки</b> вместе с плитой салазок в кармане спинки. Окно — поликарбонат 2 мм. Если припаять провода прямо к модулю WeAct вместо штыревого разъёма, можно довести до ≈ 18 мм (не решено).</li>
+        <li><b>Лицо 98 × 108 мм, R 6.</b> Глубина 22,5 мм, с верхней планкой до 25,5 мм. Окно из поликарбоната 2 мм, лента над модулем WeAct.</li>
         <li><b>Экран WeAct 4,2″ лёжа</b> (400 × 300; модуль 92 × 89,7, стекло 91 × 77, поле 84,8 × 63,6), куплен: на лице x 3…95, y 3…92,7. Старт, пары данных, курс к N, погода — листается кнопкой МАЛЫЙ.</li>
-        <li><b>Полоса над экраном</b> (y 92,7…104): светодиод RGB Ø5 — в точке (15; 98); правее — «M5 Race» белым, буквы ≈ 3,5 мм, заподлицо белым ASA на чёрном корпусе.</li>
-        <li><b>Верхний торец 98 × 24</b>: кнопка МАЛЫЙ Ø11 по центру. Она листает виды только малого экрана.</li>
+        <li><b>Полоса над экраном</b> (y 92,7…108): светодиод RGB Ø5 — в точке (15; 98); правее — «M5 Race» белым, буквы ≈ 3,5 мм, заподлицо белым ASA на чёрном корпусе.</li>
+        <li><b>Верхний торец 98 × 22,5</b>: кнопка МАЛЫЙ под мембраной Ø11 по центру ширины. Она листает виды только малого экрана.</li>
         <li><b>Своей платы и процессора нет</b> (решение владельца): на макетной плате — модуль PCA9555, мини-модуль стабилизатора ME6211 3,3 В (09.12 вместо AMS1117), кнопка, RGB-светодиод и 3 резистора к нему. Кабель блока выходит сквозь полый болт по центру спинки, как у большого. Провода — МГТФ, плата покрыта лаком. Размеры модулей на модели условные.</li>
         <li><b>Место:</b> стенка слева от входа, правый край в 20 мм от направляющей, верх в 60 мм ниже края крыши: выше мешает скругление угла рубки. Закрывает старое отверстие Ø20 (44 мм от направляющей, 72 мм ниже края).</li>
       </ul>
@@ -156,7 +186,7 @@ code{font-family:var(--f-mono);font-size:12px}
             <tr><td><b>МЕНЮ</b></td><td>большой блок</td><td>открыть меню</td><td>3 с — выключить прибор (включает кнопка на внутреннем блоке)</td><td>выход из меню</td></tr>
           </table></div></li>
         <li><b>Кнопки читает PCA9555 своего блока</b>, а ESP32-S3 на основной плате опрашивает его по шине I²C через кабель. Отдельных проводов от кнопок к процессору нет.</li>
-        <li><b>Колпачки — мембраны из TPU Ø11</b>, напечатанные заодно с корпусом: отверстий под кнопки нет, вода к ним не попадает. Толщину мембраны и сцепление TPU с ASA проверить пробной печатью.</li>
+        <li><b>Колпачки — мембраны из TPU Ø11</b>, напечатанные заодно с корпусом: перекрывают каналы толкателей. Влагозащита не подтверждена. Толщину мембраны и сцепление TPU с ASA проверить пробной печатью.</li>
         <li><b>Светодиоды RGB — по одному в каждом блоке</b> (решение владельца; куплены 2 шт. BL-L515RGBC-CA, общий анод). Анод — от 5 В кабеля, цвета включает PCA9555 блока. Оба показывают одно и то же: заход — зелёный ровно, отход — красный мигает, видно с обоих бортов (решение 27.11).</li>
         <li>Виды экранов и как они листаются — на странице <a href="../display/">«Дисплей»</a>.</li>
       </ul>
@@ -178,7 +208,7 @@ code{font-family:var(--f-mono);font-size:12px}
       <h3>Крепление: клин и полый болт <button type="button" data-go="dock">Показать</button></h3>
       <ul>
         <li><b>Так крепятся оба блока</b> (решение владельца 02.12): большой справа от входа и малый слева.</li>
-        <li><b>Плита салазок</b> — на наружной стороне стенки рубки за каждым блоком, на 4 мм меньше лица с каждой стороны, толщина 5: у большого 112 × 178, у малого 90 × 96. Она уходит в карман спинки блока — блок не становится толще на плиту. На плите — 2 Т-упора клина (самотормозящий клин 4°).</li>
+        <li><b>Плита салазок</b> — на наружной стороне стенки рубки за каждым блоком, отступ 4 мм сверху и по бокам, снизу 14 / 8 мм, толщина 5: у большого 112 × 178, у малого 90 × 96. Она уходит в карман спинки блока — блок не становится толще на плиту. На плите — 2 Т-упора клина (самотормозящий клин 4°).</li>
         <li><b>Надеть блок:</b> приложить к плите на 18 мм выше рабочего места и опустить на 18 мм — головки Т-упоров уходят под губы пазов спинки, клин прижимает блок к стенке.</li>
         <li><b>Полый болт М36</b> выходит из спинки блока назад, по центру плиты: снаружи Ø36, внутри Ø21. Шляпка — шестигранник 44 «под ключ» — внутри блока, в выемке спинки, поэтому болт не проворачивается. Болт проходит сквозь вертикальную прорезь в плите и в стенке рубки (стенка 15 мм): ширина 37, высота 55 мм — Ø болта плюс ход клина 18 мм.</li>
         <li><b>Изнутри каюты на болт:</b> резиновая прокладка 1,5 мм, шайба Ø90 × 4 — она закрывает прорезь целиком, вода в каюту не идёт, — и гайка М36 Ø56 × 12 с рифлением. Гайка затягивается рукой.</li>
@@ -259,17 +289,19 @@ code{font-family:var(--f-mono);font-size:12px}
     <h2>6. Что купить и напечатать</h2>
     <div class="tbl"><table>
       <tr><th>Что</th><th>Сколько</th><th>Состояние</th></tr>
-      <tr><td>Экран e-paper 7,5″ 800 × 480, голая панель (GDEY075T7 или GDEM075T42)</td><td>1</td><td>купить</td></tr>
+      <tr><td>GDEY075T7 7,5″ с DESPI-C02 · адаптер для стенда, в корпусе проектируется своя плата</td><td>1</td><td>получен</td></tr>
       <tr><td>Экран WeAct 4,2″</td><td>1</td><td>куплен</td></tr>
       <tr><td>Светодиод RGB BL-L515RGBC-CA, общий анод</td><td>2</td><td>куплены</td></tr>
       <tr><td>ESP32-S3-DevKitC-1 N16R8, BNO085 (GY-BNO08X), GPS</td><td>по 1</td><td>куплено; GPS — в лоток основной платы</td></tr>
       <tr><td>Разъём GX16 на 10 контактов «провод — провод»: вилка и ответная половина с накидной гайкой</td><td>2</td><td>купить</td></tr>
       <tr><td>Кабель 10 жил 26AWG в экране, Ø ≈ 5 мм</td><td>2 м</td><td>в списке закупок 27.11</td></tr>
-      <tr><td>Модуль PCA9555 — для малого блока</td><td>1</td><td>в списке закупок 27.11</td></tr>
+      <tr><td>Модуль PCA9555PW — для малого блока</td><td>1</td><td>есть 4, повторно не покупать</td></tr>
       <tr><td>Мини-модуль стабилизатора ME6211 3,3 В (09.12 вместо AMS1117-3.3)</td><td>3</td><td>в списке закупок</td></tr>
       <tr><td>Макетная плата, провод МГТФ, лак для платы, кнопка и 3 резистора — малый блок</td><td>по списку</td><td>см. страницу «Закупки»</td></tr>
       <tr><td>Плата большого блока: PCA9555D, ME6211C33 (или AP2112K-3.3), гнездо FPC 24 × 0,5 и повышающая схема экрана, BH1750</td><td>1</td><td>нарисовать</td></tr>
-      <tr><td>Основная плата v8, 200 × 78; модули LM2596, B0505S-1WR3, ADM2483 и мелочь — по странице «Закупки»</td><td>1</td><td>разведена в KiCad и проверена (08.12); до заказа — решить бросок тока при включении, HQ DFM, обмерить CJMCU-3935 и GY-BME280</td></tr>
+      <tr><td>Основная плата v8, 200 × 78; LM2596, ADM2483. Hi-Link B0505S-1WR3 — только для стенда.</td><td>1</td><td>Не заказывать. Нужны стабилизация, защита кабеля, проверка запуска, разводка изменений, ERC/DRC, DFM и примерка.</td></tr>
+      <tr><td>BH1750 V322 и кнопки KLS7-TS1206</td><td>1 + 7</td><td>есть 2 и 10 соответственно</td></tr>
+      <tr><td>Clever-Light 5VCOB01</td><td>150 + 70 мм</td><td>выбрана для пробы, не заказана</td></tr>
       <tr><td>Корпуса большого и малого блоков (чёрный ASA, спинка 2 мм медленной печатью, мембраны кнопок TPU; надпись «M5 Race» — белым ASA вторым цветом), окна — поликарбонат 2 мм, плиты салазок с Т-упорами клина, полые болты М36, шайбы Ø90 и гайки М36 (пробная печать — «проба 5»), новый лоток v8 с пластиковым верхом над GPS; размеры уточняются</td><td>1 комплект</td><td>нарисовать модели для печати</td></tr>    </table></div>
 
     <h2>7. Как проверить на столе</h2>
@@ -292,11 +324,11 @@ code{font-family:var(--f-mono);font-size:12px}
     <ul class="flow">
       <li><b>Крепление на клине и полом болте</b> (решение владельца 02.12) — проверить пробной печатью «проба 5»: плита, кусок спинки, полый болт, шайба, гайка и заменитель стенки 15 мм.</li>
       <li><b>Плата большого блока</b> (своя плата — решение 27.11): что на ней, её размер и разводка; уложить детали оборота в ≈ 5 мм.</li>
-      <li><b>Малый блок тоньше:</b> провода прямо к модулю WeAct вместо штыревого разъёма — тогда ≈ 18 мм вместо 22.</li>
+      <li><b>Малый блок:</b> проверить задние выводы WeAct, модуль PCA9555 и проводку над макеткой перед печатью.</li>
       <li><b>AS3935 — проверить на столе до заказа платы:</b> при включённом питании и радио ESP32-S3 датчик не сообщает «слишком шумно».</li>
       <li><b>Переделка платы v6 в основную:</b> убрать экраны, кнопки, BH1750 и их разъёмы; компас остаётся на плате, по SPI; GPS — к верхнему краю лотка, ≈ 3 см от LM2596 и ≈ 7 см от ESP32-S3; BME280 — на холодный край, прорези в крышке лотка; добавить разъёмы XH-10 двух кабелей и защиту от статики; переназначить освободившиеся ножки ESP32-S3. Сделано в основной плате v8 (07.12): включает кнопка на внутреннем блоке, МЕНЮ 3 с только выключает.</li>
-      <li>По фото владельца: <a href="../boards/?pcb=bh#parts3d">BH1750 за окном большого экрана</a> и <a href="../boards/?pcb=pca#parts3d">PCA9555PW с двумя рядами по 12 штырей в малом блоке</a>. <b>Проверить до печати:</b> у BH1750 короткая сторона около 14 мм по шагу выводов, а над экраном — 12 мм. Возможен упор в рамку. Высота штырей тоже требует примерки. <a href="../boards/?pcb=m1#parts3d">Рассмотреть основную плату M1 →</a></li>
-      <li><b>Подсветка экранов:</b> отдельные светодиоды от 5 В через ключи, управление от PCA9555. 300 мА — бюджет на одну полоску, не замер. Боковая 335 — 288 + 144 мА; для прямых COB нужен другой паз. <a href="../boards/power.html#light">Сравнить расход</a>.</li>
+      <li>По фото владельца: <a href="../boards/?pcb=bh#parts3d">BH1750 за окном большого экрана</a> и <a href="../boards/?pcb=pca#parts3d">PCA9555PW с двумя рядами по 12 штырей в малом блоке</a>. <b>Примерка 22.12.</b> Под купленные KLS 12 × 12 мм добавлено вниз 10 и 4 мм. Верх и крепления не сдвинуты. Датчик за верхней кромкой экрана, без гребёнки. Перед ним отдельное окно Ø6 с чёрным каналом. Clever-Light 5VCOB01 стоит на ребре. Глубина у обоих блоков 22,5 мм, по узкой планке подсветки — 25,5 мм. На стенде ещё не проверено. <button type="button" data-go="sensor">Увидеть датчик</button> <a href="../boards/?pcb=m1#parts3d">Рассмотреть основную плату M1 →</a></li>
+      <li><b>Подсветка экранов:</b> выбрана для пробы Clever-Light 5VCOB01. Только через местные ключи от 5 В; управление от PCA9555. Не питать от GPIO. <a href="../boards/power.html#light">Расход обеих лент</a>.</li>
       <li><b>Окно датчика света</b> — на лице над экраном или на верхнем торце, чтобы смотрело в небо. Предложение, не утверждено.</li>
     </ul>
   </div>
@@ -1654,7 +1686,7 @@ co('направляющая щитов',env,V(57,-120,14),'a');co('крыша �
 
 // ---------- плита салазок: пластина 5 мм с 2 Т-упорами клина и прорезью 37 × 55 под полый болт (решение владельца 02.12) ----------
 function plate(cx,cy,w,h,name){const g=new T.Group();g.position.set(cx,cy,0);
-  const L='плита салазок '+name+' '+w+' × '+h+' × 5 на наружной стороне стенки рубки: на 4 мм меньше лица блока с каждой стороны, уходит в карман спинки блока. На ней 2 Т-упора клина (самотормозящий клин 4°), в центре — прорезь 37 × 55 под полый болт М36';
+  const L='плита салазок '+name+' '+w+' × '+h+' × 5 на наружной стороне стенки рубки: отступ сверху и по бокам 4 мм, снизу 14 / 8 мм, уходит в карман спинки блока. На ней 2 Т-упора клина (самотормозящий клин 4°), в центре — прорезь 37 × 55 под полый болт М36';
   const sh=rrShape(-w/2,-h/2,w,h,3);sh.holes.push(slotP(new T.Path(),0,0,SLR,SLH));g.add(lab(extN(sh,5,plateM),L));
   const TL='Т-упоры клина на плите: блок прикладывают на 18 мм выше рабочего места и опускают — головки упоров уходят под губы пазов спинки, самотормозящий клин 4° прижимает блок к стенке. Место упоров на модели условное';
   [-1,1].forEach(s=>{const x=s*(w/2-16);g.add(lab(at(box(6,24,1,plM),x,0,5.5),TL));g.add(lab(at(box(13,24,1.2,plM),x,0,6.6),TL));});
@@ -1666,15 +1698,136 @@ co('плита салазок 112 × 178 × 5',plBig,V(-40,60,5),'ak');co('Т-у
 // Тонкий корпус (решение владельца 27.11): плита салазок 5 мм уходит в карман спинки — блок не толще на плиту.
 // z = 0 — стенка рубки. Карман 0…5 (в нём плита), спинка 2 мм ASA (5…7), дальше начинка, лицо 2 мм с окном из поликарбоната 2 мм. Начало — левый нижний угол лица
 const POCKET=5,SPINE=2;   /*thin-2711*/
+// O8-KEYS: KLS7-TS1206-7.3-180-T, dimensions from KLS (not a copper footprint).
+function fitKeyBank(parent,large){
+ const T=THREE, H=large?196:108, z=13.75;
+ const m=(color,metalness=0,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
+ const metal=m(0xc0c6ce,.72,.3), resin=m(0x161b22), orange=m(0xff9a27), board=m(large?0x186249:0x493e32), tpu=m(0x285365);
+ const bank=new T.Group();bank.name=large?'keys75':'keys42';parent.add(bank);
+ const label='KLS7-TS1206-7.3-180-T · корпус 12 × 12, высота с толкателем 7,3 мм. С выводами 15,1 мм вдоль ряда. Условные выводы, не схема пайки.';
+ function add(p,name,geo,mat,x,y,z,text=label){
+   const o=new T.Mesh(geo,mat);o.name=name;o.position.set(x,y,z);o.userData.label=text;p.add(o);return o;
+ }
+ function box(p,n,mat,x,y,z,w,h,d,text){return add(p,n,new T.BoxGeometry(w,h,d),mat,x,y,z,text)}
+ function cyl(p,n,mat,x,y,z,r,h,text){return add(p,n,new T.CylinderGeometry(r,r,h,32),mat,x,y,z,text)}
+ const strip=large?'Монтажная планка кнопок, 112 × 12,5 × 1,6 мм. Зоны контактов шириной 16 мм с шагом 18. Разводка не выполнена.':'Опора одной кнопки, 18 × 12,5 × 1,6 мм. Вариант без отдельной заказной платы, к PCA9555 идут провода. Нужна примерка.';
+ box(bank,'key-base',board,large?60:49,H-10.8,z,large?112:18,1.6,12.5,strip);
+ for(const x of (large?[15,33,51,69,87,105]:[49])){
+   const k=new T.Group();k.position.set(x,H-10,z);k.name='KLS1206';bank.add(k);
+   box(k,'moulding',resin,0,1.65,0,12,2.9,12);
+   box(k,'frame',metal,0,3.2,0,11.86,.2,11.86);
+   for(const a of [-1,1])for(const b of [-1,1]){
+     cyl(k,'stake',resin,a*4.68,3.38,b*4.68,.64,.16);
+     box(k,'foot',metal,a*6.775,.10,b*2.5,1.55,.20,1);
+     box(k,'elbow',metal,a*6.11,.41,b*2.5,.22,.42,1);
+   }
+   cyl(k,'collar',orange,0,3.94,0,3.5,1.28);
+   cyl(k,'stem',orange,0,5.16,0,1.08,1.16);
+   cyl(k,'cap-key',orange,0,6.52,0,1.9,1.56);
+   cyl(k,'press',tpu,0,8.75,0,2.6,2.5,'Внутренний выступ мембраны Ø11. Номинальный зазор 0,2 мм до толкателя. Ход, усилие и уплотнение проверить на пробе.');
+ }
+ return bank;
+}
+// The top is an annular wall open along the straight top edge. A separate perforated
+// span closes it exactly between the corner tangents. Its bores are covered by TPU.
+function cockpitRim(g,W,H,z0,z1,left,mat,label){
+ const T=THREE,r=3.5,a=left+r,b=W-6,t=H-6;
+ const s=new T.Shape();s.moveTo(6,H);s.absarc(6,t,6,Math.PI/2,Math.PI,false);
+ s.lineTo(0,6);s.absarc(6,6,6,Math.PI,Math.PI*1.5,false);
+ s.lineTo(b,0);s.absarc(b,6,6,-Math.PI/2,0,false);
+ s.lineTo(W,t);s.absarc(b,t,6,0,Math.PI/2,false);s.lineTo(b,H-2.5);
+ s.absarc(b,t,r,Math.PI/2,0,true);s.lineTo(W-2.5,6);s.absarc(b,6,r,0,-Math.PI/2,true);
+ s.lineTo(a,2.5);s.absarc(a,6,r,-Math.PI/2,-Math.PI,true);
+ s.lineTo(left,t);s.absarc(a,t,r,Math.PI,Math.PI/2,true);s.lineTo(6,H-2.5);s.closePath();
+ const o=new T.Mesh(new T.ExtrudeGeometry(s,{depth:z1-z0,bevelEnabled:false,curveSegments:18}),mat);
+ o.name='rim';o.position.z=z0;o.userData.label=label;g.add(o);
+}
+function cockpitSeat(g,W,H,mat,label){
+ const T=THREE,s=new T.Shape();s.moveTo(6,7);s.lineTo(W-6,7);s.lineTo(W-6,20.5);s.lineTo(6,20.5);s.closePath();
+ for(const x of (W===120?[15,33,51,69,87,105]:[49])){
+   const h=new T.Path();h.absarc(x,13.75,3.35,0,2*Math.PI,true);s.holes.push(h);
+ }
+ const top=new T.Mesh(new T.ExtrudeGeometry(s,{depth:2.5,bevelEnabled:false,curveSegments:20}),mat);
+ top.name='roof-keys';top.rotation.x=Math.PI/2;top.position.y=H;top.userData.label=label+'. Каналы толкателей должны быть полностью закрыты мембраной. Герметичность не проверена.';g.add(top);
+}
+
+// O8-FACE-START · mm, origin lower left of the front, +Z towards observer.
+// Bodies intentionally separate from PCB artwork. The shields hide reflected light in normal view.
+function fitOptics(parent,large,caseMat){
+ const T=THREE;
+ const mat=(color,opt={})=>new T.MeshStandardMaterial({color,roughness:.55,...opt});
+ const dark=caseMat||mat(0x171f25),hood=mat(0x202c34),tray=mat(0x344c56),black=mat(0x0d1218);
+ const pcb=mat(0xefeee1),gold=mat(0xd79c49,{metalness:.4}),cob=mat(0xffce65,{emissive:0x926022,emissiveIntensity:.42});
+ const group=new T.Group();group.name=large?'face75':'face42';parent.add(group);
+ function block(p,id,x,y,z,w,h,d,m,label){
+   const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.name=id;b.userData.label=label;p.add(b);return b;
+ }
+ // Local X points from the emitting face to the PC edge, local Y follows the length.
+ const rail=new T.Group();group.add(rail);rail.name='clever';
+ const L=large?150:70,N=L/10,desc='Clever-Light 5VCOB01 · на ребре, свет в торец окна. '+L+' мм · '+N+' секций · '+(large?'240':'112')+' мА при 5 В по карточке. Выбрана, не замер.';
+ if(large)rail.position.set(4,88.55,21.5);
+ else{rail.position.set(55,93,21.5);rail.rotation.z=-Math.PI/2;}
+ const leds=new T.Group();leds.name='COB';rail.add(leds);
+ block(leds,'FPC',-2.27,0,0,.26,L,5,pcb,desc);
+ for(let i=0;i<N;i++){
+   const y=-L/2+5+10*i;
+   block(leds,'phosphor',-1.27,y,0,1.74,9.78,2.38,cob,desc);
+   for(const k of [-1,1])block(leds,'Cu',-2.114,y-4.58,k*1.95,.052,.75,.75,gold,'Контакты показаны условно. Резать только по заводским меткам '+desc);
+ }
+ const lbl='Светозащитная планка · под ленту 5 × 2 мм; не выступает в поле экрана. Локальная высота до 25,5 мм от стенки. Не подтверждение влагозащиты.';
+ const cap=new T.Group();cap.name='cap';rail.add(cap);
+ const ext=large?L+12:L+6,dy=large?0:1;
+ block(cap,'cap-roof',-1.2,dy,3.4,5.6,ext,1.2,dark,lbl);
+ block(cap,'cap-back',-3.25,dy,1.9,1.5,ext,1.8,dark,lbl);
+ block(cap,'cap-lip',.8,dy,1.9,1.6,ext,1.8,dark,lbl);
+ for(const k of [-1,1])block(cap,'cap-end',-1.25,dy+k*(ext/2-.55),1.9,2.5,1.1,1.8,dark,lbl);
+ // Two thin opaque lips at the PC edge, outside the 2 mm optical passage.
+ block(rail,'lower-shade',-.14,0,-1.7,.28,L,.96,black,lbl);
+ block(rail,'upper-shade',-.14,0,1.7,.28,L,.96,black,lbl);
+ if(large){
+   const mount=new T.Group();mount.name='sensor-frame';group.add(mount);
+   const bh=PCBLIB.ownerPart('bh');bh.name='V322';bh.position.set(97.8,175.6,14.6);mount.add(bh);
+   const tag='Съёмная направляющая BH1750 · карман 20 × 15,4 мм. Устанавливать без гребёнки, выводы вдоль платы. Проверить пробником.';
+   // Two open-sided rails on the back of the display carrier. Leads exit left through the gap.
+   for(const sign of [-1,1]){
+     if(sign<0)block(mount,'guide',97.8,167.50,15.37,21.6,.8,2.74,tray,tag);
+     else block(mount,'guide',97.8,183.4,15.37,21.6,.2,2.74,tray,tag); // integral shoulder on top wall
+     block(mount,'ledge',97.8,175.6+sign*7.12,14.2,21.6,1.16,.8,tray,tag);
+   }
+   block(mount,'stop',108.2,175.6,15.37,.8,15.4,2.74,tray,tag);
+   const stop='Чёрная оптическая перегородка. Изолирует от ленты и RGB. Верхний зазор и засветку проверить на стенде.';
+   const shade=new T.Group();shade.name='lightwell';group.add(shade);
+   // Window at y=178.15; offset above the chip keeps the light path clear of the panel.
+   for(const k of [-1,1]){
+     block(shade,'wall',100+k*3.55,178.15,18.98,.8,7.9,3.04,black,stop);
+     block(shade,'wall',100,178.15+k*3.55,18.98,6.3,.8,3.04,black,stop);
+   }
+   // Compliant light seal: non-load-bearing, optional thickness after actual height measurement.
+   for(const k of [-1,1]){
+     block(shade,'seal',100+k*3.55,178.15,17.245,.8,7.9,.43,tray,stop); // underside relieved over SMD
+     block(shade,'seal',100,178.15+k*3.55,16.79,6.3,.8,1.34,tray,stop);
+   }
+   for(let i=0;i<4;i++){
+     const a=170.52+i*2.54;
+     const c=new T.CatmullRomCurve3([new T.Vector3(89.73,a,14.5),new T.Vector3(88,a,14.15),new T.Vector3(85-i,a,14.15),new T.Vector3(82-i*1.2,167.3,14.15),new T.Vector3(82-i*1.2,166.4,12.9)]);
+     const wire=new T.Mesh(new T.TubeGeometry(c,24,.24,7,false),i%2?pcb:mat(0x8c9ca3));
+     wire.name='wire';wire.userData.label='4 тонких вывода к местной плате; трасса условная, не распиновка. Без высокой гребёнки.';mount.add(wire);
+   }
+ }
+ return group;
+}
+// O8-FACE-END
+
 function shell(W,H,Dp,holes,label){const g=new T.Group();
   const face=rrShape(0,0,W,H,6);holes(face);g.add(lab(at(ext(face,2,caseM),0,0,Dp-2),label));
-  const rim=rrShape(0,0,W,H,6);rim.holes.push(rrPath(4,4,W-8,H-8,3));g.add(lab(ext(rim,POCKET+SPINE,caseM),label+'. Кромка кармана спинки: в карман входит плита салазок'));
-  const wall=rrShape(0,0,W,H,6);wall.holes.push(rrPath(2.5,2.5,W-5,H-5,3.5));g.add(lab(at(ext(wall,Dp-2-POCKET-SPINE,caseM),0,0,POCKET+SPINE),label));
+  const rim=rrShape(0,0,W,H,6);const drop=W===120?10:4;rim.holes.push(rrPath(4,4+drop,W-8,H-8-drop,3));g.add(lab(ext(rim,POCKET+SPINE,caseM),label+'. Кромка кармана спинки: в карман входит плита салазок'));
+  cockpitRim(g,W,H,7,18.65,2.5,caseM,label);
+  cockpitRim(g,W,H,18.65,Dp-2,W===120?1.5:2.5,caseM,label);cockpitSeat(g,W,H,caseM,label);
   return g;}
 // окно из поликарбоната 2 мм в проёме лица
 function pcWindow(x0,y0,w,h,Dp,l){const m=box(w,h,2,M(0x8fd0e8,{transparent:true,opacity:0.25,roughness:0.05,depthWrite:false}),l);at(m,x0+w/2,y0+h/2,Dp-1);m.renderOrder=2;return m;}
 // спинка 2 мм — дно кармана, в котором сидит плита салазок; в центре — выемка под шляпку полого болта
-function spine(W,H,label,bx,by){const sh=rrShape(4,4,W-8,H-8,3);sh.holes.push(circPath(bx,by,25.4));return lab(at(extN(sh,SPINE,backM),0,0,POCKET),label);}
+function spine(W,H,label,bx,by){const drop=W===120?10:4, sh=rrShape(4,4+drop,W-8,H-8-drop,3);sh.holes.push(circPath(bx,by,25.4));return lab(at(extN(sh,SPINE,backM),0,0,POCKET),label);}
 // полый болт М36 (решение владельца 02.12): Ø36, внутри Ø21, шляпка — шестигранник 44 «под ключ», 5 мм, в выемке спинки; сквозь стенку 15 мм и ещё ≈ 22 мм в каюту. Внутри болта — кабель блока
 const boltM=M(0x9aa8b4,{roughness:0.5}),washM=M(0xe08a1e,{roughness:0.55}),nutM=M(0xe8b923,{roughness:0.5}),gasM=M(0x202326,{roughness:0.9});
 const gxM=M(0xc9ced4,{metalness:0.35,roughness:0.35}),gxBoot=M(0x1f2226,{roughness:0.7}),cabDark=M(0x2a2d33,{roughness:0.7});
@@ -1685,37 +1838,43 @@ function hollowBolt(cx,cy,name){const g=new T.Group(),zEnd=-WT-22;
   g.add(lab(at(ext(hx,5,boltM),0,0,POCKET),'шляпка полого болта М36 — шестигранник 44 «под ключ», 5 мм: в выемке спинки '+name+', поэтому болт не проворачивается, когда затягивают гайку'));
   g.add(tube([V(cx+4,cy+14,9.6),V(cx+1,cy+4,8),V(cx,cy,4),V(cx,cy,zEnd)],2.5,cabDark,'кабель '+name+' Ø ≈ 5 (10 жил 26AWG в экране, заняты все 10): из блока по центру полого болта в каюту — к разъёму GX16'));
   return g;}
-// кнопка на верхнем торце (владелец 27.11, окончательно): мембрана TPU Ø11 заодно с корпусом, под ней кнопка 6 × 6; подпись — гравировкой на торце, ближе к стенке   /*btn-top-2711*/
+// кнопка на верхнем торце (владелец 27.11, окончательно): мембрана TPU Ø11 заодно с корпусом, под ней KLS 12 × 12; подпись — гравировкой на торце, ближе к стенке   /*btn-top-2711*/
 function topButton(g,x,z,Htop,label,txt){const m=cylY(5.5,0.8,tpuM,32);at(m,x,Htop+0.4,z);m.userData.label=label;g.add(m);const d=cylY(4.4,0.6,tpuM,32);at(d,x,Htop+1.1,z);d.userData.label=label;g.add(d);
   if(txt){const t=textPlane(txt,16,4.2,'#e9edf0',label);t.rotation.x=-Math.PI/2;at(t,x,Htop+0.06,z-7.7);g.add(t);}}   // смотрит вверх, верх надписи — к стенке
-function switchUnder(g,x,z,Htop,label){g.add(lab(at(box(6,3.5,6,swM),x,Htop-2.5-1.75-0.7,z),label));const p=cylY(1.7,1.2,plM,14);at(p,x,Htop-2.5-0.1,z);p.userData.label=label;g.add(p);}
 
-// ================= БОЛЬШОЙ БЛОК (правый): лицо 120 × 186, ≈ 18 мм от стенки =================
-// слои от лица: окно 2 (16…18) · экран 1,2 · зазор и шлейф · плата 1,6 (10,6…12,2) · детали на обороте платы (7…10,6) · спинка 2 (5…7) · карман с плитой салазок (0…5)
-const BW=120,BH=186,BD=18,BZ=10,big=new T.Group();big.position.set(150-BW/2,-BH/2,0);add(big,root,V(0,0,0),null,{slide:1,grp:'big'});
-const BIGL='корпус большого блока: лицо 120 × 186, углы R 6, ≈ 18 мм от стенки вместе с плитой салазок — она в кармане спинки (решение 27.11). Окно — поликарбонат 2 мм, спинка 2 мм ASA медленной печатью, мембраны кнопок TPU';
-const WIN75=[4.4+6.65,4+3.35,97.9,163.2];   // окно в лице над полем изображения 97,9 × 163,2
-const bigShell=shell(BW,BH,BD,f=>{f.holes.push(rectPath(WIN75[0],WIN75[1],WIN75[0]+WIN75[2],WIN75[1]+WIN75[3]));f.holes.push(circPath(20,180,2.6));f.holes.push(circPath(100,180,3.1));},BIGL);
+
+// ================= БОЛЬШОЙ БЛОК (правый): лицо 120 × 196, 22,5 мм от стенки (25,5 по планке) =================
+// Z: планка кнопок выше кармана датчика по Y; V322 от 14,6, экран 18,6…19,85, ПК 20,5…22,5, планка до 25,5.
+const BW=120,BH=196,BD=22.5,BZ=13.75,big=new T.Group();big.position.set(150-BW/2,93-BH,0);add(big,root,V(0,0,0),null,{slide:1,grp:'big'});
+const BIGL='корпус большого блока: лицо 120 × 196, углы R 6, 22,5 мм от стенки (25,5 по планке) вместе с плитой салазок — она в кармане спинки (решение 27.11). Окно — поликарбонат 2 мм, спинка 2 мм ASA медленной печатью, мембраны кнопок TPU';
+const WIN75=[11.04,6.95,97.92,163.2]; // envelope includes the larger legacy active width
+const bigShell=shell(BW,BH,BD,f=>{const h=new T.Path();[[4,4.7],[112.2,4.7],[112.2,172.6],[4,172.6],[4,168.4],[1.5,168.4],[1.5,8.7],[4,8.7]].forEach(([x,y],i)=>i?h.lineTo(x,y):h.moveTo(x,y));h.closePath();f.holes.push(h,circPath(20,180,2.6),circPath(100,178.15,3.1));},BIGL);
+const face75=fitOptics(bigShell,true,caseM);
 const NAMEL='надпись «M5 Race» и «Создано для гонок» — заподлицо белым ASA на чёрном (печать вторым цветом, без выступа). Владелец 27.11';   /*name-2711*/
-function brand(g,str,x,y,cap,z){const t=textPlane(str,70,cap/0.576,'#ffffff',NAMEL);{const c=t.material.map.image,q=c.getContext('2d'),fs=c.height*0.8;q.clearRect(0,0,c.width,c.height);q.fillStyle='#ffffff';q.font=(cap>=4?'900 ':'700 ')+fs+'px Arial, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(str,c.width/2,c.height/2+fs*0.05);t.material.map.needsUpdate=true;}at(t,x,y,z+0.03);t.renderOrder=4;g.add(t);return t;}   // надпись — жирным Arial: не зависит от загрузки веб-шрифта
+function brand(g,str,x,y,cap,z){const t=textPlane(str,70,cap/0.576,'#ffffff',NAMEL);{const c=t.material.map.image,q=c.getContext('2d'),fs=c.height*0.8;q.clearRect(0,0,c.width,c.height);q.fillStyle='#ffffff';q.font=(cap>=4?'900 ':'700 ')+fs+'px Arial, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(str,c.width/2,c.height/2+fs*0.05);t.material.map.needsUpdate=true;}at(t,x,y,z+0.03);t.renderOrder=4;t.name='faceMark';g.add(t);return t;}   // надпись — жирным Arial: не зависит от загрузки веб-шрифта
 brand(bigShell,'M5 Race',60,180,5,BD);brand(bigShell,'Создано для гонок',60,174.4,3,BD);
-bigShell.add(pcWindow(WIN75[0],WIN75[1],WIN75[2],WIN75[3],BD,'окно — поликарбонат 2 мм (решение 27.11, было 3 мм) в проёме лица над экраном 7,5″'));
+function inset(g,x,y,w,h,opening){
+ const pc=pcWindow(x,y,w,h,22.5,'Вставка ПК 2 мм · свет входит через торец. Светораспределение и герметичность ещё не проверены.');pc.name='lightguide';g.add(pc);
+ const f=new T.Shape();f.moveTo(x,y);f.lineTo(x+w,y);f.lineTo(x+w,y+h);f.lineTo(x,y+h);f.closePath();f.holes.push(rectPath(...opening));
+ const edge=lab(at(ext(f,.045,caseM),0,0,22.502),'Чёрная маска по краям окна вне поля изображения.');edge.name='mask';g.add(edge);
+}
+inset(bigShell,4,4.7,108.2,167.9,[10.4,6.35,109.6,170.75]);
 add(bigShell,big,V(0,0,90),null,{grp:'big'});
 const BTN=[['БОЛЬШОЙ','следующий вид большого экрана, удержать — предыдущий'],['−','карта мельче: 250 м → 500 м → 1 км → 2 км → 4 км; в меню — пункт ниже'],['+','карта крупнее; в меню — пункт выше'],['СТАРТ','нет отсчёта — пуск; идёт отсчёт — подгонка к ближайшей целой минуте; удержать 3 с — сброс; в меню — выполнить'],['ЛИНИЯ','точка стартовой линии: 1-е нажатие — точка 1, 2-е — точка 2; удержать 3 с — стереть'],['МЕНЮ','открыть меню и выйти из него; удержать 3 с — выключить прибор; включают кнопкой на внутреннем блоке']];
-{const g=bigShell;BTN.forEach((b,i)=>{const x=BW/2+(i-2.5)*18;topButton(g,x,BZ,BH,'кнопка '+b[0]+' на верхнем торце большого блока: '+b[1]+'. Мембрана из TPU Ø11 заодно с корпусом — отверстия нет, вода не попадает. Назначение кнопок задаётся прошивкой. Подпись — гравировкой на верхнем торце. Кнопки блокируются через 10 с без нажатий; разблокировать — удержать любую 3 с',b[0]);});
+{const g=bigShell;BTN.forEach((b,i)=>{const x=BW/2+(i-2.5)*18;topButton(g,x,BZ,BH,'кнопка '+b[0]+' на верхнем торце большого блока: '+b[1]+'. Мембрана TPU Ø11 закрывает канал толкателя. Проверить уплотнение. Назначение кнопок задаётся прошивкой. Подпись — гравировкой на верхнем торце. Кнопки блокируются через 10 с без нажатий; разблокировать — удержать любую 3 с',b[0]);});
  const l=cylZ(2.4,1.6,ledM,20);at(l,20,180,BD-0.6);l.userData.label='светодиод RGB Ø5 в полосе лица над экраном, точка (20; 180): заход — зелёный ровно, отход — красный мигает. Общий анод — от 5 В кабеля, цвета включает PCA9555 блока';g.add(l);
- const lb=cylZ(2.5,2.4,M(0xe8eef2,{transparent:true,opacity:0.75,roughness:0.15}),16);at(lb,20,180,BD-2-1.2);lb.userData.label='корпус светодиода BL-L515RGBC-CA, общий анод (куплены 2 шт.); выводы отогнуты к плате кнопок';g.add(lb);
- const w=cylZ(3,1.6,winM,20);at(w,100,180,BD-0.6);w.userData.label='окно датчика света Ø6 в полосе лица над экраном, точка (100; 180): за ним BH1750. Окно можно перенести и на верхний торец, чтобы смотрело в небо — '+P;g.add(w);
- {const sense=PCBLIB.ownerPart('bh');sense.position.set(97.8,179.05,BD-4.62);g.add(sense);}
+ const lb=cylZ(2.5,8,M(0xe8eef2,{transparent:true,opacity:0.75,roughness:0.15}),16);at(lb,20,180,BD-2-4);lb.userData.label='корпус светодиода BL-L515RGBC-CA, общий анод (куплены 2 шт.); выводы отогнуты к плате кнопок';g.add(lb);
+ const w=cylZ(3,2,winM,36);at(w,100,178.15,BD-1);w.name='eye';w.userData.label='Окно Ø6 в точке (100;178,15). Отдельно от световода, ниже — экранированный BH1750. Проверить герметизацию.';g.add(w);
+ // V322 сидит на направляющих за экраном; плату экрана для примерки можно скрыть.
  // Приёмник входит в 3D-модель BH1750.
  // плата кнопок под верхней стенкой (GPS в блоке больше нет — он в лотке основной платы)
- g.add(lab(at(box(112,1.6,6,pcbG),BW/2,BH-2.5-0.7-3.5-0.8,BZ),'плата кнопок под верхней стенкой: 6 кнопок 6 × 6 под мембранами верхнего торца; как она соединена с платой блока — решить при конструировании (иллюстрация)'));
- BTN.forEach((b,i)=>switchUnder(g,BW/2+(i-2.5)*18,BZ,BH,'кнопка 6 × 6 под мембраной '+b[0]+': нажимается сверху сквозь TPU торца'));}
+ fitKeyBank(g,true);
+}
 // экран 7,5″ стоя: модуль 111,2 × 170,2, сразу за окном
-const scr75=new T.Group();{const L='экран e-paper 7,5″ GDEM075T42 стоя, 480 × 800: модуль 111,2 × 170,2, поле изображения 97,9 × 163,2. «Табло», карта и остальные виды; листается кнопкой БОЛЬШОЙ. Шлейф FPC 24 — в гнездо на обороте платы блока';
- scr75.add(lab(at(box(111.2,170.2,1.2,M(0x15191d,{roughness:0.5})),4.4+55.6,4+85.1,BD-2-0.6-0.2),L));
- const f=new T.Mesh(new T.PlaneGeometry(97.9,163.2),new T.MeshStandardMaterial({map:t75,roughness:0.6}));at(f,WIN75[0]+97.9/2,WIN75[1]+163.2/2,BD-2-0.2+0.08);scr75.add(lab(f,L));
- const fpc=M(0xc98a2b,{roughness:0.5,side:T.DoubleSide});const pts=[[4.2,BD-2.8],[3.2,BD-3.8],[3,11.5],[5,9.6],[14,9.6]];   // (y, z): из-под нижней кромки экрана, вокруг края платы — к гнезду на её обороте
+const scr75=new T.Group();{const L='экран e-paper 7,5″ GDEY075T7 стоя, 480 × 800: модуль 111,2 × 170,2, поле изображения 97,9 × 163,2. «Табло», карта и остальные виды; листается кнопкой БОЛЬШОЙ. Шлейф FPC 24 — в гнездо на обороте платы блока';
+ const plate75=lab(at(box(111.2,170.2,1.25,M(0x15191d,{roughness:.5})),60,88.7,19.225),L);plate75.name='GDEY075T7';scr75.add(plate75);
+ const f=new T.Mesh(new T.PlaneGeometry(97.9,163.2),new T.MeshStandardMaterial({map:t75,roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));at(f,WIN75[0]+97.9/2,WIN75[1]+163.2/2,19.86);scr75.add(lab(f,L));
+ const fpc=M(0xc98a2b,{roughness:0.5,side:T.DoubleSide});const pts=[[3.6,19.225],[3.15,18.3],[3,11.5],[5,9.6],[14,9.6]];   // (y, z): из-под нижней кромки экрана, вокруг края платы — к гнезду на её обороте
  for(let i=0;i<pts.length-1;i++){const a=pts[i],c=pts[i+1],len=Math.hypot(c[0]-a[0],c[1]-a[1]);const o=new T.Mesh(new T.BoxGeometry(18,len,0.15),fpc);o.position.set(62,(a[0]+c[0])/2,(a[1]+c[1])/2);o.rotation.x=Math.atan2(c[1]-a[1],c[0]-a[0]);o.userData.label='шлейф экрана 7,5″, FPC 24 контакта шаг 0,5: от нижней кромки панели вокруг края платы — в гнездо на её обороте. Зазор под шлейф ≈ 3 мм';scr75.add(o);}}
 add(scr75,big,V(0,0,60),null,{grp:'big'});
 // плата блока (своя, решение 27.11; размер условный): 108 × 154, детали на обороте — к спинке. Группа зеркальна по z: z группы 0 — лицевая сторона платы (12,2)
@@ -1729,33 +1888,34 @@ const bb=new T.Group();bb.position.set(6,12,12.2);bb.scale.z=-1;
  const BST='повышающая схема питания экрана 7,5″: дроссель, ключ и диоды. Переезжает с платы v6. Дроссель — самая высокая деталь на обороте: на модели низкий, 3,4 мм';bb.add(lab(at(box(5.8,5.2,3.4,M(0x2b2b2e)),86,16,z+1.7),BST));bb.add(lab(at(box(2.9,1.3,1,pkg),78,16,z+0.5),BST));[[78,20],[86,22]].forEach(q=>bb.add(lab(at(box(3.6,1.8,1.1,pkg),q[0],q[1],z+0.55),BST)));
  for(let k=0;k<6;k++)bb.add(lab(at(box(2,1.25,0.6,M(0xa58a63)),70+k*3,30,z+0.3),'конденсаторы повышающей схемы экрана'));}
 add(bb,big,V(0,0,25),null,{grp:'big'});
-const bigBack=new T.Group();bigBack.add(spine(BW,BH,'спинка большого блока 2 мм, ASA медленной печатью (решение 27.11): дно кармана, в котором сидит плита салазок; на ней пазы с губами под Т-упоры клина, в центре — выемка под шляпку полого болта М36',BW/2,BH/2));bigBack.add(hollowBolt(BW/2,BH/2,'большого блока'));
+const bigBack=new T.Group();bigBack.add(spine(BW,BH,'спинка большого блока 2 мм, ASA медленной печатью (решение 27.11): дно кармана, в котором сидит плита салазок; на ней пазы с губами под Т-упоры клина, в центре — выемка под шляпку полого болта М36',BW/2,103));bigBack.add(hollowBolt(BW/2,103,'большого блока'));
 add(bigBack,big,V(0,0,0),null,{grp:'big'});
 {const B=(x,y,z)=>V(x,y,z);
- co('большой блок · 7,5″',big,B(60,140,BD),'a');co('экран 7,5″ стоя',scr75,B(60,100,BD-2),'bB');co('светодиод RGB',bigShell,B(20,180,BD),'bB');co('окно датчика света',bigShell,B(100,180,BD),'bB');
+ co('большой блок · 7,5″',big,B(60,140,BD),'a');co('экран 7,5″ стоя',scr75,B(60,100,BD-2),'bB');co('светодиод RGB',bigShell,B(20,180,BD),'bB');co('окно датчика света',bigShell,B(100,178.15,BD),'bB');
  BTN.forEach((b,i)=>co(b[0],bigShell,B(BW/2+(i-2.5)*18,BH+1.4,BZ),'b'));
  co('плата блока',bb,B(10,140,0),'bB');co('PCA9555D',bb,B(26,60,4.2),'bB');co('стабилизатор 3,3 В',bb,B(82,60,3.2),'bB');co('гнездо FPC 24',bb,B(56,4.5,3.6),'B');co('повышающая схема экрана',bb,B(86,16,5),'B');
- co('окно — поликарбонат 2 мм',bigShell,B(30,30,BD),'B');co('BH1750',bigShell,B(100,179.5,BD-2.8),'B');co('спинка 2 мм и карман плиты',bigBack,B(15,40,POCKET),'Bk');co('полый болт М36: сквозь него кабель блока',bigBack,B(BW/2+18,BH/2,-WT-8),'Bk');co('шлейф 7,5″',scr75,B(62,3,11.5),'B');co('M5 Race · Создано для гонок',bigShell,B(60,178,BD),'bB');co('корпус ≈ 18 мм от стенки',bigShell,B(BW,60,BD/2),'B');co('кнопки на верхнем торце',bigShell,B(BW/2,BH+1.4,BZ),'aB');}
+ co('окно — поликарбонат 2 мм',bigShell,B(30,30,BD),'B');co('BH1750',bigShell,B(100,176.55,17),'B');co('спинка 2 мм и карман плиты',bigBack,B(15,40,POCKET),'Bk');co('полый болт М36: сквозь него кабель блока',bigBack,B(BW/2+18,103,-WT-8),'Bk');co('шлейф 7,5″',scr75,B(62,3,11.5),'B');co('M5 Race · Создано для гонок',bigShell,B(60,178,BD),'bB');co('корпус 22,5 мм · планка 25,5',bigShell,B(BW,60,BD/2),'B');co('кнопки на верхнем торце',bigShell,B(BW/2,BH+1.4,BZ),'aB');}
 
-// ================= МАЛЫЙ БЛОК (левый): лицо 98 × 104, 22 мм от стенки =================
-const SW_=98,SH=104,SD=22,SZ=11,small=new T.Group();small.position.set(-200-SW_/2,73-SH,0);add(small,root,V(0,0,0),null,{slide:1,grp:'small'});
-const SMALLL='корпус малого блока: лицо 98 × 104, углы R 6, 22 мм от стенки вместе с плитой салазок в кармане спинки (решение 27.11). Окно — поликарбонат 2 мм, спинка 2 мм ASA. Процессора и своей платы нет (решение владельца)';
+// ================= МАЛЫЙ БЛОК (левый): лицо 98 × 108, 22,5 мм от стенки (25,5 по планке) =================
+const SW_=98,SH=108,SD=22.5,SZ=13.75,small=new T.Group();small.position.set(-200-SW_/2,73-SH,0);add(small,root,V(0,0,0),null,{slide:1,grp:'small'});
+const SMALLL='корпус малого блока: лицо 98 × 108, углы R 6, 22,5 мм от стенки (25,5 по планке) вместе с плитой салазок в кармане спинки (решение 27.11). Окно — поликарбонат 2 мм, спинка 2 мм ASA. Процессора и своей платы нет (решение владельца)';
 const MOD42=[49,47.85],ACT42=[MOD42[0]-0.35,MOD42[1]+3.95];   // середина модуля WeAct (x 3…95, y 3…92,7) и поля изображения
-const smallShell=shell(SW_,SH,SD,f=>{f.holes.push(rectPath(ACT42[0]-42.4,ACT42[1]-31.8,ACT42[0]+42.4,ACT42[1]+31.8));f.holes.push(circPath(15,98,2.6));},SMALLL);
-brand(smallShell,'M5 Race',52,94,3.5,SD);
-smallShell.add(pcWindow(ACT42[0]-42.4,ACT42[1]-31.8,84.8,63.6,SD,'окно — поликарбонат 2 мм в проёме лица над экраном 4,2″'));
+const smallShell=shell(SW_,SH,SD,f=>{const h=new T.Path();[[4,17],[93,17],[93,93],[94,93],[94,95.7],[18.7,95.7],[18.7,93],[4,93]].forEach(([x,y],i)=>i?h.lineTo(x,y):h.moveTo(x,y));h.closePath();f.holes.push(h,circPath(15,98,2.6));},SMALLL);
+const face42=fitOptics(smallShell,false,caseM);
+brand(smallShell,'M5 Race',52,100,3.5,SD);
+inset(smallShell,4,17,89,76,[5.6,19.4,91.7,84.25]);
 add(smallShell,small,V(0,0,80),null,{grp:'small'});
 {const g=smallShell;topButton(g,SW_/2,SZ,SH,'кнопка МАЛЫЙ на верхнем торце малого блока, по центру: листает виды только малого экрана, удержать — предыдущий вид. Мембрана TPU Ø11 заодно с корпусом. Кнопки блокируются через 10 с без нажатий; разблокировать — удержать любую 3 с','МАЛЫЙ');
- switchUnder(g,SW_/2,SZ,SH,'кнопка МАЛЫЙ 6 × 6 под мембраной верхнего торца: проводами МГТФ к модулю PCA9555');
+ fitKeyBank(g,false);
  const l=cylZ(2.4,1.6,ledM,20);at(l,15,98,SD-0.6);l.userData.label='светодиод RGB Ø5 малого блока в полосе над экраном, точка (15; 98): показывает то же, что большой (решение 27.11). Свой светодиод — решение владельца';g.add(l);
  const lb=cylZ(2.5,8,M(0xe8eef2,{transparent:true,opacity:0.75,roughness:0.15}),16);at(lb,15,98,SD-2-4);lb.userData.label='корпус светодиода BL-L515RGBC-CA, общий анод';g.add(lb);
  g.add(tube([V(15,98,SD-10),V(15,90,11),V(18,78,9.5)],0.5,mgtf,'провода МГТФ от светодиода к резисторам на макетной плате'));
- g.add(tube([V(SW_/2,SH-2.5-4.5,SZ),V(SW_/2+4,88,11),V(40,74,9.5)],0.5,mgtf,'провода МГТФ от кнопки МАЛЫЙ к модулю PCA9555'));}
+ g.add(tube([V(SW_/2,SH-11.6,SZ),V(SW_/2+4,88,11),V(40,74,9.5)],0.5,mgtf,'провода МГТФ от кнопки МАЛЫЙ к модулю PCA9555'));}
 // экран WeAct 4,2″ — модуль из общей библиотеки, стекло к окну
-const scr42=new T.Group();{const m=PCBLIB.epd42();m.position.set(MOD42[0],MOD42[1],SD-2-2.86);scr42.add(m);
- const L='экран WeAct 4,2″, 400 × 300, лёжа (куплен): модуль 92 × 89,7, стекло 91 × 77, поле 84,8 × 63,6. Старт, пары данных, курс к N, погода — листается кнопкой МАЛЫЙ. Штыревой разъём на обороте добавляет толщину: если припаять провода прямо к модулю, блок можно довести до ≈ 18 мм (не решено)';
- const f=new T.Mesh(new T.PlaneGeometry(84.8,63.6),new T.MeshStandardMaterial({map:t42,roughness:0.6}));at(f,ACT42[0],ACT42[1],SD-2+0.005);scr42.add(lab(f,L));m.traverse(o=>{if(o.isMesh&&/экран WeAct/.test(o.userData.label||''))o.userData.label=L;});
- scr42.add(tube([V(MOD42[0]+0.33,MOD42[1]+21.9,SD-2-2.86-3),V(MOD42[0]+2,MOD42[1]+24,11.5),V(52,72,9.2)],0.9,mgtf,'жгут экрана 4,2″ (8 проводов: питание 3,3 В, земля, SPI, сброс и «занят») к макетной плате'));}
+const scr42=new T.Group();{const m=PCBLIB.epd42();m.position.set(MOD42[0],MOD42[1],20-2.86);scr42.add(m);
+ const L='экран WeAct 4,2″, 400 × 300, лёжа (куплен): модуль 92 × 89,7, стекло 91 × 77, поле 84,8 × 63,6. Старт, пары данных, курс к N, погода — листается кнопкой МАЛЫЙ. Проверить высоту гребёнки и укладку проводов на обороте';
+ const f=new T.Mesh(new T.PlaneGeometry(84.8,63.6),new T.MeshStandardMaterial({map:t42,roughness:0.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));at(f,ACT42[0],ACT42[1],20+0.005);scr42.add(lab(f,L));m.traverse(o=>{if(o.isMesh&&/экран WeAct/.test(o.userData.label||''))o.userData.label=L;});
+ scr42.add(tube([V(MOD42[0]+0.33,MOD42[1]+21.9,20-2.86-3),V(MOD42[0]+2,MOD42[1]+24,11.5),V(52,72,9.2)],0.9,mgtf,'жгут экрана 4,2″ (8 проводов: питание 3,3 В, земля, SPI, сброс и «занят») к макетной плате'));}
 add(scr42,small,V(0,0,50),null,{grp:'small'});
 // макетная плата с модулями — сразу над спинкой
 const perf=new T.Group();perf.position.set(9,12,POCKET+SPINE+0.2);
@@ -1769,7 +1929,7 @@ const perf=new T.Group();perf.position.set(9,12,POCKET+SPINE+0.2);
  [0,1,2].forEach(k=>{const r=cylZ(0.9,3.4,M(0xd8c79a),12);r.rotation.set(0,Math.PI/2,0);at(r,9+k*0.01,62-k*4,z+1.2);r.userData.label='резистор светодиода ('+['красный','зелёный','синий'][k]+'): светодиод — общий анод на 5 В, катоды через резисторы к PCA9555';perf.add(r);});
  perf.add(tube([V(36,40,z+3),V(46,46,z+6),V(58,46,z+3)],0.45,mgtf,'провода МГТФ между модулями'));}
 add(perf,small,V(0,0,22),null,{grp:'small'});
-const smallBack=new T.Group();smallBack.add(spine(SW_,SH,'спинка малого блока 2 мм, ASA: дно кармана, в котором сидит плита салазок; на ней пазы с губами под Т-упоры клина, в центре — выемка под шляпку полого болта М36',SW_/2,SH/2));smallBack.add(hollowBolt(SW_/2,SH/2,'малого блока'));
+const smallBack=new T.Group();smallBack.add(spine(SW_,SH,'спинка малого блока 2 мм, ASA: дно кармана, в котором сидит плита салазок; на ней пазы с губами под Т-упоры клина, в центре — выемка под шляпку полого болта М36',SW_/2,56));smallBack.add(hollowBolt(SW_/2,56,'малого блока'));
 add(smallBack,small,V(0,0,0),null,{grp:'small'});
 // ---------- крепление изнутри каюты: прокладка, шайба Ø90, гайка М36, разъём GX16 на 10 контактов ----------
 const GONE=[];   // это снимают в каюте, когда снимают блок: прокладка, шайба, гайка и кабель блока с вилкой GX16 (вилка уходит сквозь болт)
@@ -1791,7 +1951,7 @@ co('шайба Ø90 — закрывает прорезь в стенке',inBig
 co('разъём GX16 на 10 контактов — здесь блок отсоединяется',inBig,V(135,-72,-55),'akm');co('разъём GX16 малого блока',inSmall,V(-205,95,-56),'k');
 {const B=(x,y,z)=>V(x,y,z);
  co('малый блок · 4,2″',small,B(49,70,SD),'a');co('экран WeAct 4,2″',scr42,B(49,40,SD-2),'sS');co('кнопка МАЛЫЙ',smallShell,B(SW_/2,SH+1.4,SZ),'sSa');co('светодиод RGB',smallShell,B(15,98,SD),'sS');
- co('макетная плата',perf,B(70,10,1.6),'sS');co('модуль PCA9555',perf,B(24,44,7.6),'sS');co('стабилизатор 3,3 В',perf,B(64,46,6.5),'sS');co('3 резистора светодиода',perf,B(9,58,3),'S');co('полый болт М36',smallBack,B(SW_/2-18,SH/2,-WT-8),'Sk');co('M5 Race',smallShell,B(52,94,SD),'sS');co('корпус 22 мм от стенки',smallShell,B(SW_,20,SD/2),'S');}
+ co('макетная плата',perf,B(70,10,1.6),'sS');co('модуль PCA9555',perf,B(24,44,7.6),'sS');co('стабилизатор 3,3 В',perf,B(64,46,6.5),'sS');co('3 резистора светодиода',perf,B(9,58,3),'S');co('полый болт М36',smallBack,B(SW_/2-18,56,-WT-8),'Sk');co('M5 Race',smallShell,B(52,100,SD),'sS');co('корпус 22,5 мм · планка 25,5',smallShell,B(SW_,20,SD/2),'S');}
 
 // ================= ОСНОВНАЯ ПЛАТА внутри каюты: плата v6 в лотке ≈ 190 × 90 × 30 =================
 // плата из общей библиотеки: начало — левый нижний угол, детали +z. Повёрнута деталями в каюту: X = 240 − x, Y = y − 94 + MDY, Z = −18 + MDZ − z (лоток сдвинут на MDY, MDZ — см. ниже)
@@ -1857,11 +2017,13 @@ const WCO=[['кабель большого блока · 10 из 10 жил, до
 WCO.forEach(w=>co(w[0],wires,w[1],'amk'));
 
 // ---------- выноски ----------
+co('KLS · 12 × 12',bigShell,V(105,188,16),'q');co('BH1750 · окно Ø6',bigShell,V(100,176.55,17),'q');co('4 провода без гребёнки',bigShell,V(88,174,14.4),'q');co('Плата кнопок',bigShell,V(110,185.2,13.75),'q');
+co('150 мм · 240 мА',bigShell,V(2.6,99,21.5),'u');co('70 мм · 112 мА',smallShell,V(55,94.4,21.5),'z');
 const cos=$('cos'),lines=$('lines');const coEls=CO.map(c=>{const d=document.createElement('div');d.className='co';d.textContent=c[0];cos.appendChild(d);const ln=document.createElementNS('http://www.w3.org/2000/svg','line');lines.appendChild(ln);return {d,ln,c};});
 let labOn=!matchMedia('(max-width:900px)').matches;
 let view='all';
 function placeCO(){const r=stage.getBoundingClientRect(),W=r.width,H=r.height;lines.setAttribute('viewBox','0 0 '+W+' '+H);
-  const k={all:'a',big:'b',small:'s',main:'m',dock:'k'}[view]||'a',tag=exp>0.5&&'bsm'.includes(k)?k.toUpperCase():k,vis=[];
+  const k={sensor:'q',cob75:'u',cob42:'z',all:'a',big:'b',small:'s',main:'m',dock:'k'}[view]||'a',tag=exp>0.5&&'bsm'.includes(k)?k.toUpperCase():k,vis=[];
   coEls.forEach(e=>{const o=e.c[1],p=o?o.localToWorld(e.c[2].clone()):e.c[2].clone();p.project(camera);
     const x=(p.x+1)/2*W,y=(1-p.y)/2*H,ok=labOn&&e.c[3].includes(tag)&&(!o||shown(o))&&p.z<1&&x>0&&x<W&&y>0&&y<H;
     e.d.hidden=!ok;e.ln.style.display=ok?'':'none';if(ok)vis.push({e,x,y});});
@@ -1875,7 +2037,7 @@ function placeCO(){const r=stage.getBoundingClientRect(),W=r.width,H=r.height;li
 
 // ---------- кнопки вида ----------
 let caseOn=true,wireOn=true;
-const HIDE={big:{small:1},small:{big:1,main:1},main:{}};
+const HIDE={sensor:{small:1,main:1},cob75:{small:1,main:1},cob42:{big:1,main:1},big:{small:1},small:{big:1,main:1},main:{}};
 function applyAll(){const k=exp,s=sld,hd=HIDE[view]||{};
   // «Снять блок»: в каюте сняты гайка, шайба и разъединён GX16; блок поднимают на 18 мм (болт идёт вверх по прорези) и отводят от стенки
   const up=SLH*Math.min(1,s*4),away=120*Math.max(0,(s-0.25)/0.75);
@@ -1883,18 +2045,28 @@ function applyAll(){const k=exp,s=sld,hd=HIDE[view]||{};
   GONE.forEach(o=>{o.visible=s<0.02;});
   caseM.opacity=caseOn?1:0.14;caseM.depthWrite=caseOn;caseM.needsUpdate=true;backM.opacity=caseOn?1:0.25;backM.depthWrite=caseOn;backM.needsUpdate=true;
   trayM.opacity=view==='main'&&!caseOn?0.25:1;trayM.depthWrite=trayM.opacity===1;trayM.needsUpdate=true;
+    const inspect=['sensor','cob75','cob42'].includes(view)&&!caseOn;
+  for(const [shell,opt] of [[bigShell,face75],[smallShell,face42]]){
+    opt.getObjectByName('cap').visible=!inspect;
+    shell.children.forEach(o=>{if(o.name==='faceMark')o.visible=!inspect;});
+    shell.getObjectByName('mask').visible=!inspect;
+    shell.getObjectByName('lightguide').visible=!(inspect&&view==='sensor');
+  }
+  const peel=inspect&&view==='sensor';scr75.visible=!peel;
+  face75.getObjectByName('lightwell').visible=!peel;bigShell.getObjectByName('eye').visible=!peel;
+  document.querySelector('[data-assemble]').setAttribute('aria-pressed',String(caseOn&&view==='big'));canvas.dataset.focus=view;canvas.dataset.peeled=String(peel);
   wires.visible=wireOn;}
 const tg=(id,f)=>$(id).addEventListener('click',()=>{const on=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',String(on));f(on);applyAll();});
 tg('bBox',on=>{caseOn=on;});tg('bWire',on=>{wireOn=on;});tg('bLab',on=>{labOn=on;$('cos').hidden=!on;});tg('bSlide',on=>{sldT=on?1:0;});
 tg('bExp',on=>{expT=on?1:0;fly(VIEWS[view+(on?'X':'')]||VIEWS[view]||VIEWS.all);});
-const VIEWS={all:{t:[-30,-10,-20],p:[170,240,840]},allX:{t:[-30,0,40],p:[260,300,980]},big:{t:[150,5,16],p:[330,150,380]},bigX:{t:[150,10,70],p:[480,220,420]},small:{t:[-200,22,12],p:[-340,110,290]},smallX:{t:[-200,25,55],p:[-470,170,360]},main:{t:[150,-182,-30],p:[40,-50,-420]},mainX:{t:[150,-182,-50],p:[20,-10,-470]},dock:{t:[-25,-5,-30],p:[90,150,-800]},dockX:{t:[-25,0,-10],p:[140,200,-900]}};
+const VIEWS={sensor:{t:[187,75,16],p:[201,96,98]},cob75:{t:[96,-2,21],p:[145,24,201]},cob42:{t:[-199,62,21],p:[-185,28,164]},all:{t:[-30,-10,-20],p:[170,240,840]},allX:{t:[-30,0,40],p:[260,300,980]},big:{t:[150,5,16],p:[330,150,380]},bigX:{t:[150,10,70],p:[480,220,420]},small:{t:[-200,22,12],p:[-340,110,290]},smallX:{t:[-200,25,55],p:[-470,170,360]},main:{t:[150,-182,-30],p:[40,-50,-420]},mainX:{t:[150,-182,-50],p:[20,-10,-470]},dock:{t:[-25,-5,-30],p:[90,150,-800]},dockX:{t:[-25,0,-10],p:[140,200,-900]}};
 let tw=null;
 function fly(v){const t1=V(...v.t),p1=V(...v.p),r=stage.getBoundingClientRect(),a=r.width/Math.max(1,r.height);if(a<1.3)p1.sub(t1).multiplyScalar(Math.min(2.3,1.3/a)).add(t1);   // узкий экран — отойти дальше
   tw={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,st:performance.now()};}
-function go(k){view=VIEWS[k]?k:'all';caseOn=!(view==='big'||view==='small'||view==='main');$('bBox').setAttribute('aria-pressed',String(caseOn));
+function go(k){view=VIEWS[k]?k:'all';caseOn=!(view==='big'||view==='small'||view==='main'||['sensor','cob75','cob42'].includes(view));$('bBox').setAttribute('aria-pressed',String(caseOn));
   sldT=0;$('bSlide').setAttribute('aria-pressed','false');expT=0;$('bExp').setAttribute('aria-pressed','false');
-  fly(VIEWS[view]);document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===view)));$('bAll').setAttribute('aria-pressed',String(view==='all'));applyAll();}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(!b.closest('.tools'))stage.scrollIntoView({behavior:'smooth',block:'start'});}));
+  fly(VIEWS[view]);document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===view&&(!b.hasAttribute('data-assemble')||caseOn))));$('bAll').setAttribute('aria-pressed',String(view==='all'));applyAll();}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.hasAttribute('data-assemble')){caseOn=true;$('bBox').setAttribute('aria-pressed','true');applyAll()}if(!b.closest('.tools'))stage.scrollIntoView({behavior:'smooth',block:'start'});}));
 $('bAll').addEventListener('click',()=>go('all'));
 $('bLab').setAttribute('aria-pressed',String(labOn));$('cos').hidden=!labOn;
 camera.position.set(...VIEWS.all.p);controls.target.set(...VIEWS.all.t);controls.update();
@@ -1908,6 +2080,7 @@ canvas.addEventListener('pointermove',ev=>{const r=canvas.getBoundingClientRect(
 canvas.addEventListener('pointerleave',()=>{tip.hidden=true;});
 function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();applyAll();go('all');tw=null;{const v=VIEWS.all;fly(v);camera.position.copy(tw.p1);controls.target.copy(tw.t1);tw=null;controls.update();}
+const initialView=new URLSearchParams(location.search).get('view');if(initialView&&Object.hasOwn(VIEWS,initialView))go(initialView);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){
   if(sld!==sldT){sld+=Math.sign(sldT-sld)*Math.min(Math.abs(sldT-sld),reduce?1:0.03);applyAll();}
