@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open800 · AN181 — пять проводов на BX-4123</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#142e38;font:16px/1.48 system-ui,"Segoe UI",sans-serif}main{max-width:1490px;margin:auto;padding:20px 3vw 50px}header,.bar,.nav,.btns,.sub,.key,.wire{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar,.nav{justify-content:space-between}a{color:#00635a;text-underline-offset:3px}header a,header span,.sub,small{font-size:14px;font-weight:650}header span{color:#815212;background:#fff0cd;padding:6px 12px;border-radius:6px}h1{font-size:clamp(25px,3vw,39px);line-height:1.13;letter-spacing:-.035em;margin:19px 0 8px}h2,h3,p{margin:0}h2{font-size:22px;line-height:1.25}h3{font-size:18px}.sub{color:#43606b;font-weight:500;gap:7px}.sub i{font-style:normal;color:#809395}.case{border:1px solid #d5e0df;background:white;border-radius:16px;box-shadow:0 3px 4px #0f393605;overflow:hidden}.bar{margin:19px 0 11px}button,.dl{appearance:none;cursor:pointer;background:white;font:inherit;color:#1c3942;border:1px solid #becfce;border-radius:9px;padding:9px 14px;font-weight:620;line-height:1.4;min-height:44px;text-decoration:none}button:hover,.dl:hover{border-color:#08756d}button:focus-visible,a:focus-visible{outline:3px solid #d58220;outline-offset:3px}button:disabled{opacity:.42;cursor:default}.primary,button[aria-pressed=true],.dl{background:#005e56;color:white;border-color:#005e56}#steps{display:flex;gap:5px;flex-wrap:wrap}#steps button{font-size:14px;padding:9px 11px}.work{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(342px,1fr);gap:14px}.top{padding:15px 19px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e1e9e9}.top button{font-size:14px;min-height:36px;padding:6px 12px}#viewport{overflow:auto;background:#e8f0f0}svg{display:block;width:100%;font-family:system-ui,sans-serif}.large svg{min-width:1060px}#msg{padding:12px 18px;font-size:15px;color:#294952}#instruction{padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}#kicker{color:#00695f;font-size:13px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}#lead{font-size:16px}.advice{background:#ffefd6;color:#643a0e;padding:12px 14px;border-radius:10px;font-size:15px}.nav{margin-top:auto;padding-top:5px}.wire{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 11px;font-size:15px;line-height:1.2}.wire i,.key i{width:12px;height:12px;background:var(--ink);border-radius:100%}.wire b{font-size:18px;white-space:nowrap;letter-spacing:.015em}.wire small{display:block;font-weight:400;margin-top:3px;color:#42606a}.wire[aria-pressed=true] small{color:#ecfffa}.wire[aria-pressed=true] i{border:1px solid white}.wire[aria-pressed=true]{background:#183948}#wires:empty{display:none}.check{padding:10px 0;border-bottom:1px solid #ddd}.check:first-child{padding-top:0}.check:last-child{border-bottom:0}.check b{font-weight:730}.stack{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.info{padding:19px 22px}.info h2{margin-bottom:13px}.info p+p{margin-top:11px}.info ul,.info ol{padding-left:22px;margin:6px 0}.info li{margin:6px 0}.info .dl{display:inline-block;margin:13px 0}code{font:600 .94em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 6px;border-bottom:1px solid #d7e3e1}th{white-space:nowrap}details{margin-top:14px}summary{cursor:pointer;font-size:18px;font-weight:700}footer{font-size:14px;color:#52686d;margin:19px 0}#allTable{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:12px}#allTable h3{margin:5px 0}.wireMark{cursor:pointer}.wireMark:hover circle{stroke:#f5b400}.off{opacity:.19}.faded{opacity:.1}#board text{user-select:none}#board .leadtext{paint-order:stroke;stroke:#fbfcf9;stroke-width:6px;stroke-linejoin:round}#board .pin{font-size:17px;font-family:Consolas,monospace;font-weight:700;fill:white}.note{font-size:14px;color:#455d63}#boardcase{align-self:start}#legend{color:#54717c;font-weight:550;font-size:14px}.basics{display:flex;align-items:center;gap:10px;margin-top:15px;padding:10px 15px;background:#dfeeed;color:#124844;border-left:4px solid #06746c;font-size:15px}
+@media(max-width:1020px){.work,.stack{grid-template-columns:1fr}#instruction{padding:16px}#wires:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 12px}.wire{margin:2px 0}#steps{flex-wrap:nowrap;overflow-x:auto;padding:4px 1px;width:100%}#steps button{flex:none}#allTable{grid-template-columns:1fr}.bar{gap:4px}main{padding:12px}.info{padding:16px}.top{padding:9px 12px}}
+@media(max-width:580px){.bar{margin:11px 0 7px}.top{font-size:14px}.work{gap:8px}.btns{gap:5px}.basics,.sub,.note,#msg{font-size:14px}.basics{display:block}#msg{padding:9px 12px}.nav button{font-size:15px}h2{font-size:21px}th,td{font-size:14px}header span{font-size:12px}.info{padding:14px}#instruction{padding:14px}}
+@media print{body{background:white}main{padding:0}.bar,.nav,.btns,header,.dl,#instruction{display:none!important}.work{display:block}.case{break-inside:avoid;box-shadow:none}.large svg{min-width:0}#allTable{grid-template-columns:repeat(3,1fr)}.info{padding:10px}#boardcase{max-width:19cm;margin:auto}#all{break-before:page}.stack{display:block}.stack article{margin-top:14px}*{print-color-adjust:exact}}
+</style></head>
+<body><main>
+<header><a href="../">OPEN800 / Полевые проверки</a><span>Стенд · физическая проверка ещё не пройдена</span></header>
+<h1>GPS AN181 · проверка пяти проводов</h1>
+<p class="sub">ESP32-C3 SuperMini <i>+</i> старый QUESCAN AN181 <i>+</i> экран 7,5″ DESPI-C02 <i>·</i> питание только по USB</p>
+<div class="basics"><div><b>Нижнее поле BX‑4123, столбцы 40–63.</b> Подключаем только при снятом питании. Верхнее поле не трогаем. Боковые полосы + / − и вывод 5V не используем.</div></div>
+<div class="bar"><nav aria-label="Шаги сборки" id="steps"></nav><button id="whole">Вся схема</button></div>
+<section class="work">
+<article id="boardcase" class="case"><div class="top"><b>Вид сверху · USB направо →</b><div class="btns"><button id="zoom">Увеличить</button><button id="clear" hidden>Снять выделение</button></div></div>
+<div id="viewport"><svg id="board" viewBox="0 0 1110 782" xmlns="http://www.w3.org/2000/svg" aria-label="Нижнее поле. Слева GPS, справа ESP, USB вправо. Разводка приведена также в таблице." role="img"></svg></div>
+<p id="msg"></p></article>
+<article class="case" id="instruction"><div id="kicker"></div><h2 id="title"></h2><p id="lead"></p><div id="wires"></div><div class="advice" id="notice"></div>
+<div class="nav"><button id="prev">← Назад</button><button class="primary" id="next">Дальше →</button></div></article>
+</section>
+<details id="all" class="case info"><summary>Все отверстия одной таблицей</summary><div id="allTable"></div></details>
+<div class="stack">
+<article class="case info"><h2>Как вставить «маму» в макетку</h2>
+<svg viewBox="0 0 510 146" role="img" aria-label="Один конец перемычки папа–папа вставь в гнездо провода, второй в макетку">
+<rect x="1" y="1" width="508" height="144" rx="10" fill="#eff4f4"/>
+<g fill="#203b48" text-anchor="middle" font-size="14" font-weight="650"><text x="81" y="25">От GPS · «мама»</text><text x="277" y="25">«Папа–папа»</text><text x="451" y="25">В плату</text></g>
+<path d="M9 65H79 M210 65H370 Q438 65 438 86" stroke="#068275" fill="none" stroke-width="8"/>
+<path d="M148 65H193 M438 98V121" stroke="#ad8536" stroke-width="5"/><g fill="#213440"><rect x="72" y="53" width="54" height="24" rx="3"/><rect x="180" y="53" width="44" height="24" rx="3"/><rect x="426" y="77" width="24" height="24" rx="3"/></g>
+<rect x="120" y="61" width="7" height="8" fill="#0c1217"/><path d="M165 43H125l7 -6m-7 6 7 6M460 87v25l-6 -6m6 6 6 -6" fill="none" stroke="#077268" stroke-width="2.6"/>
+<rect x="384" y="118" width="106" height="21" rx="3" fill="#c6d6d5"/><path d="M398 118h9m26 0h10m25 0h9" stroke="#243842" stroke-width="5"/>
+<text x="18" y="103" font-size="15" font-weight="650" fill="#17323a">По одной перемычке на каждую «маму».</text><text x="18" y="124" font-size="14" fill="#355864">Никакой оголённой скрутки.</text></svg>
+<p>Пять удлинителей для GPS, пять перемычек между отверстиями, один резистор 220 Ом. Для экрана нужны ещё восемь удлинителей, только если его концы тоже «мама». Подойдут и отдельные двусторонние штырьки 2,54 мм с надёжным контактом с обеих сторон.</p>
+<p><b>Проверка пайки без питания.</b> Отсоедини GPS от ESP и USB. Чёрный щуп — COM, красный — VΩCx, режим Ω. Замкни щупы и запомни показание. Один щуп на площадку G, второй на внешний штырёк её провода: должно быть почти как у замкнутых щупов. Слегка пошевели провод. Повтори для V, T, R и P. Если один провод даёт OL или скачки — найди обрыв.</p>
+<p>При наклейке к себе и белом разъёме вниз слева сверху идут <b>T · R · P</b>, снизу <b>G · пусто · V</b>. Проверь под лупой: соседние площадки не должны соединяться каплей олова. Постоянные почти 0 Ом между V и G или соседними сигналами — не включай, сначала выясни причину. Штатный разъём оставь пустым.</p></article>
+<article class="case info" id="results"><h2>Что должен показать экран</h2>
+<p>В правом верхнем углу — время работы ESP. Экран обновляется примерно раз в 5 секунд. Если счётчик застыл, не доверяй старой картинке: e‑ink хранит её даже без питания.</p>
+<table><tbody>
+<tr><th>T · NMEA OK</th><td>От GPS идут сообщения с верной контрольной суммой. Это ещё не координаты.</td></tr>
+<tr><th>R · ОТВЕТ OK</th><td>ESP запросила версию, GPS ответил через T. Настройки не меняются. «НЕТ ОТВЕТА» при исправном T — проверь R и 220 Ом. Если протокол UBX отключён, результат тоже будет отрицательным.</td></tr>
+<tr><th>P · 1 ГЦ OK</th><td>Четыре фронта подряд с интервалами 950–1050 мс. Это проверка частоты, а не точности времени. «ЖДЁМ PPS» само по себе не означает обрыв: выход может быть выключен или ждать синхронизации.</td></tr>
+<tr><th>G и V</th><td>Проверяются вручную. Надпись «3.3 V ?» — подсказка, а не показание. Измерь между I40 и I44 также с GPS и экраном под нагрузкой.</td></tr>
+<tr><th>Спутники</th><td>«В обзоре» — перечислены в GSV, «с сигналом» — указан ненулевой уровень, «в расчёте» — использованы для позиции. Прочерк — нет свежего отчёта, а не ноль.</td></tr>
+<tr><th>Есть координаты</th><td>Есть действительная свежая позиция GGA или RMC. Проверь, что меняется UTC. После потери позиции координаты исчезнут при следующем обновлении.</td></tr>
+</tbody></table>
+<p class="note">Если T не работает, R не оцениваем. Если есть T и R, но нет координат — в первую очередь проверяем обзор неба, а не перепаиваем провода.</p></article>
+<article class="case info" id="software"><h2>Прошивка без привязки к компьютеру</h2>
+<p>Для первой прошивки подключи одну ESP к компьютеру USB-кабелем данных. Телефон нужен только после прошивки. Предыдущий тест AN181 только слушал T — он не проверит R и P.</p>
+<a class="dl" href="an181_field.zip" download>Скачать скетч для Arduino IDE ↓</a>
+<ol><li>Распакуй архив и открой <code>an181_field/an181_field.ino</code>.</li>
+<li>Выбери <b>ESP32C3 Dev Module</b>, <b>USB CDC On Boot → Enabled</b>. Использованы ESP32 3.3.12 и GxEPD2 1.6.9.</li>
+<li>Выбери порт, который появился после подключения ESP. Нажми «Загрузить». После успешной загрузки отключи USB и собери стенд. Монитор 115200 необязателен.</li></ol>
+<p class="note">Общедоступная сборка — диагностика и координаты без локальной карты. В сборке с картой после получения координат короткое нажатие BOOT переключает вид. Не удерживай BOOT при включении.</p></article>
+<article class="case info"><h2>На улице</h2>
+<p>На жёстком сухом основании закрепи макетку и экран рядом. Не прижимай шлейф и не сгибай стекло. Модуль — керамической стороной к небу, не под дисплеем. Положи телефон подальше от антенны. Не тяни за спаянные провода.</p>
+<p>Телефон должен уметь <b>отдавать питание по USB</b> (OTG / обратная проводная зарядка). Штекер USB‑C вставь в ESP. Другой конец — в телефон через подходящий кабель или OTG. Никакого второго питания. Убедись, что счётчик продолжает идти и после блокировки телефона.</p>
+<p class="advice"><b>Экран GDEY075T7: от 0 до +50 °C.</b> Если на улице мороз, держи экран в рабочем диапазоне в сухом месте и вынеси к открытому небу только GPS, не пережимая провод. Не включай влажную электронику.</p>
+<p>Сначала стой неподвижно на открытом месте несколько минут. При появлении позиции пройди 20–30 м по безопасному участку, остановись и сравни координаты. Для отчёта достаточно фото работающего экрана и замера G/V. Это проверка, не навигационный прибор.</p></article></div>
+<footer>Open800 · отдельный тест, не распиновка платы v8. <a href="../boards/#gps-wiring">Плата и GPS</a> · <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=89">UBX‑MON‑VER</a> · <a href="https://www.good-display.com/product/396.html">Дисплей</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const steps=[
+['ESP','Установи ESP32‑C3','Возьми нижнее белое поле. Поверни ESP кнопками вверх, USB‑C вправо. Вставь сразу оба ряда штырьков поперёк широкой щели: <b>верхний C56–C63</b>, <b>нижний G56–G63</b>. Не дави, если ряды не совпали.',
+'Сверь надписи на плате: внизу справа 5V — G63, слева от него GND — G62, ещё левее 3V3 — G61. Если иначе, не включай. До подключения GPS проверь пайку по инструкции ниже.',
+'На рисунке показаны сами ножки ESP. Например, к ножке G61 можно подключиться через J61. В столбце 61 соединены F–J, но не A–E.'],
+['Питание','Две перемычки от ESP','Поставь два провода «папа–папа». Вставь дополнительные свободные штырьки для измерения в <b>I40 и I44</b>. GPS и экран пока не подключай.',
+'Включи USB только для замера. Мультиметр: чёрный COM, красный VΩCx, режим V⎓. Чёрный на I40, красный на I44. Нужно около +3,3 В. При 5 В, минусе или нуле не продолжай. После замера отключи USB.',
+'I — буква между H и J. Для щупов используй выступающие контакты, не раздвигай гнёзда толстыми щупами.'],
+['Сигналы','Три сигнала и один резистор','Питание снято. Добавь три перемычки и один резистор <b>220 Ом</b> (полярности нет). Резистор соединяет две половины столбца 51 через центральную щель.',
+'В D51 и G51 — ножки одного резистора, не провода от GPS. Это последовательный резистор в линии R, не нагрузка между плюсом и минусом.',
+'Нажми строку справа или под схемой — останется выделен один провод. Бледным показаны предыдущие шаги.'],
+['GPS','Все пять «мам» от AN181','Для каждой «мамы» возьми одну перемычку «папа–папа»: один конец в «маму», второй — в указанное отверстие <b>ряда J</b>. Ориентируйся на буквы на местах пайки, а не на цвета.',
+'GPS положи керамикой вверх над свободной зоной 40–47 со стороны A–E на изолирующей подложке. Закрепи за края и прихвати жгут к основанию с небольшим запасом. Штырьки GPS — в J, а не в боковую полосу.',
+'Все пять проводов GPS находятся в одном ряду: J40 · J44 · J48 · J51 · J54. Штатный белый разъём не задействован.'],
+['Экран','Подключи DESPI‑C02','Питание снято. Подключи восемь контактов драйвера 7,5″ по надписям на нём. Концы «мама» — через такие же перемычки. Шлейф вставляется в драйвер, не в макетку.',
+'Проверь RESE 0,47 Ом, VCC на G44, GND на G40. G — это буква ряда, а не «земля». Не соединяй с 5V. Не переставляй шлейф под питанием.',
+'SDI / DIN — вход данных экрана. Отдельный провод MISO не нужен. Ряд J для BUSY, RES, DC и CLK, ряд A для CS и DIN.'],
+['Проверка','Запусти от телефона','После прошивки и проверки монтажа включи USB от телефона. Дождись обновления экрана. Повтори замер: <b>чёрный I40, красный I44</b>. Если питание пропадает, отключи USB. При подозрении на просадку проверь сначала от компьютера вместо телефона.',
+'Проверь NMEA OK, ОТВЕТ OK и 1 ГЦ OK. Координаты — отдельная проверка под открытым небом. Экран не используй на морозе: рабочий диапазон от 0 до +50 °C.',
+'Здесь видны все соединения. Нажми «Вся схема» для списка или открой расшифровку под рисунком.']
+];
+const pins={C:['21','20','10','9','8','7','6','5'],G:['0','1','2','3','4','3V3','G','5V']};
+const palette={g:'#222c39',v:'#c4322a',t:'#007650',r:'#175ec8',p:'#975400',bus:'#7040ac',clk:'#006c7e',din:'#ac3160'};
+const wires=[
+['g',1,'GND — минус','J62','F40','g','GND'],
+['v',1,'3V3 — плюс','J61','F44','v','3V3'],
+['t',2,'Данные T → ESP','F48','A57','t','GPIO20'],
+['r',2,'Запрос от ESP','A58','A51','r','GPIO10'],
+['res',2,'Резистор 220 Ом','D51','G51','r','через щель'],
+['p',2,'Импульс P → ESP','F54','A63','p','GPIO5'],
+['gpsG',3,'G · минус','J40','','g','GND'],
+['gpsV',3,'V · питание','J44','','v','3,3 В'],
+['gpsT',3,'T · выход GPS','J48','','t','TX → GPIO20'],
+['gpsR',3,'R · вход GPS','J51','','r','RX ← GPIO10 через 220 Ом'],
+['gpsP',3,'P · секундный импульс','J54','','p','PPS → GPIO5'],
+['ground',4,'GND','G40','','g','минус'],
+['power',4,'VCC / VDD','G44','','v','3,3 В'],
+['busy',4,'BUSY','J56','','bus','GPIO0'],
+['rst',4,'RES / RST','J57','','clk','GPIO1'],
+['dc',4,'D/C / DC','J59','','din','GPIO3'],
+['sck',4,'SCK / CLK','J60','','clk','GPIO4'],
+['cs',4,'CS','A61','','bus','GPIO7'],
+['din',4,'SDI / DIN','A62','','din','GPIO6']
+];
+const X=c=>84+(c-40)*39,Y=r=>154+'ABCDE..FGHIJ'.indexOf(r)*39;
+const point=a=>[X(+a.slice(1)),Y(a[0])];
+const text=(x,y,s,size=18,color='#233f4b',extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="middle" dominant-baseline="central" font-weight="650" '+extra+'>'+s+'</text>';
+const rect=(x,y,w,h,fill,rx=6)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'"/>';
+const cir=(x,y,r,fill,stroke='none',sw=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+const path=(d,c,w)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+function base(){
+  let b=rect(9,65,1092,633,'#d7e3e3',22)+rect(14,70,1082,620,'#fbfbf6',20)+rect(14,342,1082,54,'#dae4e2',0)+rect(14,345,1082,6,'#b1c6c5',0);
+  for(let n=40;n<64;n++){
+    const x=X(n);b+=text(x,108,n,19)+text(x,625,n,19);
+    for(const row of 'ABCDEFGHIJ'){
+      const y=Y(row);
+      b+=cir(x,y,9,'#d4d8d6')+cir(x,y+1,5.5,'#546269');
+    }
+  }
+  for(const row of 'ABCDEFGHIJ') b+=text(36,Y(row),row,19)+text(1054,Y(row),row,19);
+  b+=text(242,368,'ЦЕНТРАЛЬНАЯ ЩЕЛЬ',16,'#51676d');
+  // Exact pitch: E to F spans 3 steps. C to G spans 6 (15.24 mm).
+  b+=rect(651,212,340,274,'#18212a',13)+rect(947,282,106,134,'#9babb0')+rect(951,292,102,114,'#cbd6da')+rect(1046,298,8,102,'#6a7c84');
+  b+=rect(670,298,27,105,'#ab3a28')+rect(723,303,94,94,'#080e13')+text(770,339,'ESP32',19,'#fff')+text(770,366,'C3',21,'#cddbdd');
+  for(const [dy,label] of [[307,'BOOT'],[390,'RST']]) b+=rect(865,dy-22,53,44,'#74828b')+cir(891,dy,13,'#141921')+text(840,dy,label,12,'#f3f6f7');
+  b+=text(1000,348,'USB →',20);
+  for(const [r,a] of Object.entries(pins))a.forEach((v,i)=>{
+    const x=X(i+56),y=Y(r);
+    b+=rect(x-11,y-11,22,22,'#bb994e',3)+cir(x,y,6,'#e1e4dc')+text(x,y+(r=='C'?31:-31),v,17,'white','class="pin"');
+  });
+  return b;
+}
+function chip(){
+ let c=rect(62,135,270,190,'#e7eeed',9)+rect(119,139,166,171,'#2b363b',9)+rect(125,145,154,158,'#dec48e',8);
+ c+=rect(137,157,130,134,'#f6ead0',5)+text(202,189,'AN181',23)+cir(202,220,7,'#957a4f')+text(202,257,'НЕБО ↑',18);
+ return c;
+}
+const routes={
+g:'M 942 583 L 962 604 V 633 Q 962 644 946 647 L 925 651 V 729 Q 922 753 894 753 H 36 Q 3 753 4 720 V 447 Q 4 427 30 427 H 84',
+v:'M 903 583 L 883 604 V 705 Q 882 726 856 726 H 49 Q 28 726 28 709 V 546 Q 28 521 56 521 H 190 Q 220 521 220 500 V 451 Q 220 427 240 427',
+t:'M 396 427 V 154 L 377 134 V 94 Q 377 76 396 76 H 705 Q 728 76 728 94 V 133 L 747 154',
+r:'M 786 154 L 766 134 V 64 Q 766 46 744 46 H 516 Q 494 46 494 65 V 134 L 513 154',
+p:'M 630 427 V 154 L 611 134 V 39 Q 611 18 632 18 H 979 Q 1000 18 1000 39 V 134 L 981 154',
+res:'M 513 271 V 466'
+};
+const tags={
+gpsG:[79,675,'G'],gpsV:[240,675,'V'],gpsT:[396,675,'T'],gpsR:[513,675,'R'],gpsP:[612,675,'P'],
+power:[304,471,'VCC'],ground:[144,471,'GND'],busy:[681,675,'BUSY'],rst:[747,675,'RES'],dc:[808,675,'DC'],sck:[872,675,'CLK'],
+din:[934,60,'DIN'],cs:[860,60,'CS']
+};
+let page=0, focusId='', isAll=false;
+function connection(w,dim) {
+ const [id,step,label,u,v,k]=w,col=palette[k], [x,y]=point(u);
+ let b='<g class="wireMark '+dim+'" data-id="'+id+'"><title>'+label+': '+u+(v?' ↔ '+v:'')+'</title>';
+ if(v) {
+   b+=path(routes[id],'#fff',14)+path(routes[id],id==='res'?'#777f7e':col,id==='res'?5:8);
+   if(id==='res'){
+     b+=rect(496,322,34,91,'#62a6cc',11);
+     for(const [dy,c] of [[334,'#9b2516'],[347,'#9b2516'],[360,'#161c20'],[373,'#161c20'],[395,'#783c26']])b+=rect(496,dy,34,6,c,1);
+     b+=text(575,366,'220 Ω',18,'#173754','class="leadtext"');
+   }
+ }else{
+   const [tx,ty,title]=tags[id], width=Math.max(44,14+title.length*13);
+   let p='M '+x+' '+y+' L '+tx+' '+ty;
+   if(y===Y('J')){const off=id==='sck'||id==='gpsG'?19:-19; p='M '+x+' '+y+' l '+off+' 22 v 36 L '+tx+' '+(ty-10);}
+   if(y===Y('A'))p='M '+x+' '+y+' l -19 -20 v -42 L '+tx+' '+(ty+9);
+   b+=path(p,'white',10)+path(p,col,5)+rect(tx-width/2,ty-18,width,36,col,8)+text(tx,ty,title,18,'white');
+ }
+ for(const a of [u,v].filter(Boolean)){
+   const [px,py]=point(a);b+=cir(px,py,14,col,'#fff',3)+cir(px,py,5,'#fff');
+ }
+ return b+'</g>';
+}
+function probes(){
+ let b='';
+ for(const [n,c,lab] of [[40,palette.g,'I40'],[44,palette.v,'I44']]){
+   const x=X(n),y=Y('I');
+   b+=cir(x,y,13,'#fff',c,4)+cir(x,y,6,c)+text(x+42,y,lab,17,c,'class="leadtext"');
+ }
+ return b;
+}
+function renderBoard(){
+ const step=isAll?5:page;
+ let pic=base();
+ if(step>=3)pic+=chip();
+ let focus=wires.find(x=>x[0]===focusId);
+ if(focus){
+   for(const a of [focus[3],focus[4]].filter(Boolean)){
+     const [x,y]=point(a);
+     pic+=rect(x-17,(y<=310?Y('A'):Y('F'))-16,34,188,palette[focus[5]]+'30',14);
+   }
+ }
+ const list=wires.filter(w=>w[1]<=step);
+ for(const w of list)if(w!==focus)pic+=connection(w,focus?'faded':w[1]===step||step===5?'':'off');
+ if(step===1||step===5&&!focus)pic+=probes();
+ if(focus){
+   pic+=connection(focus,'');
+   for(const a of [focus[3],focus[4]].filter(Boolean)){
+     let [x,y]=point(a);
+     x+=x>912?-41:41;
+     y+=y===583?-32:31;
+     pic+=rect(x-33,y-17,66,34,'#0e2c36')+text(x,y,a,21,'#fff');
+   }
+ }
+ if(!step){
+   pic+=text(332,188,'C56 – C63',27)+text(332,477,'G56 – G63',27);
+   for(const r of ['C','G'])pic+=path('M 430 '+Y(r)+' H 644 l -12 -9 m 12 9 -12 9','#00695f',5);
+   pic+=text(170,550,'СВОБОДНО',17,'#70858d','class="leadtext"');
+ }
+ $('board').innerHTML=pic;
+ $('clear').hidden=!focus;
+ $('msg').innerHTML=focus?'<b>'+focus[2]+' · '+ends(focus)+'</b> — '+focus[6]+'. Повторное нажатие вернёт остальные провода.':(isAll?'Нажми на провод или его строку, чтобы увидеть оба конца крупно. Пересечение линий без кружка не означает контакт.':steps[page][4]);
+}
+const ends=w=>w[3]+(w[4]?' ↔ '+w[4]:'');
+const btn=w=>'<button class="wire" data-id="'+w[0]+'" aria-pressed="'+(focusId===w[0])+'" style="--ink:'+palette[w[5]]+'"><i></i><span>'+w[2]+'<small>'+w[6]+'</small></span><b>'+ends(w)+'</b></button>';
+function draw(){
+ $('kicker').textContent=isAll?'Справочник · вся раскладка':'Шаг '+(page+1)+' из '+steps.length;
+ $('title').textContent=isAll?'Все соединения':steps[page][1];
+ $('lead').innerHTML=isAll?'ESP в <b>C56–C63 и G56–G63</b>, USB вправо. Для пошаговой сборки выбери «1. ESP».':steps[page][2];
+ $('notice').innerHTML=isAll?'Подключай при снятом питании. Подаём питание через USB ESP, G63 (5V) не трогаем.':steps[page][3];
+ $('wires').innerHTML=isAll?[1,2,3,4].map(n=>'<div class="check"><b>'+steps[n][0]+'</b>'+wires.filter(w=>w[1]===n).map(btn).join('')+'</div>').join(''):wires.filter(w=>w[1]===page).map(btn).join('');
+ $('prev').disabled=!page&&!isAll;
+ $('next').textContent=isAll?'Начать сборку →':page===5?'Что на экране ↓':'Дальше →';
+ $('whole').setAttribute('aria-pressed',String(isAll));
+ document.querySelectorAll('#steps button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!isAll&&i===page)));
+ renderBoard();
+}
+function go(n,all=false,scroll=true){
+ page=n;isAll=all;focusId='';
+ draw();
+ if(!all) {
+   const b=$('steps').children[n];
+   $('steps').scrollLeft=b.offsetLeft-$('steps').offsetLeft-6;
+ }
+ $('viewport').scrollLeft=n===0?1100:0;
+ if(scroll&&document.querySelector('.bar').getBoundingClientRect().top<0)document.querySelector('.bar').scrollIntoView({block:'start'});
+}
+$('steps').innerHTML=steps.map((s,i)=>'<button data-idx="'+i+'">'+(i+1)+'. '+s[0]+'</button>').join('');
+$('allTable').innerHTML=[[1,2],[3],[4]].map((a,i)=>'<section><h3>'+['Перемычки и резистор','Пять проводов GPS','Экран DESPI-C02'][i]+'</h3><table>'+wires.filter(w=>a.includes(w[1])).map(w=>'<tr><td>'+w[2]+'</td><th>'+ends(w)+'</th></tr>').join('')+'</table></section>').join('');
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.idx)};
+$('whole').onclick=()=>go(page,!isAll);
+$('prev').onclick=()=>go(isAll?page:Math.max(0,page-1));
+$('next').onclick=()=>isAll?go(0):page===5?$('results').scrollIntoView():go(page+1);
+$('zoom').onclick=()=>{
+ const full=$('viewport').classList.toggle('large');
+ $('zoom').textContent=full?'Уместить':'Увеличить';
+ $('viewport').scrollLeft=page===0&&!isAll?1100:0;
+};
+$('clear').onclick=()=>{focusId='';draw()};
+document.querySelector('.work').addEventListener('click',e=>{
+ const item=e.target.closest('[data-id]');if(!item)return;
+ focusId=focusId===item.dataset.id?'':item.dataset.id;
+ document.querySelectorAll('.wire').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===focusId)));
+ renderBoard();
+ if(focusId){
+  const w=wires.find(w=>w[0]===focusId),v=$('viewport');
+  const x=(point(w[3])[0]+point(w[4]||w[3])[0])/2;
+  v.scrollLeft=x*v.scrollWidth/1110-v.clientWidth/2;
+  if($('boardcase').getBoundingClientRect().bottom<140)$('boardcase').scrollIntoView();
+ }
+});
+let prePrint;
+window.onbeforeprint=()=>{prePrint=[page,isAll,$('all').open];$('all').open=true;go(5,true,false)};
+window.onafterprint=()=>{if(prePrint){$('all').open=prePrint[2];go(prePrint[0],prePrint[1],false)}};
+go(0,false,false);
+</script></body></html>
