@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Трек GPS · Полевой тест AN181 · Open800</title>
+<link rel="stylesheet" href="track.css">
+<script defer src="district.js"></script>
+<script defer src="samples.js"></script>
+<script defer src="track.js"></script>
+</head>
+<body>
+<header><nav>
+ <a class="brand" href="../"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 23L14 3V23Z M18 6L23 22H18Z" fill="currentColor"/><path d="M2 26Q8 29 15 26T30 26" stroke="currentColor" stroke-width="2.5"/></svg>Open800<span>М5</span></a>
+ <a class="back" href="../gps-field/">Схема стенда <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+ <div class="intro">
+  <div><p class="eyebrow">ПОЛЕВОЙ ТЕСТ &nbsp; / &nbsp; AN181 + ESP32-C3</p>
+  <h1>Трек GPS</h1><p class="sub">Нижний Новгород, улица Геологов · Сеанс № 5</p></div>
+  <div class="stats">
+   <div><b>06:04</b><span>Время теста</span></div>
+   <div><b>220 <small>из 364</small></b><span>С координатами</span></div>
+   <div><b>1 с</b><span>Шаг записи</span></div>
+  </div>
+ </div>
+ <noscript>Для просмотра карты включите JavaScript. Первая позиция получена через 1 мин 55 с.</noscript>
+ <section class="viewer" aria-label="Интерактивная запись проверки">
+  <div class="toolbar">
+   <div class="modes" role="group" aria-label="Масштаб и отрезок записи">
+    <button data-mode="yard" aria-pressed="true">Двор</button><button data-mode="move" aria-pressed="false">Движение</button><button data-mode="spread" aria-pressed="false">Разброс</button><button data-mode="all" aria-pressed="false">Весь тест</button>
+   </div>
+   <p id="range"></p>
+  </div>
+  <div class="screen">
+   <div class="plot">
+    <div class="map-area" id="viewport">
+     <canvas id="map" tabindex="0" aria-label="Карта записанных GPS-позиций. Перемещение стрелками, масштаб плюс и минус. Для выбора точки нажмите на неё или используйте шкалу времени."></canvas>
+     <div class="map-tools">
+      <button id="plus" aria-label="Приблизить" title="Приблизить">+</button>
+      <button id="minus" aria-label="Отдалить" title="Отдалить">−</button>
+      <button id="fit" aria-label="Вернуть исходный масштаб" title="Вернуть исходный масштаб"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/><circle cx="10" cy="10" r="2.5"/></svg></button>
+     </div>
+     <div class="north" aria-hidden="true">С<svg width="15" height="20" viewBox="0 0 16 20"><path d="M8 0L16 20L8 16L0 20Z" fill="currentColor"/></svg></div>
+     <button id="locate" hidden>Вернуть точку в кадр</button>
+     <div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · ODbL</div>
+    </div>
+    <div class="legend"><span><i class="stable"></i>Устойчивый участок</span><span><i class="weak"></i>Нестабильно</span><span><i class="outlier"></i>Выбросы</span><span><i class="missing"></i>Нет позиции</span></div>
+    <div class="player">
+     <div class="transport">
+      <button id="play" aria-label="Воспроизвести" title="Воспроизвести"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg></button>
+      <button id="prev" title="На секунду назад" aria-label="На секунду назад">−1 с</button>
+      <button id="next" title="На секунду вперёд" aria-label="На секунду вперёд">+1 с</button>
+      <output for="scrub" id="clock"></output>
+      <select aria-label="Скорость воспроизведения" id="speed"><option value="1">×1</option><option value="4">×4</option><option value="12">×12</option></select>
+     </div>
+     <div class="history-head"><select aria-label="Показатель на графике" id="metric"><option value="cno">Пик сигнала, дБ-Гц</option><option value="step">Смещение за 1 с, м</option><option value="used">Спутники в расчёте</option></select><b id="reading"></b></div>
+     <canvas id="history" aria-label="Данные по секундам. Время можно выбрать на шкале под графиком."></canvas>
+     <div class="timeline"><canvas id="rail" aria-hidden="true"></canvas><input id="scrub" type="range" min="1" max="364" value="278" step="1" aria-label="Время от включения ESP"></div>
+     <div id="ticks" aria-hidden="true"></div>
+    </div>
+   </div>
+   <aside>
+    <div class="read-head"><h2>Показания GPS</h2><span id="seconds"></span></div>
+    <p id="state" aria-live="polite"></p>
+    <div class="big"><span>Смещение за секунду</span><strong id="delta"></strong></div>
+    <dl>
+     <div><dt>От центра разброса</dt><dd id="distance"></dd></div>
+     <div><dt>В расчёте позиции</dt><dd id="used"></dd></div>
+     <div><dt>С сигналом / в обзоре</dt><dd id="heard"></dd></div>
+     <div><dt>Пик C/N₀</dt><dd id="cno"></dd></div>
+     <div><dt>Геометрия · HDOP</dt><dd id="hdop"></dd></div>
+     <div><dt>Импульсы PPS</dt><dd id="pps"></dd></div>
+    </dl>
+    <div id="coords"></div>
+    <p class="help">Выберите точку на карте или перемещайте ползунок. Время отсчитывается от включения ESP.</p>
+   </aside>
+  </div>
+  <div class="caption"><div><b id="capTitle"></b> <span id="cap"></span></div><button id="action"></button></div>
+ </section>
+ <section class="analysis" aria-labelledby="read">
+  <h2 id="read">Что видно по записи</h2>
+  <div class="events">
+   <button data-event="115"><small>01:55 · Первая позиция</small><b>До неё путь неизвестен</b><span>Сначала две точки, потом 6 секунд без координат. На карте нет выдуманной линии от места включения.</span></button>
+   <button data-event="225"><small>03:00–04:30 · Разброс</small><b>91 точка в радиусе 2,6 м</b><span>В расчёте 12 спутников. Радиус измерен от медианы этих точек, а не от геодезической отметки.</span></button>
+   <button data-event="278"><small>04:30–04:44 · Движение</small><b>9,8 м по прямой</b><span>Между соседними позициями от 0,53 до 1,36 м. На крупном плане можно рассмотреть каждую секунду.</span></button>
+   <button data-event="349"><small>05:48–05:49 · Выброс</small><b>74,7 м за секунду</b><span>В последней точке осталось 3 спутника в расчёте. Такой скачок не соответствует пешему движению.</span></button>
+  </div>
+  <details><summary>Как проверены сигналы и выделены точки</summary>
+   <div class="explain">
+    <p><b>Запись.</b> Все 364 записи прошли проверку контрольной суммы. Промежутки между ними — 0,952–1,036 с. Из них 220 с координатами, 144 без позиции. Получилось 6 отдельных отрезков. Между ними нет интерполяции.</p>
+    <p><b>Подключение.</b> T: 63 655 сообщений NMEA без ошибок контрольной суммы. R: 61 ответ на 61 запрос. P: 214 фронтов, частота 1 Гц подтверждалась с 02:01 по 05:31. Позже был интервал 20 с. Это не проверка абсолютной точности времени. Напряжение G/V не записывалось.</p>
+    <p><b>Устойчивый участок.</b> Самая длинная непрерывная серия с PPS 1 Гц, не менее 10 спутников в расчёте, HDOP ≤ 2, пиком C/N₀ ≥ 35 дБ-Гц и смещением ≤ 3 м за соседнюю секунду. Здесь это 127 точек с 02:42 по 04:48. Это критерий разбора прогулки, не гарантия точности.</p>
+    <p><b>Остальные точки.</b> Последние 6 точек с последовательными скачками более 15 м за секунду выделены красным. Остальные вне устойчивой серии показаны охрой. Отрезки при слабом приёме отражают показания прибора, а не достоверно пройденный путь.</p>
+    <p><b>Масштаб.</b> Смещения рассчитаны в местных метрах на эллипсоиде WGS84. Координаты не привязаны к дорогам и не сглажены. Центр разброса — медиана широт и долгот с 03:00 по 04:30. Сетка и знаки после запятой не показывают абсолютную точность.</p>
+    <p><b>Карта.</b> Подложка из локальной выгрузки © участников <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer">ODbL 1.0</a>. <a href="district.js" download>Векторные данные района</a>. Контуры зданий и дворов не являются геодезической съёмкой.</p>
+   </div>
+  </details>
+ </section>
+ <footer><span>Open800 / М5</span><a href="../gps-field/#log">Как записать тест на ESP32-C3 →</a></footer>
+</main>
+</body></html>

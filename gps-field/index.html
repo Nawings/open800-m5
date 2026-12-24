@@ -15,7 +15,7 @@
 @media(max-width:850px){#log .fieldSteps{grid-template-columns:1fr;gap:10px}#log .screen{padding:10px 0;gap:4px}}
 </style></head>
 <body><main>
-<header><a href="../">OPEN800 / Полевые проверки</a><a href="#log">Запись и выгрузка GPS ↓</a><span>Проверка под открытым небом впереди</span></header>
+<header><a href="../">OPEN800 / Полевые проверки</a><a href="#log">Запись и выгрузка GPS ↓</a><a href="../gps-track/">Полевой тест № 5 · Трек на карте →</a></header>
 <h1>GPS AN181 · проверка пяти проводов</h1>
 <p class="sub">ESP32-C3 SuperMini <i>+</i> старый QUESCAN AN181 <i>+</i> экран 7,5″ DESPI-C02 <i>·</i> питание только по USB</p>
 <div class="basics"><div><b>Нижнее поле BX‑4123, столбцы 40–63.</b> Подключаем только при снятом питании. Верхнее поле не трогаем. Боковые полосы + / − и вывод 5V не используем.</div></div>
@@ -30,6 +30,7 @@
 <details id="all" class="case info"><summary>Все отверстия одной таблицей</summary><div id="allTable"></div></details>
 <article class="case info" id="log">
 <h2>Как записать прогулку без компьютера</h2>
+<p><b>Проверено на улице:</b> за 6 мин 4 с записаны 364 измерения, из них 220 с координатами. T без ошибок NMEA, R — 61 ответ на 61 запрос, P — подтверждены секундные импульсы. <a href="../gps-track/">Посмотреть приём и скачки позиции на карте</a>.</p>
 <p>Запись начинается сама при подаче питания. Карта памяти, интернет и приложение на телефоне не нужны. Пример строки на экране:</p>
 <div class="screen" aria-label="Пример, не живая телеметрия"><span>ЗАПИСЬ</span><span>СЕАНС 3</span><span>128 / 22527</span></div>
 <div class="fieldSteps">
