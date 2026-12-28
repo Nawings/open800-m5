@@ -102,6 +102,7 @@ code{font-family:var(--f-mono);font-size:12px}
   <div class="panel">
     <p class="lead">Лучший вариант — одно плоское прямоугольное перо 60 × 175 мм (высота втрое больше хорды): лист гофропластика ПП 2 мм в печатном зажиме из ASA, на карбоновой трубке длиной 280 мм (решение 25.11: плёнка отменена). Противовес — свинец на коротком носике, опоры — два керамических подшипника без смазки под колоколом ступицы. Затухание ζ ≈ 0,35: перо с зажимом, рамкой и винтами весит ≈ 8,2 г (без рамки было бы ≈ 6,3 г и ζ ≈ 0,39). Рамка с плёнкой дала бы ζ ≈ 0,44 (рамка по STL весит 3,4 г, а не 1,5, как считалось раньше), сплошное печатное перо тех же размеров — ζ ≈ 0,35 и раскачивается заметно сильнее. Норма ВМО — 0,3–0,7. Капсула на этой странице — те же детали, что идут в печать; вынос — нержавеющая труба, на мачте он держится в сварном узле (страница <a href="https://nawings.github.io/open800-m5/welded-mount/">«Сварная площадка топа»</a>). Разбор капсулы на отдельные детали — на странице <a href="../capsule/">«Капсула флюгера»</a>.</p>
 
+<div style="font:500 14px/1.48 system-ui;padding:12px 14px;margin:12px 0;color:#cbf5ef;background:#103643;border-left:4px solid #42d4b8;border-radius:6px"><b style="color:white">28.12 · GPS теперь в крышке чаши.</b> Проект v7: пять проводов к T6 на топе. Внизу JG не ставим. Разводка и корпус опытные, платы пока не заказывать. <a style="color:#83f4d0;text-decoration:underline" href="../gps-top/">Сборка, контакты и проверки →</a></div>
     <h2>Подобрать конструкцию</h2>
     <div class="ctl"><label for="r">Плечо: от оси до пера (до ¼ хорды) <output id="rO"></output></label><input id="r" type="range" min="150" max="400" step="5" value="280"></div>
     <div class="ctl"><label for="c">Хорда пера (по ветру) <output id="cO"></output></label><input id="c" type="range" min="40" max="120" step="5" value="60"></div>
@@ -317,7 +318,8 @@ code{font-family:var(--f-mono);font-size:12px}
   </div>
 </div>
 
-<!--glguard--><script>
+<!--glguard--><script src="../gps-top/kit.js?v=7b"></script>
+<script>
 (function(){
   var st=document.getElementById('stage'),box=null;
   function show(){if(box){box.hidden=false;return;}
@@ -1645,7 +1647,7 @@ if(hasThree){
   part('silica_box_82',asaM(0xc18b4d),m=>{},'коробочка сменного пакетика силикагеля в сухом отсеке, за этажеркой','../capsule/stl/');
   part('silica_lid_82',asaM(0xe3be80),m=>{},'съёмная перфорированная крышка коробочки','../capsule/stl/');
   part('capsule_text_82',asaM(0x1d9e55),m=>{},'надписи «M5 RACE» и «Создано для гонок» на передней стенке: 23 буквы из зелёного ASA, печатаются отдельно и вклеиваются ацетоном в карманы глубиной 1,0 мм; за ними стенка утолщена изнутри на 1 мм (07.12)','../capsule/stl/');
-  part('capsule_lid_82',asaM(0x3a3e45),m=>{m.position.z=72;},'крышка: ASA, Ø86, ложится вровень на воротник корпуса; нижняя кромка — фаска 45° × 1,2, печатается без поддержки (09.12); башенка с подшипниками снаружи, камера магнита с окном, 4 короткие стойки AS5600, канавка кольца','../capsule/stl/');
+part('gps_lid_82',asaM(0x3a3e45),m=>{m.position.z=72;},'Опытная крышка Ø86 · гнездо AN181 и проход жгута', '../capsule/stl/');part('gps_cap_82',M(0xe4e6d9,{transparent:true,opacity:.46,depthWrite:false}),m=>m.position.set(26,0,76),'Колпак антенны GPS · испытать на воду и приём', '../capsule/stl/');{const kit=Open800GPS(THREE,PCBLIB);root.add(kit.gps,kit.tab,kit.loom,kit.backing);}
   part('rack',M(0x556070,{roughness:0.6}),m=>{m.position.set(0,11.3,24);m.rotation.set(Math.PI/2,0,Math.PI,'ZYX');},'этажерка плат: 2 винта снизу через дно');
   part('mt_clamp',M(0x4a505a,{roughness:0.6}),m=>{m.position.z=23.21;},'планка MT6701: 2 винта М2,5 в термовставки стоек');
   const cz=(r,z0,z1,m,seg)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,seg||24),m);o.rotation.x=Math.PI/2;o.position.z=(z0+z1)/2;return o;};

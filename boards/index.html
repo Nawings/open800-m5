@@ -7,6 +7,7 @@
 <title>Платы прибора М5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="../gps-top/kit.js?v=7b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <!--pcblib--><script>
 // Платы по фото: контур, сквозные отверстия, шелкография, дорожки, компоненты. Единицы — мм; z = 0 — низ платы, z = t — верх.
@@ -1536,9 +1537,10 @@ canvas.cu{display:block;width:100%;height:auto;border-radius:4px;touch-action:ma
 <style>
 #parts3d{scroll-margin-top:14px}#parts3d .sheet{min-width:0}#parts3d .v3{height:clamp(340px,59vh,740px);aspect-ratio:auto;background:#111b23;touch-action:none}#parts3d .v3 canvas{width:100%;height:100%;display:block}#parts3d .seg{flex-wrap:wrap;gap:6px;margin-bottom:9px}#parts3d .seg .btn{flex:none;padding:7px 11px}#parts3d .hint3{pointer-events:none}#parts3d .read{min-height:3em;margin:8px 0 0}#parts3d .cmp{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#parts3d .cmp a{display:flex;align-items:center;gap:9px;font-size:13px;border:1px solid #68849966;border-radius:8px;padding:4px 10px 4px 4px;text-decoration:none}#parts3d .cmp img{border-radius:5px;width:62px;height:46px;object-fit:cover}#parts3d #scope3{display:inline-block;font-size:14px;margin:0 0 10px}#parts3d .btn[aria-pressed=true]{border-color:#087e83;box-shadow:inset 0 -2px 0 #13a0a0} @media(max-width:660px){#parts3d .v3{height:clamp(265px,44vh,460px)}#parts3d .seg .btn{font-size:12px;padding:7px 8px}#parts3d .hint3{font-size:11px}#parts3d .read{min-height:4.7em;font-size:13px}}
 </style>
+<div style="font:500 14px/1.48 system-ui;padding:12px 14px;margin:12px 0;color:#cbf5ef;background:#103643;border-left:4px solid #42d4b8;border-radius:6px"><b style="color:white">28.12 · GPS теперь в крышке чаши.</b> Проект v7: пять проводов к T6 на топе. Внизу JG не ставим. Разводка и корпус опытные, платы пока не заказывать. <a style="color:#83f4d0;text-decoration:underline" href="../gps-top/">Сборка, контакты и проверки →</a></div>
 <h2>3D-модель плат</h2>
 <div class="sheet"><div class="seg" role="group" aria-label="Какую плату показать в 3D">
-<button class="btn" type="button" id="m3C" aria-pressed="true">Основная v8 · Hi-Link</button><button class="btn" type="button" id="m3M" aria-pressed="false">Примерка M1 · TRACO</button><button class="btn" type="button" id="m3T" aria-pressed="false">Мачта v6</button></div>
+<button class="btn" type="button" id="m3C" aria-pressed="true">Основная v8 · Hi-Link</button><button class="btn" type="button" id="m3M" aria-pressed="false">Примерка M1 · TRACO</button><button class="btn" type="button" id="m3T" aria-pressed="false">Мачта v7 · габарит</button></div>
 <p id="scope3" aria-live="polite"></p>
 <a id="gpsLegend" href="#gps-wiring" hidden>Как соединить GPS и плату · что ещё не проверено ↓</a>
 <div class="seg" role="group" aria-label="Приблизить узел" id="areas3"></div>
@@ -1570,7 +1572,7 @@ canvas.cu{display:block;width:100%;height:auto;border-radius:4px;touch-action:ma
 
   <section>
     <h2>Жгуты и провода</h2>
-    <p class="small">В v8 для съёмных жгутов предусмотрены XH и JST-GH. Для GPS с кабелем 24 AWG тип JG нужно изменить. <a href="?pcb=gpsPlug#parts3d">Переходник в разборе →</a> <span class="stale">До 26.11:</span> кнопки, светодиод и BH1750 стояли на самой плате — жгутов к ним не было; экран 7,5″ — своим шлейфом. Теперь экраны, кнопки, светодиоды и BH1750 — во внешних блоках, компас и GPS — на основной плате v8, к основной плате они идут по кабелю на 10 жил; жгуты ниже — для основной платы v8. Кабель мачты на v8 приходит в один разъём МАЧТА на 5 контактов, номера как у M12 (на v6 пара была в клемме под винт). Цвет провода — предложение для сборки; главное, чтобы на обоих концах он совпадал.</p>
+<p class="small">Топ v7: T1 — кабель, T2–T5 — четыре датчика, T6 — AN181. В кокпите v8 разъём JG оставить незапаянным. Цвета условны, ориентир — буквы и номера. На 2D-чертежах ниже остаются исходные версии v6/v8. <a href="../gps-top/">GPS на топе · T6 и новая крышка →</a></p>
     <div class="sheet"><svg id="harnMap" role="img" aria-label="Схема жгутов: плата кокпита и куда идёт каждый разъём"></svg></div>
     <aside id="gps-wiring" class="sheet" aria-label="Подключение GPS AN181">
   <style>
@@ -1586,8 +1588,10 @@ canvas.cu{display:block;width:100%;height:auto;border-radius:4px;touch-action:ma
     #gps-wiring a{color:var(--accent)}
     @media(max-width:700px){#gps-wiring .gps-layout{grid-template-columns:minmax(0,1fr);gap:10px}}
   </style>
+<h3>AN181 → T6 · рабочее направление проекта</h3><p>1 G — земля топа, 2 V — 3V3S, 3 T → IO3, 4 R ← 220 Ом ← IO4, 5 P → IO0, 6 — без контакта. Штатный кабель не подключать. <a href="../gps-top/">GPS на топе · T6 и новая крышка →</a></p>
   <h3>GPS AN181 · полевой стенд на пяти проводах</h3>
-  <p><a href="../gps-field/">Открыть раскладку BX‑4123 и прошивку →</a> На тестовом AN181 припаяны G, V, T, R и P. Проверяем питание, UART в обе стороны и импульс PPS. Это отдельный стенд с ESP32‑C3, не изменение разъёма JG основной платы. Полевой результат пока не подтверждён.</p>
+<p><a href="../gps-field/">Стенд BX‑4123 и прошивка →</a> Пять паяных проводов. Номера GPIO стенда отличаются от проекта v7 — прошивку стенда на топ не заливать.</p>
+<details><summary>Архив: переходник и JG в каюте · не для сборки v7</summary>
   <h3>Вариант для корпуса · переходник без пайки и кабель 24 AWG</h3>
   <p class="small"><b>Нужен жёсткий переходник, без тонких проводов.</b> В штатное гнездо GPS входит сам переходник. На другом конце переходника — крупное гнездо. От него к основной плате идёт съёмный кабель: четыре жилы 24 AWG от штекера до штекера. Ничего паять к GPS не нужно.</p>
   <p class="small"><b>Эскиз, не для заказа:</b> <a href="?pcb=gpsPlug#parts3d">как вставляется переходник</a> · <a href="?pcb=gps24#parts3d">весь кабель</a> · <a href="?pcb=gps#parts3d">сам AN181</a>. Фиксация к лотку обязательна для этой конструкции: жёсткий переходник не должен висеть на крошечном гнезде.</p>
@@ -1623,6 +1627,7 @@ canvas.cu{display:block;width:100%;height:auto;border-radius:4px;touch-action:ma
   <details><summary>Зачем GPS ещё одна площадка P?</summary>
     <p>Если на P действительно есть синхронизированный 1 PPS, импульс отмечает границу секунды, а её номер и дату берём из данных GPS. Это помогает сопоставлять записи ветра, курса и манёвров, если известны задержки датчиков. Координаты точнее не станут. Импульс не заменяет сигнал судьи на старте гонки. На v8 отдельного входа для P нет. Не соединять P с R или выходом IO4. Назначение, напряжение и привязку импульса к секунде нужно проверить отдельно.</p>
   </details>
+</details>
 </aside>
     <div class="grid2" id="harnC"></div>
     <h3>Плата на топе мачты</h3>
@@ -2167,7 +2172,7 @@ if(ERC){$('ercTab').innerHTML='<tr><th>Итог</th><th>Что проверен�
  const parts3={
    pca:['PCA9555PW',()=>PCBLIB.ownerPart('pca'),'Малый экран · полученный расширитель. Зелёная плата, два ряда по 12 ножек, корпус TSSOP‑24. Размеры по фото, не для сверления.'],
    bh:['BH1750',()=>PCBLIB.ownerPart('bh'),'Большой экран · V322 / GY‑302 по фото без припаянной гребёнки. За верхней кромкой экрана, в отдельном кармане под окном Ø6. Размеры по фото, нужна примерка.'],
-   gps:['GPS AN181',PCBLIB.an181,'QUESCAN AN181 · наклейкой к себе, разъём внизу. Площадки слева: T, R, P сверху; G и V снизу. P не подключать.'],
+   gps:['GPS AN181',PCBLIB.an181,'QUESCAN AN181 · наклейкой к себе, разъём внизу. Площадки слева: T, R, P сверху; G и V снизу. В проекте топа P идёт на T6.5. Вилка на отдельной модели — архивный вариант.'],
    gpsPlug:['GPS · переходник',()=>gpsAdapter(true),'Эскиз в разборе · слева GPS, в центре жёсткий переходник, справа штекер с 24 AWG. Между GPS и переходником нет провода. Малый штекер заказной, его посадка не проверена.'],
    gps24:['GPS · кабель 24 AWG',()=>gpsAdapter(false),'Эскиз в сборе · GPS → жёсткий переходник → 4 × 24 AWG → будущий JG. Белые разъёмы кабеля — вариант JST-PH. Длина условная. Не для заказа.'],
    as:['AS5600',PCBLIB.as5600,'Флюгер · модуль из библиотеки проекта. Не путать с датчиком оборотов чашек.'],
@@ -2195,9 +2200,9 @@ if(ERC){$('ercTab').innerHTML='<tr><th>Итог</th><th>Что проверен�
    u.hash='parts3d';history.replaceState(null,'',u.href);
  }
  function zones(){if(isPart(cur)){const {x,y}=model.userData.dim;return [['Вся деталь',0,0,x*1.14,y*1.14]]}return cur==='top'?
-  [['Вся плата',31,13,72,37],['ESP32-C3',19,10.5,35,27],['MAX3485',40,13,24,21],['Кабель',54,12,25,26],['Датчики',31,22,55,17]]:
+  [['Вся плата',31,17.45,72,48],['T6 · GPS',4.65,30,25,22],['ESP32-C3',19,10.5,35,27],['MAX3485',40,13,24,21],['Кабель',54,12,25,26],['Датчики',31,22,55,17]]:
   [['Вся плата',100,39,217,101],['LM2596',23.5,58,56,35],['TPS63020',63,52,47,38],['Мачта · питание',65,24,40,41],['Защита кабеля',62,13,23,17],['Изолятор',51,27,23,23],['ESP32-S3',146,49,60,68],['Датчики',181,40,48,81],['Разъёмы',73,6,120,23],['Карта памяти',155,9,25,22]];}
- function dim(){if(isPart(cur))return [0,0];return cur==='top'?[62,26]:[200,78]}
+ function dim(){if(isPart(cur))return [0,0];return cur==='top'?[62,34.9]:[200,78]}
  function draw(){
    if(!model||!cam.aspect)return;
    const [,x,y,w,h]=zones()[area],c=Math.abs(Math.cos(th)),s=Math.abs(Math.sin(th)),[W,H]=dim();
@@ -2225,13 +2230,14 @@ if(ERC){$('ercTab').innerHTML='<tr><th>Итог</th><th>Что проверен�
    if(model)sc.remove(model);cur=k;
    sc.background.setHex(k==='gps24'||k==='gpsPlug'?0x344c5b:0x101a22);
    if(!cache[k]&&isPart(k)){cache[k]=isolated(k);}else if(!cache[k]){const g=PCBLIB.board3d(k==='m1'?'main':k,{ppm:k==='top'?30:18,m1:k==='m1'});
+if(k==='top'){const kit=Open800GPS(T,PCBLIB);kit.tab.rotation.x=-Math.PI/2;kit.tab.position.set(31,-29,9.3);g.add(kit.tab);}
      const [W,H]=dim();g.position.set(-W/2,-H/2,0);cache[k]=g;}
    model=cache[k];sc.add(model);floors();
    $('gpsLegend').hidden=!k.startsWith('gps');
    host.dataset.board=k;host.dataset.refs=model.userData.refs.length;
    Object.entries(tabs).forEach(([id,key])=>pressed($(id),key===k));
    for(const id of ['m3mod','m3raise','areas3'])$(id).style.display=isPart(k)?'none':'';
-   $('scope3').textContent=isPart(k)?parts3[k][2]:({main:'200 × 78 мм · текущая разводка v8. С Hi-Link не выпускать: повышенное напряжение под малой нагрузкой.',m1:'200 × 78 мм · эскиз без трассировки. TMR 0511 и TPS2553‑1 показаны на пробных местах, не в старых отверстиях.',top:'62 × 26 мм · посадки платы мачты v6. Сенсоры подключаются к белым разъёмам, а не стоят на самой плате.'})[k];
+   $('scope3').textContent=isPart(k)?parts3[k][2]:({main:'200 × 78 мм · текущая разводка v8. С Hi-Link не выпускать: повышенное напряжение под малой нагрузкой.',m1:'200 × 78 мм · эскиз без трассировки. TMR 0511 и TPS2553‑1 показаны на пробных местах, не в старых отверстиях.',top:'v7 · 62 × 34,9 мм с выступом. Посадка T6 показана на основе v6, не карта меди. Дорожки и выводы см. в разделе GPS на топе.'})[k];
    const bar=$('areas3');bar.textContent='';zones().forEach(([t],i)=>{const a=document.createElement('button');a.type='button';a.className='btn';a.textContent=t;a.onclick=()=>{select(i);keepUrl()};bar.appendChild(a);});
    select(Number.isInteger(focus)&&focus>=0&&focus<zones().length?focus:0);
  }

@@ -69,13 +69,14 @@ code{font-family:var(--f-mono);font-size:12px}
   <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
     <canvas id="view" aria-label="Капсула флюгера в разрезе: корпус, крышка, платы, подшипники, оси, магниты, этажерка и узел выноса. Каждую деталь можно разнести"></canvas>
-    <div class="badge"><h1>Капсула флюгера</h1><span>Ø82 мм · рабочая модель</span></div>
+    <div class="badge"><h1>Капсула флюгера</h1><span>Ø82 мм · опытная крышка GPS</span></div>
     <div class="tools" role="group" aria-label="Вид">
       <button type="button" id="bCut" aria-pressed="true">Разрез</button>
       <button type="button" id="bWire" aria-pressed="true">Провода</button>
       <button type="button" id="bExp" aria-pressed="false">Разнести</button>
       <button type="button" id="bLab" aria-pressed="true">Подписи</button>
       <button type="button" id="bAll" aria-pressed="false">Вся капсула</button>
+<button type="button" data-go="gps" aria-pressed="false">GPS</button>
       <button type="button" data-go="air" aria-pressed="false">BME280</button>
       <button type="button" data-go="silica" aria-pressed="false">Силикагель</button>
     </div>
@@ -87,9 +88,10 @@ code{font-family:var(--f-mono);font-size:12px}
   </div>
 
   <div class="panel">
+<div style="font:500 14px/1.48 system-ui;padding:12px 14px;margin:12px 0;color:#cbf5ef;background:#103643;border-left:4px solid #42d4b8;border-radius:6px"><b style="color:white">28.12 · GPS теперь в крышке чаши.</b> Проект v7: пять проводов к T6 на топе. Внизу JG не ставим. Разводка и корпус опытные, платы пока не заказывать. <a style="color:#83f4d0;text-decoration:underline" href="../gps-top/">Сборка, контакты и проверки →</a></div>
     <h2 id="fit82">Размеры корпуса</h2>
     <div class="card">
-      <p>Корпус Ø82 × 72 мм, внутренний диаметр 77,2 мм, крышка Ø86 и уплотнительное кольцо 78 × 1,5 мм. У стенок оставлено больше места для проводов; расположение плат, осей, подшипников и окон не менялось.</p>
+      <p>Корпус Ø82 × 72 мм, внутренний диаметр 77,2 мм, крышка Ø86 и уплотнительное кольцо 78 × 1,5 мм. В крышке — отдельное место под AN181 с проходом для пяти проводов. Этажерка и оси остаются на месте.</p>
       <p>Посадка проверена в CAD. Печать, прокладка реальных проводов и герметичность ещё не проверены.</p>
     </div>
     <h2 id="assembly-status">Что осталось для сборки топа</h2>
@@ -97,7 +99,7 @@ code{font-family:var(--f-mono);font-size:12px}
       <ul>
         <li><b>Есть:</b> ESP32-C3, AS5600, MT6701, GY-50, четыре открытых подшипника 683, пруток Ø3 мм, карбоновые трубки, гермоввод PG7 и защитные диоды SM712/SMBJ5.0A. AS5600 ответил на стенде; это ещё не проверка всего блока.</li>
         <li><b>Корпус и механика:</b> напечатать детали под Ø82 и крышку Ø86, собрать оси и ротор, изготовить перо и подобрать груз для балансировки. Нужны кольцо EPDM 78 × 1,5 мм, два вклеиваемых окна Ø14 × 0,75–0,8 мм, установочные винты ступиц и остальные крепления по <a href="../zakupki/">списку закупок</a>.</li>
-        <li><b>Плата и датчик воздуха:</b> изготовление платы топа v6 (62 × 26 мм) не подтверждено. Для неё нужен MAX3485 на 3,3 В: два полученных модуля имеют маркировку MAX13487 и не заменяют его. Сверить AP2112K-3.3, пассивные детали, цанговые гнёзда, 4 JST-GH со шлейфами и XH 4. Для кармана — BME280 и отдельная плоская мембрана ePTFE, затем герметизация ввода.</li>
+        <li><b>Плата и датчик воздуха:</b> плата v7 — основа 62 × 26 мм с выступом до 34,9 мм, ещё не изготовлена. Для неё нужен MAX3485 на 3,3 В: два полученных модуля имеют маркировку MAX13487 и не заменяют его. Сверить AP2112K-3.3, пассивные детали, цанговые гнёзда, 4 JST-GH со шлейфами и XH 4. Для кармана — BME280 и отдельная плоская мембрана ePTFE, затем герметизация ввода.</li>
         <li><b>Аудит платы, 14.12:</b> свежая проверка KiCad v6 подтвердила 14 ошибок: 12 пересечений контуров деталей под ESP32-C3 и 2 нарушения подключения GND к нижней заливке у U1.L2 и T1.3. Неподключённых цепей нет; сверка 82 выводов с актуальной схемой после нормализации имён совпала. Перед заказом исправить термоподключения и проверить посадку модуля на реальных гнёздах.</li>
         <li><b>Проба исправления GND:</b> на копии платы с прямым контактом двух площадок с заливкой обе ошибки GND исчезли, новых DRC-ошибок нет. В рабочую плату изменение пока не перенесено. Пересечения под SuperMini проверяются по фактической высоте деталей и гнёзд.</li>
         <li><b>Аудит питания и связи:</b> B0505S на отдельном стенде дал 5,32 В на 220 Ом и 5,25 В на 110 Ом; для ADM2483 рабочий диапазон 4,75–5,25 В. Питание ISO5 и защита при замыкании линии не подтверждены. Скетч AS5600 компилируется; остальные датчики и обмен по штатному кабелю целиком на железе не проверены.</li>
@@ -258,7 +260,8 @@ code{font-family:var(--f-mono);font-size:12px}
   </div>
 </div>
 
-<!--glguard--><script>
+<!--glguard--><script src="../gps-top/kit.js?v=7b"></script>
+<script>
 (function(){
   var st=document.getElementById('stage'),box=null;
   function show(){if(box){box.hidden=false;return;}
@@ -1562,7 +1565,8 @@ const STLS=[
   ['silica_box',grp(),'#c18b4d',V(0,0,33),'коробочка для сменного пакетика силикагеля в сухом отсеке за этажеркой. Две клеевые площадки, стенку не сверлим',true],
   ['silica_lid',grp(),'#e3be80',V(0,0,47),'перфорированная крышка коробочки: вынимается вверх, после снятия крышки капсулы',true],
  ['capsule_text',grp(),'#1d9e55',V(0,0,0),'надписи «M5 RACE» и «Создано для гонок» на передней стенке: 23 буквы из зелёного ASA печатаются отдельно лёжа и вклеиваются ацетоном в карманы глубиной 1,0 мм (зазор 0,1), верх буквы по дуге стенки с запасом 0,05 под шкурку; за буквами стенка утолщена изнутри на 1 мм (07.12; печать букв вторым пластиком в стенке 04.12 дала рваные края)',true],
- ['capsule_lid',grp([0,0,72]),'#3a3e45',V(0,0,125),'крышка капсулы: ASA, Ø'+(80+2*capExtra)+' мм, ложится вровень на воротник корпуса; башенка с подшипниками, камера магнита с окном, 4 короткие стойки AS5600, канавка кольца',true],
+ ['gps_lid',grp([0,0,72]),'#3a3e45',V(0,0,125),'крышка капсулы: ASA, Ø'+(80+2*capExtra)+' мм, ложится вровень на воротник корпуса; башенка с подшипниками, камера магнита с окном, 4 короткие стойки AS5600, канавка кольца',true],
+['gps_cap',grp([26,0,76]),'#e4e6d9',V(0,0,185),'Колпак GPS · ASA 25,6 × 25,6 × 13 мм. Полупрозрачный для осмотра. Стык пока не проверен на воду.',true],
  ['rack',grp([0,11.3,24],[90,0,180]),'#556070',V(100,0,10),'этажерка плат: ASA, стоит на 2 бобышках дна; в ножках и 4 стойках GY-50 — термовставки М2,5'],
  ['mt_clamp',grp([0,0,23.21]),'#4a505a',V(0,0,18),'прижимная планка MT6701: ASA, 2 винта М2,5 в термовставки стоек по бокам платы'],
  ['magnet_holder',grp([0,0,73.3]),'#c9a227',V(0,0,66),'стаканчик магнита на нижнем конце оси флюгера: магнит смотрит вниз, сквозь окно на AS5600'],
@@ -1584,13 +1588,14 @@ for(let a=0;a<3;a++){const g=grp([0,0,0],[0,0,a*120]);root.add(g);const g2=grp([
   STLS.push(['cup_collar',c3,AS,V(32*Math.cos(a*120*D),32*Math.sin(a*120*D),-110),'воротник спицы '+(a+1)+' из 3: ASA, отдельная деталь (04.12), приклеен ацетоном на цилиндр ступицы седлом; конус Ø9 → Ø5,8, канал Ø4,1']);}
 const b64=s=>{const bin=atob(s.replace(/\s+/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;};
 const loader=new THREE.STLLoader();let loaded=0;
-const capsuleMeshes=new Set(['capsule_bottom_bme','capsule_lid','capsule_text','bme_cover','silica_box','silica_lid']);
+const capsuleMeshes=new Set(['capsule_bottom_bme','gps_lid','gps_cap','capsule_text','bme_cover','silica_box','silica_lid']);
 STLS.forEach(([name,g,col,ex,label,clip])=>{
   if(!g.parent)root.add(g);
   const suffix=capsuleMeshes.has(name)?'_82':'';
   fetch('stl/'+name+suffix+'.txt').then(r=>{if(!r.ok)throw r.status;return r.text();}).then(t=>{
     const geo=loader.parse(b64(t));geo.computeVertexNormals();
     const m=new THREE.Mesh(geo,M(col,{metalness:col==='#c9a227'?0.6:0.05,roughness:0.6}));
+if(name==='gps_cap'){m.material.transparent=true;m.material.opacity=.45;m.material.depthWrite=false;}
     const q=new THREE.Quaternion(),q0=new THREE.Quaternion();root.updateMatrixWorld(true);g.getWorldQuaternion(q);root.getWorldQuaternion(q0);
     add(m,g,ex.clone().applyQuaternion(q.premultiply(q0.invert()).invert()),label,clip);
     loaded++;$('load').textContent=loaded<STLS.length?('загружено '+loaded+' из '+STLS.length):'';applyAll();
@@ -1606,6 +1611,7 @@ add(cylZ(3,73.6,76.1,magM),root,V(0,0,56),'магнит 6 × 2,5 оси флюг
 add(cylZ(3,15.7,18.2,magM),root,V(0,0,-38),'магнит 6 × 2,5 оси чашек: снаружи, под окном, залит эпоксидкой от соли; до микросхемы MT6701 ≈ 1,8 мм');
 
 // ---------- AS5600 ----------
+const mastGPS=Open800GPS(THREE,PCBLIB);add(mastGPS.gps,root,V(0,0,150),mastGPS.gps.userData.label);add(mastGPS.backing,root,V(0,0,130),'Прокладка под металлическим экраном AN181');add(mastGPS.tab,root,V(100,-24,10),mastGPS.tab.userData.label);add(mastGPS.loom,root,V(0,0,0),mastGPS.loom.userData.label);
 const asb=PCBLIB.as5600();asb.position.z=68.45;asb.rotation.z=45*D;add(asb,root,V(0,0,30),'плата AS5600 42 × 42 × 1,6: датчик направления ветра, под самой крышкой, повёрнута на 45°; микросхема под окном');
 
 [[22.27,0],[0,22.27],[-22.27,0],[0,-22.27]].forEach((p,i)=>{
@@ -1625,7 +1631,7 @@ const mtb=PCBLIB.mt6701();mtb.position.z=23.21;mtb.rotation.x=Math.PI;add(mtb,ro
 // ---------- платы этажерки: каждая отдельно ----------
 // печатная плата топа 62 × 26: та же, что на странице «Платы прибора М5». Стоит вертикально: её x → x, её y → вверх (z), сторона деталей → −y
 const brdT=PCBLIB.board3d('top',{ppm:22,noStubs:true,ghConn:true});   /*v6-caps*/brdT.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));brdT.position.set(-31,9.3,29);   // v6: плата поднята на 4 мм — модуль над винтами планки MT6701, вилки GH ниже AS5600
-add(brdT,root,V(100,-24,10),'печатная плата топа v6, 62 × 26 × 1,6: ESP32-C3 лежит в цанговых гнёздах, MAX3485 в панельке, 4 разъёма JST-GH датчиков — по верхнему краю, кабель мачты — в XH справа внизу');
+add(brdT,root,V(100,-24,10),'печатная плата топа v7 · основа v6 + выступ T6, общий габарит 62 × 34,9 × 1,6: ESP32-C3 лежит в цанговых гнёздах, MAX3485 в панельке, 4 разъёма JST-GH датчиков — по верхнему краю, кабель мачты — в XH справа внизу');
 const gyb=PCBLIB.gy50();gyb.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(-1,0,0),V(0,0,1),V(0,1,0)));gyb.position.set(0,15.8,31.5);add(gyb,root,V(100,34,50),'гироскоп GY-50, плата 24 × 23,6: на 4 стойках и винтах М2,5, снимается');
 [[-9,22.5],[9,22.5],[-9,40.5],[9,40.5]].forEach((p,i)=>{const n=(i+1)+' из 4';
   add(G(rod(V(p[0],11.8,p[1]),V(p[0],17.4,p[1]),1.25,steel,10),rod(V(p[0],17.4,p[1]),V(p[0],19,p[1]),2.3,steel,6)),root,V(100,70,80),'винт М2,5 × 6 платы GY-50, '+n);
@@ -1743,6 +1749,7 @@ $('wtab').innerHTML='<tr><th>От</th><th>До</th><th>Как</th><th>Что</th
 let cut=true,exp=0,expT=0,labOn=!matchMedia('(max-width:900px)').matches,smallClip=true;
 function applyAll(){renderer.localClippingEnabled=cut;parts.forEach(p=>{p.position.copy(p.userData.base).addScaledVector(p.userData.ex,exp);});
   grid.position.y=-80-100*exp;const on=exp<0.02;if(on!==smallClip){smallClip=on;mats.forEach(m=>{m.clippingPlanes=on?[cutPlane]:[];m.needsUpdate=true;});}
+mastGPS.loom.visible=exp<.02&&wireOn;
   const moving=exp>0.001&&exp<0.999;wiresObj.group.visible=wireOn&&!moving&&root.visible;if(wireOn&&!moving&&root.visible){const k=exp.toFixed(1);if(k!==wireKey){wireKey=k;wiresObj.build();}}}
 $('bWire').addEventListener('click',()=>{wireOn=!wireOn;$('bWire').setAttribute('aria-pressed',String(wireOn));wireKey='';applyAll();});
 $('bCut').addEventListener('click',()=>{cut=!cut;$('bCut').setAttribute('aria-pressed',String(cut));applyAll();});
@@ -1754,6 +1761,7 @@ $('bLab').setAttribute('aria-pressed',String(labOn));$('cos').hidden=!labOn;
 
 // выноски: точки в координатах SCAD
 const CO=[
+{p:[26,0,86],t:'GPS AN181',e:[0,0,150],s:'керамикой к небу · T6',v:'gps'},
  {p:[0,-37.8-capExtra,43],t:'Накладка BME280',e:[0,-29,0],s:'три щели снизу',v:'air'},
  {p:[0,28+capExtra,54],t:'Коробочка силикагеля',e:[0,0,33],s:'в сухом отсеке за этажеркой',v:'silica'},
  {p:[0,28+capExtra,65.7],t:'Съёмная крышка',e:[0,0,47],s:'пакетик меняется сверху',v:'silica'},
@@ -1808,17 +1816,18 @@ function placeCO(){if(!labOn)return;const r=stage.getBoundingClientRect();root.u
       const ex=side>0?lx:lx+w;a.e.ln.setAttribute('x1',a.x);a.e.ln.setAttribute('y1',a.y);a.e.ln.setAttribute('x2',ex);a.e.ln.setAttribute('y2',y+h/2);});});}
 
 // камера: виды
-const XV={silica:{t:[0,24,90],p:[-67,-156,143]},vane:{t:[-150,0,225],p:[-60,-900,380]},rack:{t:[100,0,42],p:[175,-235,105]},as:{t:[0,0,115],p:[135,-290,175]},mt:{t:[0,0,34],p:[85,-175,95]},pad:{t:[-85,0,35],p:[-180,-330,135]}};
-const VIEWS={air:{t:[0,-36,43],p:[58,-168,66]},silica:{t:[0,24,54],p:[-64,-145,106]},vane:{t:[-115,0,100],p:[-40,-720,240]},br:{t:[8,0,30],p:[70,-250,105]},brx:{t:[50,0,35],p:[190,-470,210]},all:{t:[-90,0,55],p:[230,-640,250]},ex:{t:[-40,0,70],p:[440,-900,360]},as:{t:[0,0,80],p:[110,-170,115]},mt:{t:[0,0,20],p:[75,-115,85]},rack:{t:[0,10,32],p:[60,-170,70]},pad:{t:[-30,0,45],p:[-120,-200,110]}};
+const XV={gps:{t:[21,0,232],p:[118,-148,292]},silica:{t:[0,24,90],p:[-67,-156,143]},vane:{t:[-150,0,225],p:[-60,-900,380]},rack:{t:[100,0,42],p:[175,-235,105]},as:{t:[0,0,115],p:[135,-290,175]},mt:{t:[0,0,34],p:[85,-175,95]},pad:{t:[-85,0,35],p:[-180,-330,135]}};
+const VIEWS={gps:{t:[22,0,81],p:[93,-87,165]},air:{t:[0,-36,43],p:[58,-168,66]},silica:{t:[0,24,54],p:[-64,-145,106]},vane:{t:[-115,0,100],p:[-40,-720,240]},br:{t:[8,0,30],p:[70,-250,105]},brx:{t:[50,0,35],p:[190,-470,210]},all:{t:[-90,0,55],p:[230,-640,250]},ex:{t:[-40,0,70],p:[440,-900,360]},as:{t:[0,0,80],p:[110,-170,115]},mt:{t:[0,0,20],p:[75,-115,85]},rack:{t:[0,10,32],p:[60,-170,70]},pad:{t:[-30,0,45],p:[-120,-200,110]}};
 let focus='all',tw=null;
 function toWorld(a){const v=V(a[0],a[1],a[2]);root.updateMatrixWorld();return root.localToWorld(v);}
-function go(k){focus=k;const br=k==='br'||k==='brx';root.visible=!br;brRoot.visible=br;if(k==='air'&&cut){cut=false;$('bCut').setAttribute('aria-pressed','false');applyAll();}const v=(expT&&XV[k])||VIEWS[k];tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:toWorld(v.p),t1:toWorld(v.t),st:performance.now()};
+function go(k){focus=k;const br=k==='br'||k==='brx';root.visible=!br;brRoot.visible=br;if((k==='air'||k==='gps')&&cut){cut=false;$('bCut').setAttribute('aria-pressed','false');applyAll();}const v=(expT&&XV[k])||VIEWS[k];tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:toWorld(v.p),t1:toWorld(v.t),st:performance.now()};
   document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===k)));$('bAll').setAttribute('aria-pressed',String(k==='all'||k==='ex'));}
 function goSilica(){
   cut=true;$('bCut').setAttribute('aria-pressed','true');setExp(1);applyAll();go('silica');
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.go;if(k==='silica')goSilica();else go(k==='br'&&expT?'brx':k);}));
 camera.position.copy(toWorld(VIEWS.all.p));controls.target.copy(toWorld(VIEWS.all.t));controls.update();
+if(location.hash==='#gps')go('gps');
 if(location.hash==='#bme280')go('air');
 if(location.hash==='#silica')goSilica();
 
