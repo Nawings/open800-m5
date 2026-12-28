@@ -13,9 +13,32 @@
 #log .fieldSteps b{display:block;color:#07695e;margin:4px 0}
 #log .note{margin-top:12px}
 @media(max-width:850px){#log .fieldSteps{grid-template-columns:1fr;gap:10px}#log .screen{padding:10px 0;gap:4px}}
+#settings{margin-top:14px;scroll-margin-top:12px;border-top:4px solid #08786e;overflow-wrap:anywhere}
+#settings .stamp{color:#087065;font-size:13px;font-weight:700;letter-spacing:.04em;margin-bottom:6px}
+#settings .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#settings .facts>div{background:#eef6f5;padding:13px 15px;border-radius:10px;font-size:14px}
+#settings .facts b{display:block;color:#07695e;font:700 22px/1.35 system-ui;margin-bottom:4px}
+#settings h3{margin:18px 0 6px}
+#settings details{border-top:1px solid #d5e0df;margin-top:12px;padding:12px 0 0}
+#settings summary{font-size:16px;color:#075e56}
+#settings details[open] summary{margin-bottom:10px}
+#settings .plan{border-left:4px solid #ba7816;padding:12px 16px;background:#fff7e6;margin:16px 0}
+#settings table th[scope="row"]{width:21%}
+#settings table td:first-of-type{width:29%;font-weight:600}
+#settings td,#settings th{padding:10px 8px}
+@media(max-width:740px){
+ #settings .facts{grid-template-columns:1fr;gap:6px}
+ #settings .facts b{font-size:19px}
+ #settings table,#settings tbody,#settings tr,#settings td,#settings th[scope="row"]{display:block;width:100%!important}
+ #settings tr{border-top:1px solid #d5e0df;padding:9px 0}
+ #settings th,#settings td{border:0;padding:2px 0}
+ #settings td:first-of-type{color:#07695e}
+ #settings td:first-of-type::before{content:"Сейчас: "}
+ #settings thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+}
 </style></head>
 <body><main>
-<header><a href="../">OPEN800 / Полевые проверки</a><a href="#log">Запись и выгрузка GPS ↓</a><a href="../gps-track/">Полевой тест № 5 · Трек на карте →</a></header>
+<header><a href="../">OPEN800 / Полевые проверки</a><a href="#log">Запись и выгрузка GPS ↓</a><a href="#settings">Настройки AN181 ↓</a><a href="../gps-track/">Полевой тест № 5 · Трек на карте →</a></header>
 <h1>GPS AN181 · проверка пяти проводов</h1>
 <p class="sub">ESP32-C3 SuperMini <i>+</i> старый QUESCAN AN181 <i>+</i> экран 7,5″ DESPI-C02 <i>·</i> питание только по USB</p>
 <div class="basics"><div><b>Нижнее поле BX‑4123, столбцы 40–63.</b> Подключаем только при снятом питании. Верхнее поле не трогаем. Боковые полосы + / − и вывод 5V не используем.</div></div>
@@ -41,6 +64,44 @@
 <p class="note"><b>Раз в секунду:</b> время от старта, спутники, уровень сигнала, результаты T/R/P, ошибки и, при наличии позиции, координаты и UTC. Напряжение G/V не измеряется. На ПК рядом с папкой скетча появится <code>gps-trips</code>: отчёт, CSV, исходные записи и, только при наличии координат, GPX. Данные не отправляются на сайт.</p>
 <p class="note"><b>Память общая для всех сеансов:</b> 22 527 записей ≈ 6 ч 15 мин с пустого журнала. Перезапуск и чтение не стирают данные. «НЕТ МЕСТА» или «ОШИБКА» — новые данные не пишутся. При резком отключении последняя незавершённая запись может пропасть. Не стирай флеш-память и не загружай образ файловой системы до выгрузки.</p>
 <p class="note"><b>На улице:</b> дисплей рассчитан на 0…+50 °C. Держи экран в рабочем диапазоне и защищай от влаги. <a href="#software">Скачать прошивку и программу чтения ↓</a></p>
+</article>
+<article class="case info" id="settings">
+<p class="stamp">СЧИТАНО С ПРИЁМНИКА · 28.12.2026 · БЕЗ ИЗМЕНЕНИЙ</p>
+<h2>Настройки GPS · QUESCAN AN181</h2>
+<p><b>GPS выдаёт данные 10 раз в секунду, а ESP сохраняет один снимок в секунду.</b> В <a href="../gps-track/">записи прогулки</a> промежуточных точек нет. Их нельзя восстановить изменением масштаба карты.</p>
+<div class="facts">
+ <div><b>10 Гц · GPS</b>Два замера по 3 с. В каждом получено 30 сообщений GGA и 30 RMC. Это два описания одного момента, а не 20 точек в секунду.</div>
+ <div><b>1 Гц · журнал ESP</b>Сохранение не зависит от обновления экрана. При том же формате из 64 байт журнал вмещает около 6 ч 15 мин при 1 Гц или 37 мин 33 с при 10 Гц.</div>
+ <div><b>95–97% · линия GPS → ESP</b>Столько пропускной способности занял поток в двух коротких замерах без позиции. На улице в тесте № 5 среднее было ниже: около 72% по счётчику NMEA.</div>
+</div>
+<div class="plan"><b>Что проверить первым, не меняя проводку.</b> Сохранить 10 Гц и скорость порта. Оставить координаты GGA и RMC частыми, сводку спутников GSV передавать раз в секунду. Для стенда отключить GLL, VTG и GSA: текущий скетч их не разбирает. Затем проверить запас канала и добавить разбор NAV-PVT на ESP. Это предложение, не установленный профиль.</div>
+<h3>Что можно изменить</h3>
+<table aria-label="Значения AN181 и варианты для Open800">
+<thead><tr><th>Настройка</th><th>Сейчас</th><th>Что это даёт и что попробовать</th></tr></thead>
+<tbody>
+<tr><th scope="row">Частота решения</th><td>100 мс × 1 = 10 Гц</td><td>Оставить для манёвров. Для экономичного режима можно сравнить с 5 Гц. Более частые точки не гарантируют меньшую ошибку.</td></tr>
+<tr><th scope="row">Модель движения</th><td>Portable · универсальная</td><td>Сравнить с Pedestrian пешком. На воде отдельно проверить Sea: модель предполагает уровень моря и нулевую вертикальную скорость. На реке и водохранилище не считать её автоматически лучшей.</td></tr>
+<tr><th scope="row">Спутники</th><td>GPS, ГЛОНАСС, Galileo, BeiDou B1C; разрешены QZSS и SBAS</td><td>Можно выбрать системы и сигналы с учётом совместимости. Пока оставить. Разрешённый сигнал не обязательно доступен в месте теста.</td></tr>
+<tr><th scope="row">Условия расчёта</th><td>Авто 2D/3D · 3–32 спутника · от 5° над горизонтом · от 6 дБ-Гц</td><td>Можно требовать 3D или менять пороги отбора спутников. Чем строже фильтр, тем чаще у зданий не будет позиции. 32 — предел настройки, не число реально использованных спутников.</td></tr>
+<tr><th scope="row">Приём позиции</th><td>Порог оценки ошибки позиции 100 м; PDOP 25,0</td><td>Это не измеренная погрешность. Сначала записать оценку ошибки в каждой точке. Слишком жёсткий порог может скрыть медленные манёвры или разорвать трек.</td></tr>
+<tr><th scope="row">Скорость и направление</th><td>Фильтр курса на малой скорости и сглаживание скорости и курса выключены</td><td>Фильтры могут уменьшить дрожание ценой задержки. Удержание позиции оставлено по умолчанию: если задать высокий порог, приёмник может принять дрейф за стоянку. GPS показывает путь относительно земли, а не направление носа лодки.</td></tr>
+<tr><th scope="row">Обмен данными</th><td>115 200 бод · 8N1 · UBX и NMEA 4.11</td><td>Скорость порта можно менять только согласованно с ESP. Сейчас выгоднее сократить лишние сообщения. Данные и команды уже проходят по существующим проводам T и R.</td></tr>
+<tr><th scope="row">Питание</th><td>Непрерывная работа</td><td>Есть циклические режимы и режим с паузами. Проверять отдельно в резервном режиме, с замером тока и времени повторного приёма. Для гонки оставить непрерывный.</td></tr>
+<tr><th scope="row">Секундный импульс P</th><td>1 Гц, длительность 100 мс при синхронизации, шкала UTC</td><td>До синхронизации длительность задана нулевой. Оставить как есть: это метка времени, не ограничение частоты координат и не гарантия качества позиции.</td></tr>
+</tbody></table>
+<details><summary>Как оценивать точность и отличать скачки от движения</summary>
+<p>Модуль ответил на разовый запрос <b>UBX-NAV-PVT</b> (92 байта данных). В помещении в момент запроса позиции не было. Автоматическая выдача этого сообщения выключена. Старый скетч не извлекает из него значения.</p>
+<p>Для нового теста нужны время решения <code>iTOW</code>, тип и признак годности позиции <code>fixType / gnssFixOK</code>, оценка горизонтальной ошибки <code>hAcc</code>, скорость <code>gSpeed</code>, направление движения <code>headMot</code> и оценки их ошибок <code>sAcc / headAcc</code>. Сохранять по времени решения, а не просто десять раз копировать последнюю точку. Оценка приёмника не заменяет сравнение с известным маршрутом.</p>
+<p>Скачок на 74,7 м за секунду в конце прогулки не похож на ходьбу. Для той записи нет <code>hAcc</code>. Нынешний замер нагрузки канала не доказывает, что скачок возник из-за скорости порта.</p>
+</details>
+<details><summary>Проверка канала и различия с базовыми настройками чипа</summary>
+<p>Ответ MON-VER: <b>ROM SPG 5.10 · PROTVER 34.10</b>. Через VALGET прочитано 182 разных активных ключа. 177 прочитаны дважды и совпали; ещё 5 относятся к движению. Это выборка настроек, не обещание, что все служебные ключи можно изменять.</p>
+<p>Отличия от базового слоя приёмника: 100 вместо 1000 мс, 115 200 вместо 38 400 бод, разрешён ГЛОНАСС, сигнал BeiDou B1 отключён, B1C включён. Для частоты прочитано 100 мс и в слое Flash. Базовые значения чипа и настройки готового модуля — не одно и то же. <b>Сброс не нужен.</b></p>
+<p>На линии 8N1 предел 11 520 байт/с. За два окна по 3 с прочитаны 32 784 и 33 366 байт. Пик заполнения буфера передачи по MON-COMMS — 100%, флаг ошибок передачи в двух ответах нулевой. NAV-PVT при 10 Гц потребует ещё 1000 байт/с с заголовками, поэтому сначала нужно освободить канал.</p>
+<p><b>Ключи для проверки.</b> <code>CFG-RATE-MEAS</code> = 100 мс, <code>CFG-RATE-NAV</code> = 1. В группе <code>CFG-MSGOUT</code> для UART1 у GGA, RMC, GSV, GSA, GLL и VTG стоит 1, у UBX-NAV-PVT — 0. Для <code>CFG-NAVSPG-DYNMODEL</code> текущее значение 0 (Portable), варианты сравнения — 3 (Pedestrian) и 5 (Sea).</p>
+<p>Для эксперимента: менять только рабочий слой RAM через VALSET, читать результат обратно через VALGET, не сохранять в BBR или Flash. Сначала проверить на стенде, что связь, запись и индикация остались рабочими. Эта страница ничего не отправляет в GPS.</p>
+</details>
+<p class="note">Документация u-blox M10 SPG 5.10: <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=53">чтение настроек</a> · <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=98">NAV-PVT</a> · <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=142">фильтры и модели движения</a> · <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=149">частота</a> · <a href="https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf#page=15">особенности Sea и малых скоростей</a>.</p>
 </article>
 <div class="stack">
 <article class="case info"><h2>Как вставить «маму» в макетку</h2>
