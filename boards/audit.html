@@ -16,7 +16,7 @@ p{margin:8px 0 12px}p:last-child{margin-bottom:0}small,.sub{color:var(--muted);f
 <body><main>
 <nav><a href="../">← Open 800</a><a href="./">Платы в 3D</a><a href="../zakupki/">Закупки и фото</a><a href="../mast-bench/">Стенд мачты</a></nav>
 <header>
-<div class="date">СВЕРКА 21.12.2026 · ОДИН ПРИБОР · БЕЗ ЗАПАСНЫХ ДЕТАЛЕЙ</div>
+<div class="date">СВЕРКА 21.12 · ЗАКУПКИ 28.12.2026 · ОДИН ПРИБОР · БЕЗ ЗАПАСНЫХ ДЕТАЛЕЙ</div>
 <h1>Платы пока не заказывать</h1>
 <div style="font:500 14px/1.48 system-ui;padding:12px 14px;margin:12px 0;color:#cbf5ef;background:#103643;border-left:4px solid #42d4b8;border-radius:6px"><b style="color:white">28.12 · GPS теперь в крышке чаши.</b> Проект v7: пять проводов к T6 на топе. Внизу JG не ставим. В кокпите v8.1 <a style="color:#afffe8" href="../gps-top/v8.html">все три разрыва исправлены</a>. Пока не заказывать: питание и защита требуют проверки. <a style="color:#afffe8" href="../roadmap/">График до монтажа →</a> <a style="color:#83f4d0;text-decoration:underline" href="../gps-top/">Сборка, контакты и проверки →</a></div><p>Аудит ниже относится к предыдущим ревизиям. Новая верхняя v7 проверена отдельно, не подменяет v6 в старых отчётах.</p>
 <p><b>Ниже — архив ревизий v8 и v6.</b> В актуальных v8.1 и v7 разрывов нет. Питание и защита мачты не приняты. <a href="../roadmap/"><b>План до апреля и условия заказа →</b></a></p>
@@ -26,12 +26,12 @@ p{margin:8px 0 12px}p:last-child{margin-bottom:0}small,.sub{color:var(--muted);f
 <small>Сопоставлены две спецификации KiCad, схемы, разводка, журнал закупок и результаты стенда. «Есть» означает запись о получении, не проверку каждого экземпляра. Уточнения ниже важнее прежних сводок v6/v7 и старого статуса «всё разведено».</small>
 </header>
 <section id="first" data-buy>
-<h2>1. Что взять для примерки и стенда</h2>
-<p>До покупки сверить фото выбранного варианта. Для пробы GPS с большим экраном эти детали не нужны.</p>
+<h2>1. Модули для примерки и стенда · 28.12</h2>
+<p>Заказано не значит получено. Для полной версии нужен ещё датчик грозы. До покупки сверить фото модуля с обеих сторон.</p>
 <table><thead><tr><th>Деталь</th><th>Сколько</th><th>Как не ошибиться</th></tr></thead><tbody>
-<tr><td>GY-BME280, 3,3 В</td><td>2 модуля на весь прибор</td><td>Один в каюту: 6 контактов <b>VCC, GND, SCL, SDA, CSB, SDO</b> по порядку JBME. Другой — в карман капсулы, четыре провода к T5. Нужен именно <b>BME</b>, не BMP и не BH1750. До печати и заказа платы обмерить оба.</td></tr>
-<tr><td>CJMCU-3935 с AS3935 и катушкой</td><td>1, если оставляем датчик молний</td><td>Пока гнездо JAS на 9 выводов предварительное. Сверить реальные пины, габариты, высоту, расположение антенны. Если не ставить — подтвердить вариант без модуля и не считать гнездо проверенным.</td></tr>
-<tr><td>MAX3485, 3,3 В</td><td>Всего 1 микросхема</td><td>Проще <b>MAX3485EPA</b> (DIP-8) без переходника. <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3491.pdf#page=1">Альтернатива — MAX3485ESA</a> (SO-8) на имеющемся переходнике. Проверить ориентацию контакта 1, межрядное 7,62 мм и высоту. Две красные платы MAX13487 не заменяют U2.</td></tr>
+<tr><td>GY-BME280</td><td>Заказано 2 на весь прибор</td><td>По одному на топ и в каюту. На T5: 3,3 В, GND, SDA, SCL. На JBME: 3,3 В, GND, SCL, SDA, CSB, SDO. Если пришли четырёхконтактные модули, сверить первые четыре вывода и габариты, не вставлять по цвету или вслепую.</td></tr>
+<tr><td>CJMCU-3935 с AS3935 и катушкой</td><td>Купить 1 для полной сборки</td><td>Гроза: нужен модуль с I²C на 3,3 В и IRQ. Гнездо JAS (1 × 9, шаг 2,54 мм) предварительное. Сверить выводы, размеры и положение антенны до выпуска платы. Проверить помехи. П6 — запасной вариант для того же датчика.</td></tr>
+<tr><td><a href="https://static.chipdip.ru/lib/848/DOC018848650.pdf">UMW MAX3485ESA</a> · 3,3 В</td><td>Заказано · нужен 1 на прибор</td><td>ЧИП и ДИП, арт. 9001067617. Установить на имеющийся переходник SO-8 → DIP-8. Проверить ориентацию контакта 1, межрядное 7,62 мм и высоту. Красные платы MAX13487 не заменяют U2.</td></tr>
 <tr><td>Образцы разъёмов и гнёзд</td><td>См. раздел 3</td><td>Проверить фактический шаг, высоту, место под защёлку и изгиб проводов. Особенно XH-10, панелька C3, посадка MAX3485 и датчики в капсуле Ø82 мм. Не покупать сразу большой набор.</td></tr>
 </tbody></table>
 </section>
@@ -62,7 +62,7 @@ p{margin:8px 0 12px}p:last-child{margin-bottom:0}small,.sub{color:var(--muted);f
 <tr><td>JST GH 1,25 мм, 6 контактов</td><td>2 × SM06B-GHS-TB и 2 шлейфа, если нужны P2/P6</td><td>Резервные порты. Для базовой сборки можно не комплектовать. GH-8 и GH-10 из старого списка на этих платах не нужны.</td></tr>
 <tr><td>XH-10, вертикальные</td><td>2 вилки + 2 ответные колодки + 20 контактов</td><td>JB7 и JS7. В проекте шаг 2,54 мм, у оригинального JST XH 2,50 мм. Между крайними выводами 22,86 против 22,50 мм. Сверить по образцу, не вдавливать с усилием.</td></tr>
 <tr><td>Малые XH из имеющегося набора</td><td>5P × 2, 4P × 1, 2P × 1 по необходимости</td><td>J1, JM, T1, JON. Проверить обе половины и 16 контактов со всеми четырьмя колодками. Готовые обжатые хвосты либо подходящий обжимник.</td></tr>
-<tr><td>Гнёзда и штыри 2,54 мм</td><td>2 × 22; 2 × 8; 1 × 10; 1 × 6; 1 × 9</td><td>ESP32-S3, ESP32-C3, BNO085, BME280, AS3935. Для компаса два немагнитных крепления. Для MAX3485 — панелька DIP-8 7,62 мм и только для SO-8 — 2 ряда по 4 штыря на адаптер. Проверить соответствие диаметру ножек, в том числе четырём выводам Hi-Link, модулям LM и TPS.</td></tr>
+<tr><td>Гнёзда и штыри 2,54 мм</td><td>2 × 22; 2 × 8; 1 × 10; 1 × 6; 1 × 9</td><td>ESP32-S3, ESP32-C3, BNO085, BME280, AS3935. Для компаса два немагнитных крепления. Для MAX3485 — панелька DIP-8 7,62 мм и для заказанного SO-8 — 2 ряда по 4 штыря на адаптер. Проверить соответствие диаметру ножек, в том числе четырём выводам Hi-Link, модулям LM и TPS.</td></tr>
 <tr><td>Мачта: две витые пары в общем экране, 24 AWG</td><td>По трассе, ориентир 15–20 м; M12 5P × 2 пары</td><td>Одна пара A/B, другая питание/возврат. Согласовать Ø с PG7 и M12. Пятый контакт под экран. Полученные M12 4P не подходят для этой разводки. Проверить падение напряжения до покупки всей бухты.</td></tr>
 <tr><td>Два экрана: 10 жил 26 AWG в экране</td><td>2 трассы по месту, ориентир до 3 м каждая; 2 пары GX16-10</td><td>Нужны обе кабельные половины каждой пары. Проверить проход через полый болт. Экран кабеля — на SHB/SHS, не вместо сигнальной жилы, продолжить через корпуса GX16, у блока изолировать.</td></tr>
 <tr><td>Питание и резерв</td><td>Щиток → резерв и резерв → J1 (проект до 5 м). Кабель не утверждён: в описании жгута питание по 0,5 мм² и пара для данных, не покупать по старой строке 8 × 0,25 мм²</td><td>Согласовать длины и защиту с током и источником. Линия мачты идёт в JM основной платы, не в резервный блок.</td></tr>
@@ -159,17 +159,17 @@ p{margin:8px 0 12px}p:last-child{margin-bottom:0}small,.sub{color:var(--muted);f
 <li>После исправлений: ERC, DRC после заливки, ноль разрывов, проверка назначений выводов, сверка BOM и новый производственный архив. Проверить слои, отверстия, контур, зазоры и DFM у выбранного завода. Прохождение HQDFM для исправленной версии не подтверждено.</li>
 <li>Сначала минимальная партия прототипов. На собранном образце проверить оба блока, снятие нагрузки, перезапуск, помехи и приём данных. Проверка чертежей не гарантирует работу прибора на воде.</li></ol>
 <h3>Паспорта для сверки</h3>
-<nav><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/adm2483.pdf#page=3">ADM2483</a><a href="https://www.analog.com/en/products/max3485.html">MAX3485</a><a href="https://www.analog.com/en/products/max13487e.html">MAX13487E</a><a href="https://www.umw-ic.com/static/pdf/f46689f0fb896874b87d2d1872570a9b.pdf">SI2319A UMW</a><a href="https://klsele.com/products/Switches/Tactile-switches/953.html">Кнопка KLS</a><a href="https://www.jst-mfg.com/product/index.php?lang=en&amp;series=277">JST XH</a><a href="https://www.jst-mfg.com/product/index.php?lang=2&amp;series=105">JST GH</a></nav>
+<nav><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/adm2483.pdf#page=3">ADM2483</a><a href="https://static.chipdip.ru/lib/848/DOC018848650.pdf">UMW MAX3485ESA</a><a href="https://www.sciosense.com/wp-content/uploads/2026/09/SC-003226-DS-1-AS3935-Lightning-Sensor-Datasheet.pdf">AS3935</a><a href="https://www.analog.com/en/products/max13487e.html">MAX13487E</a><a href="https://www.umw-ic.com/static/pdf/f46689f0fb896874b87d2d1872570a9b.pdf">SI2319A UMW</a><a href="https://klsele.com/products/Switches/Tactile-switches/953.html">Кнопка KLS</a><a href="https://www.jst-mfg.com/product/index.php?lang=en&amp;series=277">JST XH</a><a href="https://www.jst-mfg.com/product/index.php?lang=2&amp;series=105">JST GH</a></nav>
 </section>
 <nav><a href="#first">↑ К началу списка</a><a href="../zakupki/">Закупки и фото →</a></nav>
 <script>
 document.getElementById('list').addEventListener('click',()=>{
-  const text=['Open 800 · 21.12.2026 · одна сборка. АРХИВ. В v8.1/v7 разрывы устранены; до проверки питания и защиты не заказывать.'];
+  const text=['Open 800 · закупки 28.12.2026 · одна сборка. Аудит 21.12 — архив. В v8.1/v7 разрывы устранены; до проверки питания и защиты не заказывать.'];
   for(const s of document.querySelectorAll('[data-buy]')){
     text.push('',s.querySelector('h2').textContent,s.querySelector('p').textContent);
     for(const row of s.querySelectorAll('tbody tr'))text.push('□ '+Array.from(row.cells,c=>c.textContent.trim()).join(' — '));
   }
-  const link=document.createElement('a'); link.download='Open800-2026-12-21.txt';
+  const link=document.createElement('a'); link.download='Open800-2026-12-28.txt';
   link.href=URL.createObjectURL(new Blob(['\ufeff',text.join('\r\n')],{type:'text/plain;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 });
