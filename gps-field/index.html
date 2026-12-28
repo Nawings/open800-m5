@@ -36,10 +36,11 @@
  #settings td:first-of-type::before{content:"Сейчас: "}
  #settings thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
 }
-</style></head>
+</style><style>#drive{scroll-margin-top:12px;border-top:4px solid #067c75;margin-top:14px}#drive .tripColumns{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:22px;align-items:start}#drive table{font-variant-numeric:tabular-nums;width:100%;min-width:0}#drive th,#drive td{font-size:clamp(13px,1.08vw,16px);text-align:left;padding:9px 5px;width:auto;white-space:normal}#drive .sea{color:#005d58;background:#e1f3eb;font-weight:700}#drive .note{font-size:13px}#nnControls{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#nnControls button{padding:7px 10px;font-size:14px}#nnControls [aria-pressed=true]{color:white;background:#096d65}#nnPanel{display:block;width:100%;height:auto;max-width:464px;aspect-ratio:464/400;background:white}#nnPreview{margin:0;border:1px solid #cedbdd;border-radius:12px;background:#fff;overflow:hidden;padding:7px}#nnText{padding:9px 5px 3px;border-top:1px solid #c6d6d9;font-weight:650}#drive h3{margin:18px 0 8px}#drive p{margin:12px 0}#drive .dl{white-space:normal;overflow-wrap:anywhere} @media(max-width:890px){#drive .tripColumns{grid-template-columns:1fr;gap:0}#nnPreview{max-width:480px}}</style>
+<script src="drive-map.js" defer></script></head>
 <body><main>
-<header><a href="../">OPEN800 / Полевые проверки</a><a href="#log">Запись и выгрузка GPS ↓</a><a href="#settings">Настройки AN181 ↓</a><a href="../gps-track/">Полевой тест № 5 · Трек на карте →</a></header>
-<h1>GPS AN181 · проверка пяти проводов</h1>
+<header><a href="../">OPEN800 / Полевые проверки</a><a href="#drive">Поездка · 6 режимов и карта ↓</a><a href="#log">Пеший тест ↓</a><a href="#settings">Настройки AN181 ↓</a><a href="../gps-track/auto10/">28.12 · Трек и приём →</a></header>
+<h1>GPS AN181 · проверка пяти проводов</h1><p><a href="#drive"><b>Новая дорожная прошивка · карта 8× и шесть этапов →</b></a></p>
 <p class="sub">ESP32-C3 SuperMini <i>+</i> старый QUESCAN AN181 <i>+</i> экран 7,5″ DESPI-C02 <i>·</i> питание только по USB</p>
 <div class="basics"><div><b>Нижнее поле BX‑4123, столбцы 40–63.</b> Подключаем только при снятом питании. Верхнее поле не трогаем. Боковые полосы + / − и вывод 5V не используем.</div></div>
 <div class="bar"><nav aria-label="Шаги сборки" id="steps"></nav><button id="whole">Вся схема</button></div>
@@ -51,10 +52,47 @@
 <div class="nav"><button id="prev">← Назад</button><button class="primary" id="next">Дальше →</button></div></article>
 </section>
 <details id="all" class="case info"><summary>Все отверстия одной таблицей</summary><div id="allTable"></div></details>
+<article class="case info" id="drive">
+ <p class="stamp">28.12.2026 · NNMAP v4 · ESP32-C3 + AN181 · АВТОНОМНЫЙ СТЕНД</p>
+ <h2>Поездка · 6 режимов за 30 минут</h2>
+ <p><b>Записываются только шесть этапов.</b> Подай питание по USB перед выездом, закрепи антенну керамикой вверх. Для старта нужны подтверждённый профиль и 3 секунды устойчивых координат при 5 спутниках или больше. Движение не обязательно. Во время движения ничего нажимать не нужно.</p>
+ <div class="tripColumns">
+  <div>
+   <div id="nnControls" aria-label="Область карты">
+    <button data-nn="0" aria-pressed="true">Геологов</button><button data-nn="1" aria-pressed="false">Автозавод</button><button data-nn="2" aria-pressed="false">Канавино</button><button data-nn="3" aria-pressed="false">Сормово</button><button data-nn="4" aria-pressed="false">Весь город</button>
+   </div>
+   <figure id="nnPreview"><canvas width="464" height="400" id="nnPanel" aria-label="Фрагмент карты из прошивки"></canvas>
+   <figcaption id="nnText" aria-live="polite">Загрузка офлайн-карты…</figcaption></figure>
+   <p class="note">Здесь показан фон экрана, а не текущая позиция. <a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · данные © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a>, ODbL.</p>
+  </div>
+  <div>
+   <h3>Частота GPS — 10 Гц на всех этапах</h3>
+   <table><thead><tr><th>Минуты</th><th>Модель</th><th>Сглаживание</th></tr></thead>
+    <tbody>
+     <tr><td>00–05</td><td>Универсальная</td><td>Нет</td></tr>
+     <tr class="sea"><td>05–10</td><td>Море · Sea</td><td>Нет</td></tr>
+     <tr><td>10–15</td><td>Авто</td><td>Нет</td></tr>
+     <tr><td>15–20</td><td>Авто</td><td>Скорость</td></tr>
+     <tr><td>20–25</td><td>Авто</td><td>Скорость и курс</td></tr>
+     <tr><td>25–30</td><td>Авто</td><td>Курс</td></tr>
+    </tbody>
+   </table>
+   <p>Первые три этапа сравнивают модели. Последние три сравниваем с «Авто» без фильтров. Для проверки сглаживания скорости отдельно записываем трёхмерную скорость NAV-VELNED и сопоставляем её с NAV-PVT по времени. Смена профиля подтверждается чтением настроек. При потере сигнала таймер не останавливается.</p>
+   <p><b>После 30 минут</b> — «Авто», 10 Гц, без сглаживания. Запись остановится. Перезапуск питания запускает новый отсчёт после получения координат. Прежняя запись остаётся.</p>
+   <p><b>Проверено на стенде:</b> AN181 подтвердил все 6 профилей в ускоренном прогоне. Это проверка переключений, не результат поездки. На итоговой сборке в ожидании 6 опросов за 19 секунд показали 0 из 22 527 блоков. Одна поездка займёт примерно 10 800.</p>
+  </div>
+ </div>
+ <h3>Как читать экран</h3>
+ <p>В начале виден район Геологов без прицела. <b>Прицел</b> — свежая позиция GPS, маленькие точки — предыдущие положения на экране. Карта района 8× (около 4,9 × 4,2 км) следует за позицией по обе стороны Оки, включая заречную часть. Если пропадёт сигнал, прицел исчезнет. При выходе за границы карты останутся координаты и надпись «Вне карты». На стоянке коротко нажми BOOT для перехода к обзору города, затем к диагностике и, если рядом с офисом, к детальной карте двора.</p>
+ <p><b>Экран ≈ раз в секунду, GPS — отдельно.</b> В замере по BUSY обычный интервал 0,999–1,005 с, после каждой пятой частичной перерисовки полное обновление даёт интервал 1,67–1,69 с. Если BUSY недоступен — 5 с. <a href="https://www.good-display.com/product/396.html">Рекомендации для GDEY075T7</a>.</p>
+ <p><b>После поездки</b> подключи ESP к компьютеру и закрой монитор порта. Открой <code>Read-Log.cmd</code> именно из дорожной версии. В локальном отчёте — сводка этапов, данные 10 Гц, снимки диагностики 1 Гц и оригинал. Автоматической публикации маршрута нет.</p>
+ <p><a class="dl" href="an181_drive.zip" download>Дорожная прошивка с картой и чтение журнала ↓</a></p>
+ <p><a href="../gps-track/auto10/"><b>Результаты предыдущего теста · карта и 4 сеанса →</b></a></p>
+</article>
 <article class="case info" id="log">
-<h2>Как записать прогулку без компьютера</h2>
+<h2>Архив · предыдущая версия для прогулки (1 Гц)</h2>
 <p><b>Проверено на улице:</b> за 6 мин 4 с записаны 364 измерения, из них 220 с координатами. T без ошибок NMEA, R — 61 ответ на 61 запрос, P — подтверждены секундные импульсы. <a href="../gps-track/">Посмотреть приём и скачки позиции на карте</a>.</p>
-<p>После сверки двух архивов по 22 527 записей очищен только раздел журнала. Запись начинается сама при подаче питания. Карта памяти, интернет и приложение на телефоне не нужны. Пример строки на экране:</p>
+<p>В прежнем тесте после сверки двух архивов по 22 527 записей очищен только раздел журнала. Запись начинается сама при подаче питания. Карта памяти, интернет и приложение на телефоне не нужны. Пример строки на экране:</p>
 <div class="screen" aria-label="Пример, не живая телеметрия"><span>ЗАПИСЬ</span><span>СЕАНС 3</span><span>128 / 22527</span></div>
 <div class="fieldSteps">
 <div><b>1 · Подай питание от телефона</b>Отключи ESP от ПК и подключи к телефону с USB OTG. Ничего на макетке менять не нужно. Подожди два обновления экрана: первое число перед «/» должно расти даже при заблокированном телефоне.</div>
@@ -66,7 +104,7 @@
 <p class="note"><b>На улице:</b> дисплей рассчитан на 0…+50 °C. Держи экран в рабочем диапазоне и защищай от влаги. <a href="#software">Скачать прошивку и программу чтения ↓</a></p>
 </article>
 <article class="case info" id="settings">
-<p class="stamp">СТЕНД · 28.12.2026 · ПРОФИЛЬ ПРОЧИТАН ОБРАТНО</p>
+<p class="stamp">БАЗОВЫЙ ПРОФИЛЬ · ДО ДОРОЖНОГО ТЕСТА</p>
 <h2>AN181 · Automotive, 10 Гц</h2>
 <p>Это стенд с экраном, не распиновка платы на топе. В <a href="../gps-top/">проекте чаши</a> другие GPIO. На стенде ничего не переставляй.</p>
 <div class="facts">
@@ -110,14 +148,14 @@
 <tr><th>Есть координаты</th><td>Есть действительная свежая позиция GGA или RMC. Проверь, что меняется UTC. После потери позиции координаты исчезнут при следующем обновлении.</td></tr>
 </tbody></table>
 <p class="note">Если T не работает, R не оцениваем. Если есть T и R, но нет координат — в первую очередь проверяем обзор неба, а не перепаиваем провода.</p></article>
-<article class="case info" id="software"><h2>Прошивка без привязки к компьютеру</h2>
+<article class="case info" id="software"><h2>Архивная прошивка для прогулки</h2>
 <p>Для первой прошивки подключи одну ESP к компьютеру USB-кабелем данных. Телефон нужен только после прошивки. Предыдущий тест AN181 только слушал T — он не проверит R и P.</p>
-<a class="dl" href="an181_field.zip" download>Скетч и выгрузка журнала для Windows ↓</a>
+<a class="dl" href="an181_field.zip" download>Только для старой записи 1 Гц ↓</a>
 <ol><li>Распакуй архив и открой <code>an181_field/an181_field.ino</code>.</li>
 <li>Выбери <b>ESP32C3 Dev Module</b>, <b>USB CDC On Boot → Enabled</b>. Использованы ESP32 3.3.12 и GxEPD2 1.6.9.</li>
 <li>Выбери порт, который появился после подключения ESP. Нажми «Загрузить». После успешной загрузки отключи USB и собери стенд. Монитор 115200 необязателен.</li></ol>
 <p class="note">Журнал использует раздел spiffs по адресу 0x290000, размер 0x160000, в стандартной разметке этого стенда 4 МБ. Чужие данные не форматирует. Не совмещай с файловой системой в том же разделе. Если эта версия уже установлена, для чтения перепрошивать не нужно.</p>
-<p class="note">Общедоступная сборка — диагностика и координаты без локальной карты. В сборке с картой после получения координат короткое нажатие BOOT переключает вид. Не удерживай BOOT при включении.</p></article>
+<p class="note">Старая сборка для прогулки — диагностика и координаты без локальной карты. В сборке с картой после получения координат короткое нажатие BOOT переключает вид. Не удерживай BOOT при включении.</p></article>
 <article class="case info"><h2>На улице</h2>
 <p>На жёстком сухом основании закрепи макетку и экран рядом. Не прижимай шлейф и не сгибай стекло. Модуль — керамической стороной к небу, не под дисплеем. Положи телефон подальше от антенны. Не тяни за спаянные провода.</p>
 <p>Телефон должен уметь <b>отдавать питание по USB</b> (OTG / обратная проводная зарядка). Штекер USB‑C вставь в ESP. Другой конец — в телефон через подходящий кабель или OTG. Никакого второго питания. Убедись, что счётчик продолжает идти и после блокировки телефона.</p>

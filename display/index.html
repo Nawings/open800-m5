@@ -165,7 +165,7 @@ th{font:600 12px var(--f-body);color:var(--muted);text-transform:uppercase;lette
 
   <section class="grp"><h2>Откуда берутся цифры на «Табло»</h2><p class="note">Шесть значений измеряются датчиками, четыре считает прибор.</p><div class="tbl"><table>
     <tr><th>На экране</th><th>Что это</th><th>Откуда</th><th>От чего зависит точность</th></tr>
-    <tr><td><b>Скорость</b></td><td>скорость лодки</td><td>измеряет GPS в лотке основной платы, внутри каюты за стенкой (решение 27.11)</td><td>это скорость над грунтом: лага нет, поэтому течение входит в показание</td></tr>
+    <tr><td><b>Скорость</b></td><td>скорость лодки</td><td>измеряет GPS в крышке чаши на топе; в кокпит поступает по RS‑485</td><td>это скорость над грунтом: лага нет, поэтому течение входит в показание</td></tr>
     <tr><td><b>Курс к N</b></td><td>курс относительно севера</td><td>измеряет компас BNO085</td><td>север магнитный; компас надо откалибровать в собранном внутреннем блоке на его месте в лодке (компас и GPS — на основной плате внутреннего блока, решение 07.12)</td></tr>
     <tr><td><b>Угол к ветру</b></td><td>угол лодки к истинному ветру, Л или П</td><td>считает прибор: вымпельный ветер и скорость</td><td>ошибки флюгера и скорости, см. ниже</td></tr>
     <tr><td><b>От баз. курса</b></td><td>отклонение от курса, запомненного после поворота: увал +, привод −</td><td>считает прибор: компас и запомненный курс</td><td>курс запоминается один раз и не меняется до следующего поворота, вручную — МЕНЮ → «Запомнить курс»</td></tr>
@@ -245,7 +245,7 @@ function pen(c){
 // общие величины для обоих экранов
 function calc(v){const cfg=v.cfg||{},ms=cfg.unit==='м/с',U=ms?'м/с':'уз',spd=x=>f1(ms?x*0.5144:x);
   const ar=v.awa*DG,wx=v.aws*Math.sin(ar),wy=v.aws*Math.cos(ar)-v.sog,tws=Math.hypot(wx,wy),twa=Math.atan2(wx,wy)/DG,twd=n360(v.hdg+twa),cog=n360(v.hdg+2),vmg=v.sog*Math.cos(twa*DG);
-  const nw=!!v.noWind,ng=!!v.noGps,tn=nw||ng,dn=tn||!!v.noHdg,NA='—';
+  const nw=!!v.noWind,ng=nw||!!v.noGps,tn=nw||ng,dn=tn||!!v.noHdg,NA='—';
   const dr=(v.dev==null||v.noHdg)?null:Math.round(v.dev),devS=dr==null?'':v.settling?'…':(dr>0?'+':dr<0?'−':'')+Math.abs(dr)+'°';
   const bp=Math.max(0,Math.min(100,Math.round(v.batt||0))),low=bp<=25&&!v.chg;
   const alerts=[];if(v.shoal!=null)alerts.push('МЕЛЬ '+v.shoal+' м');if(v.storm&&v.storm.km<=20)alerts.push('ГРОЗА '+v.storm.km+' км');if(v.p3!=null&&v.p3<=-3.6)alerts.push('ДАВЛЕНИЕ ↓');if(v.onRes)alerts.push('НА РЕЗЕРВЕ');else if(low)alerts.push('РАЗРЯД');
@@ -397,7 +397,7 @@ function drawSmall(c,v){c.setTransform(2,0,0,2,0,0);const P=pen(c),{T,fit,H,V}=P
   if(sv===0&&st){const rem=v.start,line=(v.ends||0)>=2;fit(lineTxt(),170,20,15,800,'center',110);
     T('−'+mmss(rem),200,150,118,800,'center');H(0,166,400);V(199,166,90);
     T('ДО ЛИНИИ',8,186,14,800);T('НА ЛИНИИ ЧЕРЕЗ',209,186,14,800);
-    const dist=line&&!v.noGps?Math.max(0,Math.round(v.dist)):null,eta=dist==null?null:dist/Math.max(0.5,v.sog*0.5144);
+    const dist=line&&!q.ng?Math.max(0,Math.round(v.dist)):null,eta=dist==null?null:dist/Math.max(0.5,v.sog*0.5144);
     T(dist==null?'—':dist+' м',8,240,50,800);T(eta==null?'—':mmss(eta),209,240,50,800);if(eta!=null&&eta<rem-5)T('рано на '+mmss(rem-eta),209,254,13,700);H(0,258,400);
     fit(line?'выгоднее ▶ '+(v.fav>0?'правый':'левый')+' конец, +'+Math.abs(v.fav)+' м · перекос '+Math.abs(v.skew)+'°':'линия — 2 точки: ЛИНИЯ у каждого конца',8,280,17,800,'left',384);
     fit('ветер '+(q.dn?'—':q.twd+'°')+' · '+(q.tn?'—':q.spd(q.tws)+' '+q.U),8,298,14,700,'left',384);}
@@ -468,7 +468,7 @@ function spreadHdg(a){const r=a[0],d=a.map(x=>wrap(x-r));return Math.max(...d)-M
 function settleStart(){sett={t:0,buf:[]};S.settling=true;}
 function settleEnd(){sett=null;S.settling=false;}
 function view(){const m=S.menu;return Object.assign({aws:S.aws,awa:S.awa,hdg:S.hdg,sog:S.sog,heel:S.heel,pitch:S.pitch,sig:S.sig,d:S.d,dev:dev(),settling:S.settling,mode:S.mode,cfg:CFG,noWind:S.noWind,noGps:S.noGps,noHdg:S.noHdg,toast:S.toast,ltoast:S.ltoast,lock:S.lockOn&&S.lock&&S.on,boot:S.boot,off:!S.on,
-  sv:S.sv,sp:S.sp,ends:S.ends,startLen:[5,3,10][MENU[MI('slen')].v],markR:parseInt(MENU[MI('markR')].o[MENU[MI('markR')].v]),map:{leg:S.leg,B:S.B},shoal:S.noGps||S.noHdg?null:shallowAhead(S.B,S.hdg),zoom:S.zoom,start:S.start,race:S.race,lineL:S.lineL,lineR:S.lineR,dist:S.dist,fav:S.fav,skew:S.skew,prev:S.prev,cur:S.cur,p:S.p,p3:S.p3,air:S.air,hum:S.hum,storm:S.storm,
+  sv:S.sv,sp:S.sp,ends:S.ends,startLen:[5,3,10][MENU[MI('slen')].v],markR:parseInt(MENU[MI('markR')].o[MENU[MI('markR')].v]),map:{leg:S.leg,B:S.B},shoal:S.noWind||S.noGps||S.noHdg?null:shallowAhead(S.B,S.hdg),zoom:S.zoom,start:S.start,race:S.race,lineL:S.lineL,lineR:S.lineR,dist:S.dist,fav:S.fav,skew:S.skew,prev:S.prev,cur:S.cur,p:S.p,p3:S.p3,air:S.air,hum:S.hum,storm:S.storm,
   menu:m===null?null:{i:m,rows:rows(S.boatV,S.resV,S.cur)}},pw(S.boatV,S.resV));}
 // освещение и подсветка: в режиме «авто» уровень задаёт датчик света
 const AMB=[['day','День'],['sun','Яркое солнце'],['dusk','Сумерки'],['night','Ночь']];let amb='day';
@@ -534,7 +534,7 @@ let cur='norm';const SC=[
  ['start','Старт 5:00',()=>{S.start=300;S.race=null;S.dist=42;S.lineL=true;S.lineR=true;S.ends=2;S.sv=0;}],['demo','Демо: Ока и Волга',()=>{demo();}],['mark','Знак пройден',()=>{S.leg=Math.min(LAST,S.leg+1);S.bi=ORDER.indexOf(6);S.mode=6;toast('Знак пройден, следующий: '+COURSE[S.leg].n);}],
  ['storm','Гроза 18 км',()=>{S.storm={km:18,was:26,n:7};}],['pfall','Давление падает',()=>{S.p=1004.6;S.p3=-4.2;S.mode=4;S.bi=ORDER.indexOf(4);}],
  ['low','Разряд',()=>{S.boatV=11.9;}],['chg','Зарядка',()=>{S.boatV=13.8;S.cur=-6.5;}],['res','На резерве',()=>{S.boatV=10.7;}],['nores','Без резерва',()=>{S.resV=null;S.boatV=12.7;}],
- ['nw','Нет мачты',()=>{S.noWind=true;S.noGps=false;S.noHdg=false;}],['ng','Нет GPS',()=>{S.noGps=true;S.noWind=false;S.noHdg=false;}],['nh','Нет компаса',()=>{S.noHdg=true;S.noWind=false;S.noGps=false;}]
+ ['nw','Нет мачты',()=>{S.noWind=true;S.noGps=true;S.noHdg=false;}],['ng','Нет GPS',()=>{S.noGps=true;S.noWind=false;S.noHdg=false;}],['nh','Нет компаса',()=>{S.noHdg=true;S.noWind=false;S.noGps=false;}]
 ];
 const sc=$('scn');SC.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=a[1];b.dataset.s=a[0];b.setAttribute('aria-pressed','false');b.onclick=()=>{if(!S.on)return;cur=a[0];a[2]();S.menu=null;render();};sc.appendChild(b);});
 const tb=document.createElement('button');tb.type='button';tb.className='btn';tb.textContent='Поворот оверштаг';tb.onclick=()=>{if(!S.on)return;cur='';turn();};sc.appendChild(tb);
@@ -569,7 +569,7 @@ fig('g3','Отход','светодиод мигает красным',{mode:2,s
 fig('gW','Давление падает','−2,1 гПа за 3 часа',{mode:4});fig('gW','Давление падает быстро','предупреждение в строке состояния',{mode:4,p:1004.6,p3:-4.2});fig('gW','Гроза приближается','18 км, 10 минут назад было 26',{mode:4,storm:{km:18,was:26,n:7}});fig('gW','Гроза на «Табло»','предупреждение видно на любом виде',{mode:5,storm:{km:12,was:18,n:11}});
 fig('g4','Норма','лодка 12,7 В, ток 1,8 А, резерв 12,3 В',pw(12.7,12.3),true);fig('g4','Разряд','лодка 11,9 В',Object.assign(pw(11.9,12.3),{cur:2.1}),true);fig('g4','Зарядка','работает двигатель или зарядное',Object.assign(pw(13.8,12.3),{cur:-6.5}),true);fig('g4','На резерве','лодка 10,7 В',pw(10.7,12.3),true);fig('g4','Резерв не подключён','показывается только лодка',pw(12.7,null),true);
 fig('g5','Меню','«−» и «+» — выбрать пункт, СТАРТ — выполнить или изменить, МЕНЮ — выход',{menu:{i:0,rows:rows(12.7,12.3,1.8)}});fig('g5','Меню, строка «Питание»','только просмотр',{menu:{i:13,rows:rows(12.7,12.3,1.8)}});fig('g5','Загрузка','при включении, несколько секунд',{boot:BOOT});fig('g5','Кнопки заблокированы','10 с без нажатий: замок в строке состояния; короткое нажатие — подсказка',{mode:0,lock:true,ltoast:['КНОПКИ ЗАБЛОКИРОВАНЫ','удержите любую кнопку 3 с']});fig('g5','Подсказка','коротко после нажатия кнопки',{toast:'Курс запомнен: 96°'});fig('g5','Выключен','кадр остаётся на e-paper без питания',{off:true});fig('g5','Ночь','подсветка красная',{mode:5},false,true);
-fig('g6','Нет данных с мачты','нет ветра, сдвига и VMG; курс, скорость и крен работают',{noWind:true});fig('g6','Нет GPS','нет скорости, VMG и истинного ветра',{noGps:true});fig('g6','Нет компаса','нет курса, отклонения, направления и сдвига ветра',{noHdg:true});fig('g6','Нет мачты, «Тактика»','вместо графика надпись',{mode:2,noWind:true});fig('g6','Нет GPS, «Табло»','вымпельный ветер и курс работают',{mode:5,noGps:true});}
+fig('g6','Нет данных с мачты','нет ветра, GPS и VMG; компас и крен работают',{noWind:true});fig('g6','Нет GPS','нет скорости, VMG и истинного ветра',{noGps:true});fig('g6','Нет компаса','нет курса, отклонения, направления и сдвига ветра',{noHdg:true});fig('g6','Нет мачты, «Тактика»','вместо графика надпись',{mode:2,noWind:true});fig('g6','Нет GPS, «Табло»','вымпельный ветер и курс работают',{mode:5,noGps:true});}
 // ---------- тестовый стенд: условия, гонка, расстояние, освещение ----------
 const WX=[['calm','Штиль, 5 уз',{aws:5,awa:48,sog:2.8,hl:5,pi:0.4}],['mid','Умеренно, 12 уз',{aws:12,awa:34,sog:5.4,hl:14,pi:1}],['fresh','Свежо, 20 уз',{aws:20,awa:29,sog:6.8,hl:22,pi:1.6}],['squall','Шквал, 30 уз',{aws:30,awa:32,sog:7.4,hl:34,pi:2.6}],['reach','Галфвинд',{aws:15,awa:90,sog:8.2,hl:18,pi:0.6}],['broad','Бакштаг',{aws:13,awa:135,sog:9.6,hl:8,pi:-1.4}],['dw','Фордевинд',{aws:9,awa:172,sog:6.4,hl:3,pi:-1}]];
 let wx='mid';const W0=()=>WX.find(a=>a[0]===wx)[2];

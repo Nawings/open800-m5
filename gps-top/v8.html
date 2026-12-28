@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кокпит v8.1 · три исправленных соединения | Open800</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#163545;font:16px/1.53 system-ui,sans-serif}
+main,nav{max-width:1120px;margin:auto;padding:0 24px}nav{display:flex;flex-wrap:wrap;gap:12px 25px;padding-top:24px;font-weight:650;font-size:14px}
+a{color:#00695d;text-underline-offset:3px}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(30px,5vw,52px);line-height:1.04;letter-spacing:-.04em}h2{font-size:24px;line-height:1.18}
+header{margin:36px 0 23px}.tag{color:#007361;text-transform:uppercase;letter-spacing:.11em;font:700 12px/1.5 system-ui;margin-bottom:12px}
+header p{max-width:800px;font-size:18px}.tabs{display:flex;gap:10px;flex-wrap:wrap}
+button{color:inherit;background:#fff;cursor:pointer;border:1px solid #c8d8d9;padding:11px 15px;border-radius:10px;font:inherit;font-weight:650;line-height:1.3}
+button[aria-pressed=true]{background:#105851;color:#fff;border-color:#105851}
+button:focus-visible{outline:3px solid #ec9223;outline-offset:3px}
+.tabs button{text-align:left;flex:1;min-width:175px}.tabs small{font-weight:500;display:block;margin-top:3px}
+.card{display:grid;grid-template-columns:1.32fr 1fr;border:1px solid #d6e1de;background:white;border-radius:18px;overflow:hidden;margin:12px 0 22px}
+figure{margin:0;background:#102936;color:#e4f0f3;padding:18px;align-content:center}
+svg{display:block;width:100%;aspect-ratio:1.46;overflow:hidden;background:#0b1f2c;border-radius:9px}
+figcaption{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:13px}.f{color:#ffc666}.b{color:#69d7ff}.t{color:#71efb0}
+article{padding:24px;min-width:0}article p:last-child{margin-bottom:0}.step{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:19px}.step button{font-size:14px}
+#state{font-size:13px;letter-spacing:.07em;color:#00735d;font-weight:780}#state.old{color:#a53624}
+.route{font:650 15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;border-left:3px solid #109377;background:#f1f7f5;padding:10px 12px}
+.muted{color:#456170;font-size:14px}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.numbers div{background:#e2eeeb;border-radius:10px;padding:12px 16px;font-size:14px}.numbers b{display:block;color:#07695e;font-size:27px}
+aside{background:#fff1d2;color:#653b0b;padding:18px;border-radius:12px;margin:18px 0 42px}aside a{color:inherit;font-weight:650}summary{cursor:pointer;font-weight:700}details p{margin:12px 0}
+@media(max-width:750px){main,nav{padding-inline:14px}.card{grid-template-columns:1fr}figure{padding:10px}article{padding:16px}.tabs{gap:5px}.tabs button{padding:10px 5px;min-width:0;font-size:14px}.tabs small{font-size:12px}.numbers{grid-template-columns:1fr 1fr}header{margin:24px 0 15px}header p{font-size:16px}nav{gap:8px 14px}}
+</style></head>
+<body><nav><a href="../boards/">← Платы М5</a><a href="./#power">Питание мачты</a><a href="../boards/order.html">Комплектующие</a></nav>
+<main><header><div class="tag">Open 800 &nbsp; / &nbsp; Кокпит · 28.12.2026</div>
+<h1>Три разрыва устранены</h1>
+<p>В исходной v8 контакты были назначены правильно, но до трёх из них не доходила медь. В v8.1 изменили дорожки и переходные отверстия, не переставляя детали. Все три цепи относятся к экранам, не к GPS.</p></header>
+<div class="tabs" aria-label="Проверяемый контакт">
+<button data-net="GND" aria-pressed="true">QB5 · 2<small>Земля ключа</small></button>
+<button data-net="MOSI" aria-pressed="false">USB · 5<small>Данные</small></button>
+<button data-net="DC" aria-pressed="false">USB · 12<small>Команды</small></button>
+</div>
+<section class="card">
+<figure><svg id="copper" viewBox="0 0 700 480" role="img" aria-label="Расположение дорожек вокруг выбранной площадки"></svg>
+<figcaption><span class="f">━ Верх</span><span class="b">━ Низ</span><span class="t">◎ Переход</span><span>Серый — соседние цепи</span></figcaption></figure>
+<article><div class="step"><button data-rev="0" aria-pressed="false">v8 · было</button><button data-rev="1" aria-pressed="true">v8.1 · стало</button></div>
+<div aria-live="polite"><p id="state"></p><h2 id="name"></h2><p id="explain"></p><p id="path" class="route"></p></div>
+<p class="muted">Увеличенный фрагмент из KiCad. Вид сверху. Площадки даны по габариту, сплошные заливки и маркировка скрыты. Расчёт связности выполнен с заливками.</p></article>
+</section>
+<div class="numbers"><div><b>3 → 0</b>разрывов</div><div><b>475 / 475</b>назначений совпали</div><div><b>91</b>цепь проверена</div><div><b>0</b>нарушений DRC</div></div>
+<details><summary>Как проверили и что ещё не доказано</summary>
+<p>KiCad 10.0.7: исходная v8 и исправленная v8.1 проверены с сохранённой медью и после пересчёта зон. Для v8.1 оба раза ноль нарушений, разрывов и расхождений со схемой. ERC: 0 нарушений. Проверены контакты по спецификации, схеме и плате, геометрия всех 519 площадок сохранена. Правила зазоров не ослаблялись, исключения не добавлялись.</p>
+<p>Чтобы провести три цепи, также сместили участки VBUS, EN5_B, CS_S и PRES_SC. Зона изоляции проверена отдельно на 2 мм. При экспорте схемы KiCad предупреждает об обозначениях без цифр в конце (например, JG). Все 146 имён уникальны. На тестовой копии с цифровыми суффиксами предупреждение исчезает. Для выпуска нужно согласовать обозначения со сборочной документацией.</p>
+<p>На собранном приборе ещё предстоит проверить питание и запуск большого дисплея, вывод изображения на малый и совместную работу дисплеев, карты памяти и компаса.</p></details>
+<aside><b>Это проверка разводки, не разрешение на заказ.</b> Защита и питание линии мачты не менялись. Вместо повторения теста GPS нужно проверить <a href="./#power">напряжения на двух концах кабеля</a>. Старые файлы для завода не содержат исправлений.</aside></main>
+<script src="v8-copper.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const notes={
+ GND:['Земля питания большого экрана','У вывода 2 ключа TPS2553 не было пути к общей земле. Нельзя было рассчитывать на правильное включение питания большого экрана.','Земля ключа соединена двумя новыми переходами с существующим переходным отверстием GND. Это не защита кабеля мачты.','QB5.2 → GND кокпита'],
+ MOSI:['Данные малого экрана','Данные от ESP32-S3 не доходили до входа 5 буфера 74LVC125. USB здесь — имя микросхемы, не разъём.','Проведена ветка от общей линии MOSI к выводу 5. Выход 6 идёт к резистору RSM. USB здесь — имя буфера, не разъём.','S3.10 → MOSI → USB.5'],
+ DC:['Команды малого экрана','Вход 12 буфера был на коротком отрезке меди, отделённом от DC. Экран не мог надёжно отличать команды от данных.','Вход 12 соединён с линией DC у RDC.1. Теперь есть путь выбора между данными изображения и командами.','S3.8 → DC → USB.12']
+};
+let net='GND',ver=1;
+function render(){
+ for(let el of document.querySelectorAll('[data-net]'))el.setAttribute('aria-pressed',el.dataset.net===net);
+ for(let el of document.querySelectorAll('[data-rev]'))el.setAttribute('aria-pressed',Number(el.dataset.rev)===ver);
+ const [name,prev,fixed,path]=notes[net],d=patches[net];
+ $('name').textContent=name;$('explain').textContent=ver?fixed:prev;$('path').textContent=path;
+ $('state').textContent=ver?'СОЕДИНЕНО · v8.1':'РАЗРЫВ · v8';$('state').className=ver?'':'old';
+ $('copper').innerHTML=d[ver];$('copper').setAttribute('aria-label',(ver?'Исправление':'Разрыв')+' · '+name);
+}
+for (const el of document.querySelectorAll('button'))el.onclick=()=>{if(el.dataset.net)net=el.dataset.net;else ver=Number(el.dataset.rev);render()};
+render();
+</script></body></html>

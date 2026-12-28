@@ -11,9 +11,10 @@ const samples=window.samples.map(([ms,n,e,view,signal,used,cno,hdop,pps],i)=>{
 });
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const median=arr=>[...arr].sort((a,b)=>a-b)[Math.floor(arr.length/2)];
-const still=samples.slice(179,270),center={x:median(still.map(r=>r.x)),y:median(still.map(r=>r.y))};
+const exp=window.experiment;
+const still=samples.slice(...(exp?.still||[179,270])),center={x:median(still.map(r=>r.x)),y:median(still.map(r=>r.y))};
 const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
-const mmss=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const mmss=n=>(exp?.weak?String(Math.floor(n/3600)).padStart(2,'0')+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
 function sequences(items,match){
   const found=[];let seq;
@@ -31,19 +32,21 @@ for(const [i,r] of samples.entries()){
 }
 const stable=sequences(samples,r=>r.fix&&r.pps&&r.used>=10&&r.hdop!=null&&r.hdop<=2&&r.cno>=35&&r.step!=null&&r.step<=3)
   .sort((a,b)=>b.length-a.length)[0];
-stable.forEach(r=>r.kind='stable');
-for(const seq of sequences(samples,r=>r.fix)){
+stable?.forEach(r=>r.kind='stable');
+if(exp){
+  if(!exp.weak)for(const r of samples)if(r.step>5&&r.cno!=null&&r.cno<30)r.kind='outlier';
+}else for(const seq of sequences(samples,r=>r.fix)){
   if(seq.length>=3&&seq.slice(1).every(r=>r.step>15))seq.forEach(r=>r.kind='outlier');
 }
 const color={stable:'#00786e',weak:'#b26311',outlier:'#c03048',missing:'#cfdae0'};
 const state={stable:'Устойчивый участок',weak:'Нестабильная позиция',outlier:'Вероятный выброс',missing:'Нет координат'};
-const modes={
+const modes=exp?.modes||{
  yard:{lo:1,hi:364,at:278,title:'Крупный план двора.',text:'Первые 114 секунд координат не было. Шесть далёких выбросов видны в режиме «Весь тест». Выберите «Движение», чтобы рассмотреть отдельные точки.',action:'Рассмотреть движение',target:'move'},
  move:{lo:270,hi:284,at:278,title:'14 секунд, 15 точек.',text:'Позиция сдвинулась на 9,8 м по прямой. Сумма отрезков — 13,3 м, в неё входит и дрожание координат. Одна отметка — одна секунда, а не физический шаг.',action:'Посмотреть разброс',target:'spread'},
  spread:{lo:180,hi:270,at:225,title:'Разброс за полторы минуты.',text:'Крест в центре — медиана 91 позиции. Самая дальняя из них в 2,6 м. Это разброс показаний, а не доказанная точность относительно земли.',action:'Показать весь тест',target:'all'},
  all:{lo:1,hi:364,at:349,title:'Все шесть отрезков.',text:'Переходы без позиции не соединены. Последние шесть точек удалились на 208–344 м от центра разброса. Красные кресты не следует считать пройденным маршрутом.',action:'Приблизить двор',target:'yard'}
 };
-let mode='yard',cfg=modes.yard,rows=samples,selected=samples[277],w=0,h=0,dpr=1,cx=0,cy=0,scale=1,minScale=.1;
+let mode='yard',cfg=modes.yard,rows=samples,selected=samples[cfg.at-1],w=0,h=0,dpr=1,cx=0,cy=0,scale=1,minScale=.1;
 let running=false,timer=null,drag=null,hover=null;
 const maxScale=240, X=x=>w/2+(x-cx)*scale, Y=y=>h/2-(y-cy)*scale;
 const inView=(r,pad=0)=>r.fix&&X(r.x)>=pad&&X(r.x)<=w-pad&&Y(r.y)>=pad&&Y(r.y)<=h-pad;
@@ -278,7 +281,9 @@ function reframe(){
  const points=rows.filter(r=>r.fix);
  const xs=points.map(r=>r.x),ys=points.map(r=>r.y);
  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- if(mode==='yard'){
+ if(mode==='yard'&&exp&&!exp.weak){
+   x0=center.x-18;x1=center.x+18;y0=center.y-14;y1=center.y+14;
+ }else if(mode==='yard'&&!exp){
    x0=center.x-134;x1=center.x+135;y0=center.y-104;y1=center.y+64;
  }
  cx=(x0+x1)/2;cy=(y0+y1)/2;
@@ -291,7 +296,7 @@ function reframe(){
  }else{
    scale=Math.min((w-2*padX)/(x1-x0),(h-2*padY)/(y1-y0));
  }
- if(mode==='all'&&X(x1)>w-63&&Y(y1)<150){
+ if((mode==='all'||exp?.weak)&&X(x1)>w-63&&Y(y1)<150){
    const shift=X(x1)-(w-66);
    cx+=shift/scale;
  }
@@ -466,7 +471,7 @@ function tick(){
  if(selected.t>=cfg.hi){pause();return}
  timer=setTimeout(()=>{
    const t=selected.t+1;
-   if(mode==='yard'&&t>=344&&!inView(samples[t-1],8)&&samples[t-1].fix){
+   if(mode==='yard'&&!exp?.weak&&t>=(exp?418:344)&&!inView(samples[t-1],8)&&samples[t-1].fix){
      mode='all';cfg=modes.all;setLabels();reframe();
    }
    seek(t);tick();
@@ -498,7 +503,7 @@ $('action').onclick=()=>setMode(cfg.target);
 for(const button of document.querySelectorAll('button[data-mode]'))button.onclick=()=>setMode(button.dataset.mode);
 for(const button of document.querySelectorAll('[data-event]'))button.onclick=()=>{
  const t=+button.dataset.event;
- setMode(({115:'yard',225:'spread',278:'move',349:'all'})[t],t);
+ setMode((exp?.events||{115:'yard',225:'spread',278:'move',349:'all'})[t],t);
  document.querySelector('.viewer').scrollIntoView({block:'start'});
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
