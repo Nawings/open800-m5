@@ -21,7 +21,7 @@ details+details{margin-top:8px}summary{cursor:pointer;list-style:none;display:fl
 <ol class="marks"><li><b>10 января</b><span>Выбор питания</span></li><li><b>22 января</b><span>Заказ, если допущен</span></li><li><b>19 февраля</b><span>Решение о переделке</span></li><li><b>21 марта</b><span>Приёмка на берегу</span></li><li><b>1 апреля</b><span>Готовность к монтажу</span></li></ol></div></header>
 <main><div class="bar"><a href="#next">Сейчас</a><a href="#weeks">По неделям</a><a href="#order">Допуск плат</a><a href="#buy">Закупки</a><a href="#audit">Состав</a><a href="#refs">Материалы</a><button id="print" type="button">Печать / PDF</button></div>
 <noscript>Для показа подробного календаря включите JavaScript. До проверки питания и защиты не заказывайте платы.</noscript>
-<section id="next"><h2>Что сделать до 3 января</h2><p class="sub">Сначала получить подтверждённые сроки поставки и собрать стенд. Платы и силовые детали вслепую не оплачивать.</p><div class="grid" id="actions"></div></section>
+<section id="next"><h2>Что сделать до 3 января</h2><p class="sub">Сначала получить подтверждённые сроки поставки и собрать стенд. Платы и силовые детали вслепую не оплачивать. <a href="../boards/screens.html">Экраны: приложить детали к шаблонам 1:1 →</a></p><div class="grid" id="actions"></div></section>
 <section id="weeks"><h2>График по неделям</h2><p class="sub">Откройте неделю, чтобы увидеть исполнителя и проверяемый результат. Даты — план, а не отметки о выполнении. Оранжевый край — контрольный срок.</p>
 <div class="filter"><button data-filter="all" aria-pressed="true">Весь план</button><button data-filter="gate" aria-pressed="false">Контрольные сроки</button><button data-filter="winter" aria-pressed="false">До заказа</button><button data-filter="finish" aria-pressed="false">Март и апрель</button><button id="expand" aria-expanded="false">Раскрыть всё</button><span id="count" aria-live="polite"></span></div>
 <div id="schedule"></div><div class="hint"><b>Запас — 22–28 марта.</b> Отдельное окно для переделки плат уже заложено с 22 февраля по 12 марта. Это не три свободные недели: в это время идут калибровка и разработка.</div></section>
@@ -32,4 +32,4 @@ details+details{margin-top:8px}summary{cursor:pointer;list-style:none;display:fl
 <section id="risk"><h2>Если сроки сдвигаются</h2><div id="risks"></div></section>
 <section id="refs"><h2>Проверки, схемы и модели</h2><div id="links" class="refs"></div></section>
 <footer>Open 800 · М5 · план от 28.12.2026. Срок готовности к монтажу и дата первого выхода — разные события.</footer></main>
-<script src="plan.js?v=20261228-orders"></script><script src="view.js"></script></body></html>
+<script src="plan.js?v=20261228-screens"></script><script src="view.js"></script></body></html>

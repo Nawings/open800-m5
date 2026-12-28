@@ -69,7 +69,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <div class="stage" id="stage">
     <a class="home" href="../">← Главное меню</a>
-    <h1>Закупки М5</h1><p><a href="../roadmap/#buy"><b>28.12 · очередность закупок и допуск плат →</b></a></p><p style="max-width:70ch;line-height:1.55"><a href="../boards/order.html"><b>Комплектация v7 и v8.1 →</b></a> · <a href="../boards/order.html#modules">Какие модули ещё нужны</a> · <a href="../boards/order.html#reserve">Что с резервным питанием</a> · <a href="../boards/fit.html">Шаблон 1:1</a> · <a href="../boards/audit.html">Аудит</a>. Платы пока не заказывать. «Купить» — недостающие позиции, а не заказ на сегодня. «Уточнить» — сначала проверка, эти позиции не входят в сумму к покупке.</p>
+    <h1>Закупки М5</h1><p><a href="../roadmap/#buy"><b>28.12 · очередность закупок и допуск плат →</b></a></p><p style="max-width:70ch;line-height:1.55"><a href="../boards/order.html"><b>Комплектация v7 и v8.1 →</b></a> · <a href="../boards/order.html#modules">Какие модули ещё нужны</a> · <a href="../boards/order.html#reserve">Что с резервным питанием</a> · <a href="../boards/fit.html">Шаблон плат 1:1</a> · <a href="../boards/screens.html">Экраны · примерка А и питание</a> · <a href="../boards/audit.html">Аудит</a>. Платы пока не заказывать. «Купить» — недостающие позиции, а не заказ на сегодня. «Уточнить» — сначала проверка, эти позиции не входят в сумму к покупке.</p>
     <p class="sub">Рабочий список, не финальная корзина. <a href="../boards/power.html">Резерв у кокпита: AA, вход EXT и питание через J1.</a> EASYLANDER 906090 и 18650 повторно не брать, сборку и защиту пока не заказывать. <b>Фото детали — подтверждение, что она на руках:</b> после загрузки фото позиция становится «Пришло», кроме строк «Уточнить» и «Не покупаем».</p>
   </div>
   <div class="sum">
@@ -131,7 +131,7 @@ async function gh(method,path,body){
   if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e;}return r.status===204?null:r.json();}
 async function loadData(){
   try{const j=await gh('GET',DATA);sha=j.sha;D=JSON.parse(new TextDecoder().decode(b64d(j.content)));return;}catch(e){if(token&&e.status===401){logout();say('Ключ не подошёл или истёк — войдите заново.','err');}}
-  const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});D=await r.json();sha=null;}
+  const r=await fetch('data.json?v=20261228-screens&t='+Date.now(),{cache:'no-store'});D=await r.json();sha=null;}
 // одна запись за раз; при конфликте — перечитать и применить правку заново
 function commit(msg,mutate){
   queue=queue.then(async()=>{for(let k=0;k<3;k++){
@@ -168,6 +168,14 @@ function summary(){
   const lim=num(D.budget);$('tLimB').textContent=rub(lim);$('tLimB').hidden=!!token;$('tLim').hidden=!token;if(document.activeElement!==$('tLim'))$('tLim').value=lim==null?'':lim;
   $('tRest').textContent=lim==null?'не задан':'остаток '+rub(lim-spent)+' · после всех покупок '+rub(lim-spent-left);}
 const phUrl=n=>fresh[n]||(RAW+PH+encodeURIComponent(n));
+function modelLabel(path){
+  if(path.startsWith('boards/screens.html'))return 'Экраны ↗';
+  if(path.startsWith('boards/power.html'))return 'Схема ↗';
+  if(path.startsWith('roadmap/'))return 'План ↗';
+  if(path.startsWith('gps-top/'))return 'Сборка ↗';
+  if(path.startsWith('display/'))return 'Интерфейс ↗';
+  return '3D ↗';
+}
 function row(i){
   const tags=[];if(i.shop)tags.push(el('span',{class:'tag shop',text:i.shop}));if(i.spare)tags.push(el('span',{class:'tag spare',text:'не нужно'}));if(i.status==='arrived'&&!(i.photos||[]).length)tags.push(el('span',{class:'tag bad',text:'нет фото'}));
   const meta=[i.qty?'× '+i.qty:'',i.where||''].filter(Boolean).join(' · ');
@@ -176,7 +184,7 @@ function row(i){
     :el('div',{class:'price'},num(i.price)==null?el('span',{class:'meta',text:'цена —'}):rub(num(i.price)));
   const n=(i.photos||[]).length;
   const acts=el('div',{class:'acts'},token&&i.status!=='skip'?el('button',{type:'button',class:'ghost',disabled:n>=MAXPH,text:n>=MAXPH?MAXPH+' фото':'Фото + ('+n+'/'+MAXPH+')',onclick:()=>{photoFor=i.id;$('file').click();}}):null,
-    i.model?el('a',{href:'../'+i.model,class:'meta',text:i.model.startsWith('boards/power.html')?'Схема ↗':'3D ↗'}):null);
+    i.model?el('a',{href:'../'+i.model,class:'meta',text:modelLabel(i.model)}):null);
   return el('div',{class:'row','data-s':i.status},stEl,
     el('div',{class:'main'},el('div',{class:'name'},tags,i.name||''),meta?el('div',{class:'meta',text:meta}):null,i.note?el('div',{class:'meta',text:i.note}):null),
     price,acts,
