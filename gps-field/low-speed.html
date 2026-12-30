@@ -112,7 +112,7 @@ footer{margin-top:18px}
 </div>
 <noscript><p class="card">Для графика включите JavaScript. Выводы и план проверки доступны ниже без скриптов.</p></noscript>
 <section class="js" id="model" aria-labelledby="model-title" hidden>
- <div class="row"><h2 id="model-title">Что покажет прибор?</h2><b class="small">Синтетическая модель · 10 Гц · не замер с яхты</b></div>
+ <div class="row" id="mast"><h2 id="model-title">Что покажет прибор?</h2><b class="small">Синтетическая модель · 10 Гц · не замер с яхты</b></div>
  <div class="tabs" id="modes" role="group" aria-label="Сценарий">
   <button data-mode="steady">Дрейф</button><button data-mode="stop">Стоянка</button>
   <button data-mode="mast">Качка</button><button data-mode="step">Старт и стоп</button>
@@ -149,8 +149,16 @@ footer{margin-top:18px}
 <section class="card text" id="garmin" aria-labelledby="garmin-title">
  <h2 id="garmin-title">Что проверили владельцы Garmin</h2>
  <div class="columns">
-  <div><h3>Шесть часов на неподвижной опоре</h3>
-   <p>У <a href="https://logiqx.github.io/gps-details/devices/garmin/testing/2025-02-10-static/">Michael George (Logiqx)</a> 95% показаний не превышали <b>0,054 уз</b> на fēnix 7 Pro и <b>0,073 уз</b> на Forerunner 255. Это поле <code>sog</code> приложения APPro в файле FIT, не экран часов. Такой тест измеряет шум на стоянке, а не точность при движении.</p>
+  <div><h3>Два опыта на неподвижной опоре</h3>
+   <p>Michael George (Logiqx) сравнил показания за шесть часов и более. В таблице — p95 поля <code>sog</code> приложения APPro в файле FIT, а не показаний экрана.</p>
+   <table id="static-tests" aria-label="95-й процентиль на стоянке, узлы">
+    <thead><tr><th>Тест, уз</th><th>fēnix 7 Pro</th><th>Forerunner 255</th></tr></thead>
+    <tbody>
+     <tr><th scope="row"><a href="https://logiqx.github.io/gps-details/devices/garmin/testing/2025-02-10-static/">Февраль 2025</a></th><td>0,054</td><td>0,073</td></tr>
+     <tr><th scope="row"><a href="https://logiqx.github.io/gps-details/devices/garmin/testing/forerunner-70/2026-11-27-static/">Ноябрь 2026</a></th><td>0,127</td><td>0,109</td></tr>
+    </tbody>
+   </table>
+   <p>В первом опыте fēnix 7 Pro — Sapphire Solar, во втором — версия 47 мм. Разброс на стоянке меняется: это не калибровка и не гарантия точности при ходе 0,1 уз.</p>
   </div>
   <div><h3>Один маршрут, разные графики</h3>
    <p>В <a href="https://logiqx.github.io/gps-details/devices/garmin/filtering/">сравнении профилей Logiqx</a> запись Kayaking сильнее сглаживала изменения, чем Other. На <a href="https://www.seabreeze.com.au/forums/Windsurfing/Gps/Garmin-Fenix-7?page=2">SeaBreeze участник K888</a> заметил у fēnix 7 задержку пиков на несколько секунд. Это виндсёрфинг, не тест малой скорости.</p>
@@ -166,13 +174,21 @@ footer{margin-top:18px}
 <section class="card text" aria-labelledby="m5">
  <h2 id="m5">Что попробуем на Open800</h2>
  <div class="columns">
-  <div><h3>Разделить запись и индикацию</h3>
-   <p>Сохранять исходную SOG приёмника, время, качество решения и обе компоненты скорости. Для экрана сравнить с ней экспоненциальное сглаживание (EMA) по северу и востоку с <b>τ = 0,5 с</b> и фактическим интервалом между измерениями. Это кандидат, не настройка прошивки.</p>
-   <p>Слабый дрейф не обнулять. При сомнении помечать его как неуверенный, без свежих данных показывать «—». В нашем контрольном варианте с окном ровно 10 с скорость по смещению запаздывает: при резком старте по прямой половину хода увидим лишь через 5 с.</p>
+  <div><h3>Сохранять горизонтальную скорость</h3>
+   <p>В <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=99">NAV-PVT приёмника M10</a> поле <b>gSpeed</b> даёт скорость над грунтом, <b>velN и velE</b> — её составляющие на север и восток со знаком. Сохранять их с временем и качеством решения. <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=113">NAV-VELNED.speed</a> включает и вертикальное движение, поэтому не заменяет SOG.</p>
+   <p><a href="https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf#page=17">Static Hold</a> может удержать позицию и обнулить скорость. Для опыта не включать этот режим и не отсекать всё ниже 0,1 уз: так можно потерять дрейф. При сомнении — «неуверенно», без свежих данных — «—».</p>
+  </div>
+  <div><h3>Отдельно сглаживать показание экрана</h3>
+   <p>Сравнить исходную SOG с экспоненциальным сглаживанием (EMA) по северу и востоку с учётом фактического интервала. <b>τ = 0,5 с</b> — кандидат, не настройка прошивки. Это постоянная времени, а не задержка: при 10 Гц после резкого старта без шума до 90% хода пройдёт ещё <b>1,1 с</b> от первого нового отсчёта.</p>
+   <p>В нашем контрольном варианте по смещению за 10 с при старте по прямой половину хода увидим лишь через 5 с. Для манёвра сохраняем исходный канал.</p>
+  </div>
+  <div><h3>Два гироскопа уже в проекте</h3>
+   <p>В чаше на топе <b>T4 · GY-50 / L3G4200D</b> нужен для контроля вращения верхушки мачты. В кокпите <b>JBNO · BNO085</b> предусмотрен для оценки ориентации и вращения корпуса. Их показания нужно сопоставлять, а не складывать.</p>
+   <p>В тестовой прошивке TopV7 читается только ID гироскопа раз в секунду, не угловые скорости X/Y/Z. На <a href="../mast-bench/#step-5">отдельном стенде GY-50</a> проверили связь по адресу 0x69 и реакцию оси Z. Это ещё не поправка GPS.</p>
   </div>
   <div><h3>Отделить качку от хода</h3>
-   <p>При условном плече 11 м и синусоидальном крене ±3° с периодом 4 с антенна движется поперёк курса со скоростью <b>до 1,76 уз</b>. Это расчёт, не обмер мачты. Простое сглаживание такую качку не устраняет.</p>
-   <p>В модели мы точно знаем движение мачты и вычитаем его до фильтра. На лодке сначала нужны замер плеча, ориентация и синхронизация гироскопа с GPS. Такой компенсации пока нет. Даже после неё SOG — скорость над грунтом, а не относительно воды.</p>
+   <p>При условном плече 11 м и синусоидальном крене ±3° с периодом 4 с боковая скорость антенны достигает <b>1,76 уз</b>. Это расчёт, не обмер мачты. Простое сглаживание качку не устраняет.</p>
+   <p><a href="../gps-top/index.html#mast-motion">Поправка предусмотрена проектом</a>. В модели движение антенны от качки известно и вычитается до фильтра. На лодке ещё нужны замер плеча и синхронизация датчиков с GPS. Пока это SOG антенны, а не скорость корпуса и не скорость относительно воды.</p>
   </div>
  </div>
 </section>
@@ -320,7 +336,7 @@ const notes={
 };
 const colors={truth:'#112c3f',raw:'#526e85',scalar:'#ad5200',vector:'#006e6d',corrected:'#376f22',late:'#953982'};
 const titles={truth:'Ход корпуса',raw:'Антенна',scalar:'Скаляр',vector:'Вектор',corrected:'С поправкой',late:'Сдвиг 100 мс'};
-let mode='steady', series=[], keys=[], visible=new Set(), W=0, chartH=0;
+let mode=location.hash==='#mast'?'mast':'steady', series=[], keys=[], visible=new Set(), W=0, chartH=0;
 const left=38,right=13;
 function choose(newMode){
  mode=newMode;
