@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a24">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Стенд качки в 3D · Две оси · Open800 M5</title>
+<meta name="description" content="Покрутите стенд, приблизьте шарнир и антенну, сравните качку вокруг одной и двух осей. Демонстрация качки, не показания приборов.">
+<link rel="stylesheet" href="./viewer.css">
+<script defer src="./three.min.js"></script>
+<script defer src="./OrbitControls.js"></script>
+<script defer src="./boards.js"></script>
+<script defer src="./rig.js"></script>
+<script defer src="./viewer.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="i-label" viewBox="0 0 24 24"><path d="M4 13h7l5-7h6M5 17h8l4-5h5"/><circle cx="4" cy="13" r="2"/><circle cx="4" cy="17" r="2"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="i-wires" viewBox="0 0 24 24"><path d="M4 6h3v12h4M7 12h7V6h3M14 12h3"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="13" cy="18" r="2"/><circle cx="3" cy="6" r="1.5"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7 10.5h7"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</defs></svg>
+<header>
+ <a class="brand" href="../../" aria-label="На главную Open800 M5"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 1V23H2Z" fill="#61e3c9"/><path d="M20 6L29 23H20Z" fill="#9ebedc"/><path d="M2 26H30L26 30H7Z" fill="#9ebedc"/></svg><span>OPEN 800 <i>/ M5</i></span></a>
+ <h1>Стенд качки <b>3D</b></h1>
+ <span class="sketch">Эскиз · не для печати</span>
+ <a class="link" id="wiring" href="../#wiring"><svg><use href="#i-wires"/></svg>Схема проводов <span>↗</span></a>
+</header>
+<main>
+ <aside>
+  <div class="config">
+   <div><h2>Крепление и плечо</h2>
+    <details id="variants">
+     <summary><strong id="variant">Кардан · две оси</strong><small id="span">1 000 мм · другие варианты</small></summary>
+     <div class="switch" role="group" aria-label="Вариант крепления">
+      <button data-rig="c" aria-pressed="true"><strong>Кардан · две оси</strong><small>1 000 мм</small></button>
+      <button data-rig="a" aria-pressed="false"><strong>Ось М6 · одна ось</strong><small>1 000 мм</small></button>
+      <button data-rig="b" aria-pressed="false"><strong>Петля · одна ось</strong><small>500 мм</small></button>
+     </div>
+    </details>
+   </div>
+   <div><h2>Верхний узел</h2>
+    <div class="switch sensors" role="group" aria-label="Состав верхнего узла">
+     <button data-wind="0" aria-pressed="false">GPS</button><button data-wind="1" aria-pressed="true">GPS + ветер</button>
+    </div>
+   </div>
+  </div>
+  <section class="motion" aria-labelledby="calc">
+   <h2 id="calc">Движение антенны <span>T = 4 с</span></h2>
+   <div class="numbers">
+    <div><span>Крен</span><strong id="angle">0,0°</strong></div>
+    <div><span id="second-title">Дифферент</span><strong><output id="offset">0,0°</output><i id="unit"></i></strong></div>
+    <div><span id="speed-title">Скорость в плане</span><strong><output id="speed">+0,160</output> <i>уз</i></strong></div>
+   </div>
+   <div class="trace">
+    <svg viewBox="0 0 256 72" role="img" aria-label="Смещение антенны за один полный цикл. Точка отмечает текущую фазу.">
+     <path class="grid" d="M2 8H254M2 36H254M2 64H254M65 6V66M128 6V66M191 6V66"/>
+     <path class="curve" id="curve" d="M2 36C23 21 44 8 65 8S107 21 128 36 170 64 191 64 233 51 254 36"/>
+     <path id="phase" d="M2 0V72"/><circle id="point" cx="2" cy="36" r="4"/>
+    </svg>
+    <div><span>0 с</span><span>1 с</span><span>2 с</span><span>3 с</span><span>4 с</span></div>
+   </div>
+   <div class="orbit-chart">
+    <svg viewBox="0 0 138 88" role="img" aria-label="Смещение центра антенны в горизонтальной плоскости. Ось X направлена вправо, Z — к наблюдателю.">
+     <path class="grid" d="M3 44H133M68 1V86"/><path id="orbit-curve"/><circle id="orbit-dot" r="4" cx="68" cy="44"/>
+     <text x="128" y="39">X</text><text x="74" y="86">Z</text>
+    </svg>
+    <div><span>Смещение GPS</span><b id="dx">X   0,0 мм</b><b id="dz">Z   0,0 мм</b><small id="time">0,00 с</small></div>
+   </div>
+   <div class="transport">
+    <button id="play" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M3 1L15 8L3 15Z"/></svg><span>Пуск</span></button>
+    <div class="manual"><input aria-label="Угол качки в градусах" type="range" min="-3" max="3" step="0.01" value="0" id="tilt"><div><button data-angle="-3">−3°</button><button data-angle="0">0°</button><button data-angle="3">+3°</button></div></div>
+    <button id="neutral" aria-pressed="false" title="Остановить обе оси в нейтрали и вставить фиксаторы">В ноль</button>
+   </div>
+   <p id="pair-label" hidden></p>
+   <p class="note">Расчёт, не измерение. <span id="wind-note">Ветер условный.</span></p>
+  </section>
+  <section class="explain"><h2 id="detail-title">Стенд целиком</h2><p id="detail"></p><a id="description" href="../#mechanics">Как устроен стенд <span>→</span></a></section>
+ </aside>
+ <section class="stage" aria-label="Трёхмерная модель стенда">
+  <div id="canvas"><canvas id="model" aria-label="Модель стенда. Вращение мышью или одним пальцем, масштаб колесом или щипком, панорама правой кнопкой или двумя пальцами." tabindex="0"></canvas></div>
+  <div id="fallback" hidden><img alt="Стенд качки: ракурс из трёхмерной модели"><p>Статичный вид · WebGL недоступен. <a href="../#model">Открыть подвижную схему →</a></p></div>
+  <svg id="leaders" aria-hidden="true"></svg><div id="captions"></div>
+  <nav class="cameras" aria-label="Ракурс">
+   <button id="home" aria-label="Исходный ракурс" title="Исходный ракурс"><svg><use href="#i-home"/></svg></button>
+   <button data-view="all" aria-pressed="true">Весь стенд</button>
+   <button data-view="joint" aria-pressed="false">Шарнир</button>
+   <button data-view="top" aria-pressed="false">Верх</button>
+   <button data-view="side" aria-pressed="false">Сбоку</button>
+   <button data-view="rear" aria-pressed="false">Сзади</button>
+   <button data-view="watch" aria-pressed="false" title="Необязательный контроль нуля">Часы</button>
+  </nav>
+  <div class="actions">
+   <button id="labels" aria-pressed="true" title="Включить или убрать подписи"><svg><use href="#i-label"/></svg><span>Подписи</span></button>
+   <button id="cut" aria-pressed="false"><svg><use href="#i-cut"/></svg><span>Разнести ось</span></button>
+  </div>
+  <div class="tools">
+   <button id="plus" aria-label="Приблизить" title="Приблизить"><svg><use href="#i-zoom"/><path d="M10.5 7v7"/></svg></button>
+   <button id="minus" aria-label="Отдалить" title="Отдалить"><svg><use href="#i-zoom"/></svg></button>
+   <button id="full" aria-label="Полноэкранный режим" title="Полноэкранный режим"><svg><use href="#i-full"/></svg></button>
+  </div>
+  <div class="legend"><span>Рейка</span><span>Неподвижно</span><span class="outer-key">Рамка</span></div>
+  <div class="gestures">Левая кнопка — вращать <b>·</b> Правая — сдвигать <b>·</b> Колесо — масштаб</div>
+  <span class="mobile-status">Эскиз · не для печати</span>
+  <a id="comparison" href="./?rig=c&amp;wind=0&amp;view=watch" hidden>Сравнить часы с GPS →</a>
+  <noscript>Для вращения модели включите JavaScript. <a href="../#model">Открыть схему</a></noscript>
+ </section>
+</main>
+</body></html>

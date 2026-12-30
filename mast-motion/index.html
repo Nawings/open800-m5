@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="ru" data-wind="on" data-rig-mode="c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Стенд качки мачты · две ESP32 и AN181 | Open800 M5</title>
+<meta name="description" content="Двухосевой ручной стенд качки. Как проверить крен и дифферент, подключить GPS, гироскопы, анемометр и флюгер к двум ESP32.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153342;--muted:#47636c;--teal:#00695e;--line:#d1dfdf;--tint:#e5f3f0;--dark:#0d2f3e;--shadow:0 6px 20px #163c3e06}
+html{scroll-padding-top:14px}
+body{margin:0;background:#f1f5f5;color:var(--ink);font:16px/1.53 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.page{width:min(1160px,calc(100% - 48px));margin:auto}
+a{color:var(--teal);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #c67411;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.16;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(33px,4vw,51px);font-weight:770}
+h2{font-size:clamp(25px,2.7vw,34px)}
+h3{font-size:clamp(19px,2vw,22px)}
+p+p{margin-top:10px}
+strong,b{font-weight:700}
+button,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,summary,input[type=range]{cursor:pointer}
+button{touch-action:manipulation}
+summary{font-weight:670;color:var(--teal);padding-block:11px}
+summary:hover{text-decoration:underline;text-underline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.masthead,.masthead nav,.brand,.lead,.cta,.key,.key span,.foot{display:flex;align-items:center}
+.masthead,.lead{justify-content:space-between;gap:14px 28px}
+.masthead{padding:16px 0;border-bottom:1px solid #cddcde;font-size:14px}
+.brand{gap:7px;letter-spacing:.035em;text-decoration:none;color:var(--ink);font-weight:820;white-space:nowrap}
+.brand span{color:var(--muted);font-weight:600}
+.masthead nav{gap:10px 24px;flex-wrap:wrap}
+.masthead nav a{text-decoration:none;font-weight:600}
+.masthead nav a:hover{text-decoration:underline}
+.lead{margin-top:26px}
+.kicker{text-transform:uppercase;letter-spacing:.115em;color:#087669;font:700 12px/1.4 ui-monospace,Consolas,monospace;margin-bottom:8px}
+.kicker span{padding:0 3px}
+.cta,#play{gap:11px;padding:14px 19px;background:var(--teal);color:white;border:0;border-radius:11px;text-decoration:none;line-height:1.3;font-weight:690}
+.cta{flex:none}
+.cta span{font-size:20px;line-height:1}
+.cta:hover,#play:hover{background:#00534b}
+.lede{margin:15px 0 23px;max-width:99ch;font-size:clamp(16px,1.52vw,18px);color:#284955}
+.lede a{font-weight:650}
+.model,.stand-section{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.model{display:grid;grid-template-columns:58fr 42fr;grid-template-areas:"stage choice" "stage dash";grid-template-rows:auto 1fr}
+.model>*{min-width:0}
+.stage{grid-area:stage;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:19px 16px 16px;background:var(--dark);border-radius:19px;align-self:start;min-height:100%;color:#e0f0f3;container-type:inline-size}
+.key{justify-content:center;flex-wrap:wrap;gap:6px 22px;line-height:1.3;font-size:14px;font-weight:630;letter-spacing:.01em}
+.key span{gap:7px}
+.key span:before{content:"";width:11px;height:11px;border-radius:3px;background:#88ebc9}
+.key span+span:before{background:#b3d5fc}
+.key span:last-child:before{background:#ffd088}
+.stage figcaption{text-align:center;color:#b8d2dc;font-size:13px;line-height:1.35;max-width:62ch;margin:0 auto}
+#rig{width:100%;display:block;max-width:660px;height:auto;margin:8px auto 10px}
+#rig text{font:700 18px system-ui,"Segoe UI",sans-serif;fill:#9ff0cf}
+#rig .at-left{transform:translateX(12px)}
+#rig .at-right{transform:translateX(435px)}
+#rig .minor{font-weight:480;font-size:15px;fill:#d7e8ee}
+#rig .fixed{fill:#c4e1ff}
+#rig .cable{fill:#ffdb9d}
+#rig .rig-size{fill:#f4fafb;font-weight:650}
+.stage:not([data-variant=a]) .rig-a,.stage:not([data-variant=b]) .rig-b,.stage:not([data-variant=c]) .rig-c,.stage[data-variant=c] .rig-ab{display:none}
+html:not([data-rig-mode=c]) .dual-only,html[data-rig-mode=c] .return-dual{display:none}
+.return-dual{font-size:14px;font-weight:650;border:1px solid #97c5bd;background:var(--tint);padding:9px 13px;border-radius:9px;color:var(--teal)}
+.choice{grid-area:choice;padding:clamp(16px,2vw,25px) clamp(18px,2.1vw,27px) 0}
+.switch{padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#ecf3f2;gap:4px;border-radius:12px;margin:12px 0}
+.mode{padding:8px 5px;background:none;border:1px solid transparent;border-radius:9px;font-size:16px;line-height:1.3;font-weight:720}
+.mode small{display:block;font-weight:520;font-size:14px;margin-top:2px}
+.mode:hover{background:#dfebe9}
+.mode[aria-pressed=true]{background:white;border-color:#94bfb7;color:#005c52;box-shadow:0 2px 6px #153d4512}
+.wind-picker{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-top:7px;gap:7px}
+.wind-picker button{font-size:14px;line-height:1.3;font-weight:625;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:9px 2px}
+.wind-picker button[aria-pressed=true],.wind-picker button:hover{border-bottom-color:#0a8273;color:var(--teal)}
+html:not([data-wind=on]) .stage .wind-only,html:not([data-wind=on]) .dashboard .wind-only,html[data-wind=on] #rig .sky-arcs{display:none}
+html[data-wind=on] .watch-only,html:not([data-rig-mode=c]) .watch-only{display:none}
+.wind-info{background:var(--tint);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.wind-links{display:flex;flex-wrap:wrap;gap:9px 22px;font-size:15px;font-weight:650;margin:14px 0 22px}
+.dashboard{grid-area:dash;align-self:center;padding:17px clamp(18px,2.1vw,27px) 14px}
+.choice h2{font-size:clamp(21px,2.2vw,27px)}
+#rig-note{font-size:15px;color:var(--muted);margin:6px 0}
+#dual-view{font-size:15px}
+.playrow,.playrow>div,.rule-head,.ticks{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.playrow>div{gap:13px}
+.playrow>div b{font-size:19px}
+#play{display:inline-flex;align-items:center;justify-content:center;min-width:118px;padding:12px 16px;font-size:16px}
+#angle{min-width:5.5ch;text-align:right;font-size:18px;font-weight:700;color:var(--teal)}
+#phase{display:block;width:100%;height:28px;margin:6px 0 0}
+.ticks{color:#4d6972;font-size:13px;line-height:1.35}
+.rule{margin:16px 0;padding:13px 15px 12px;background:#f0f5f6;border:1px solid #e4eced;border-radius:12px}
+.rule-head{font-size:14px;line-height:1.35}
+.rule-head b{font-size:16px;white-space:nowrap;color:#005e55}
+.rule-track{height:20px;position:relative;margin:14px 8% 7px;border-bottom:2px solid #7d969c}
+.rule-span{position:absolute;inset:auto 0 0;height:9px;background:repeating-linear-gradient(to right,#849da3 0,#849da3 1px,transparent 1px,transparent 10%)}
+.rule-span:before,.rule-span:after,.rule-track:before{content:"";position:absolute;bottom:0;background:#517381;width:2px;height:16px}
+.rule-span:before{left:0}.rule-span:after{right:0}.rule-track:before{left:calc(50% - 1px)}
+#pointer{display:block;width:4px;height:23px;background:var(--teal);position:absolute;left:50%;bottom:-2px;transform:translateX(-50%)}
+#pointer:before{content:"";position:absolute;top:-3px;left:-4px;width:12px;height:12px;border-radius:50%;background:#00836f;box-shadow:0 0 0 2px #f0f5f6}
+.speeds{display:grid;grid-template-columns:1fr 1fr;gap:14px;color:var(--muted);font-size:14px;line-height:1.45}
+.speeds>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.speeds b{display:block;color:var(--ink);font-size:clamp(20px,2.1vw,26px);white-space:nowrap;margin:1px 0;letter-spacing:-.03em;line-height:1.27}
+.speeds #velocity{color:var(--teal)}
+.speeds small{font-size:14px}
+.micro{font-size:14px;color:var(--muted)}
+.dashboard .micro{margin-top:12px;line-height:1.44}
+.equations,.sync{margin-top:13px;border-top:1px solid var(--line)}
+.equations{font-size:14px}
+.variables{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:5px 0 12px}
+.variables label{font-weight:600;min-width:0}
+.variables input{display:block;padding:7px 9px;width:100%;min-width:0;margin-top:5px;font-size:16px;border:1px solid #aebfc2;border-radius:8px}
+.variables input:invalid{border-color:#b75021}
+#parameter-warning{color:#98330e}
+.formula{background:var(--tint);padding:10px 13px;border-radius:8px;font-size:15px}
+.notice{margin:14px 0 24px;background:var(--tint);border-radius:12px;padding:16px 22px;color:#114d4b}
+.stand-section{margin:18px 0;padding:26px}
+.section-head{margin-bottom:20px}
+.halves,.builds,.records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 30px}
+.halves h3,.records h3,.assembly h3,.outcome h3,.builds h3{margin-bottom:9px}
+.halves p,.builds p,.records p,.assembly li,.test-steps li{color:#264855}
+.builds{margin:20px 0;gap:16px}
+.builds article{border:1px solid var(--line);border-radius:15px;padding:18px}
+.diagram{margin:-18px -18px 17px;background:#f1f6f7;border-radius:14px 14px 0 0;padding:10px 12px}
+.diagram svg{width:100%;height:auto;max-width:470px;display:block;margin:auto}
+.mech-text{font:670 18px system-ui,"Segoe UI",sans-serif;fill:#274f6c}
+.mech-text .turns{fill:#086556}
+.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+.steps li{counter-increment:step}
+.assembly-grid{display:grid;grid-template-columns:.87fr 1.13fr;align-items:center;gap:20px 30px}
+.joint-figure{background:#f0f5f6;border:1px solid var(--line);padding:15px 16px;border-radius:13px;font-size:15px}
+.joint-figure svg{width:100%;height:auto;display:block}
+.joint-figure figcaption{margin:8px 0 9px;color:var(--muted)}
+.assembly-steps{grid-template-columns:1fr;gap:11px;margin:0}
+.wire-intro{margin:0 0 15px}
+.steps li:before{content:counter(step);display:inline-grid;place-items:center;min-width:26px;height:26px;color:var(--teal);font-size:14px;font-weight:700;border-radius:50%;background:var(--tint);margin-right:7px}
+.caution{margin:17px 0;background:#fff2da;border-left:4px solid #e4a344;border-radius:8px;padding:14px 17px;color:#673c12}
+.sub-link{font-weight:690}
+.transfer{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+.transfer h3{margin-bottom:9px}
+.transfer table{margin-top:15px;border-spacing:0;border-collapse:collapse;font-size:15px;text-align:left;width:100%}
+.transfer th,.transfer td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+.transfer thead{background:#e5f3f0;color:#035a51}
+.transfer th{width:24%}
+.transfer th+th{width:76%}
+.transfer tbody tr:last-child>*{border-bottom:0}
+#wind .outcome{padding-bottom:18px;margin:17px 0 0}
+.beats{list-style:none;margin:17px 0 10px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.run-goal{padding:13px 15px;margin:14px 0;background:var(--tint);border-radius:10px}
+.run-goal a{font-weight:655}
+.beats li{display:flex;flex-direction:column;gap:2px;background:#eef4f5;border-radius:11px;padding:13px 15px}
+.beats li:nth-child(even){background:var(--tint)}
+.beats b{font-size:19px;color:var(--teal)}
+.beats span{font-weight:650}
+.beats small{font-size:14px;color:var(--muted)}
+.test-steps{margin-top:19px;padding-top:18px;border-top:1px solid var(--line)}
+.sync{margin-top:20px}
+.save-log{margin-top:16px}
+.air-example{margin:21px 0;padding-top:18px;border-top:1px solid var(--line)}
+.air-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 10px}
+.air-pair>div{background:#f0f5f6;padding:14px 16px;border-radius:12px;display:grid;gap:4px}
+.air-pair b{color:var(--teal)}
+.air-pair span:last-child{font-size:14px;color:var(--muted)}
+.air-pair strong{font-size:23px;white-space:nowrap;letter-spacing:-.03em}
+.sync p,.outcome details p{padding-bottom:6px}
+.outcome{margin:14px 0 17px;background:#e6f4f1;border-radius:14px;padding:20px 22px 10px;color:#123e40}
+.outcome details{margin-top:7px}
+.foot{gap:10px 24px;flex-wrap:wrap;padding:6px 0 32px;font-size:14px}
+.foot a:last-child{margin-left:auto}
+@container (max-width:485px){
+ #rig .at-left{transform:translateX(47px)}
+ #rig .at-right{transform:translateX(431px)}
+ #rig text{font-size:22px}
+ #rig .minor{display:none}
+ .key{font-size:13px;gap:6px 13px}
+ .key span{gap:5px}
+ .key span:before{width:9px;height:9px}
+}
+@media(max-width:1020px){
+ .page{width:calc(100% - 34px)}
+ .model{grid-template-columns:55fr 45fr}
+ .stage{padding:16px 10px}
+ .steps{gap:16px}
+ .stand-section{padding:21px}
+}
+@media(max-width:850px){
+ .model{grid-template-areas:"choice" "stage" "dash";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+ .choice{padding:13px 15px}
+ .stage{padding:17px 14px;min-height:0;margin:0 13px;border-radius:13px}
+ #rig{max-width:570px}
+ .dashboard{padding:19px 22px 13px}
+ .choice h2{font-size:25px}
+ .speeds b{font-size:25px}
+ .lead{align-items:flex-start;flex-direction:column}
+ .masthead nav{gap:9px 16px}
+ .steps{grid-template-columns:1fr}
+ .assembly-grid{grid-template-columns:1fr}
+ .joint-figure svg{max-width:500px;margin:auto}
+ .builds{gap:11px}
+ .builds article{padding:14px}
+ .diagram{margin:-14px -14px 14px;padding-inline:5px}
+ .mech-text{font-size:20px}
+ .beats li{padding:12px 9px}
+}
+@media(max-width:700px){
+ .masthead{flex-direction:column;align-items:flex-start;gap:10px;padding:13px 0}
+ .masthead nav{font-size:14px}
+ .halves,.builds,.records,.air-pair{grid-template-columns:1fr}
+ .builds,.records{gap:17px}
+ .lead{margin-top:19px}
+ .lede{margin:12px 0 18px}
+ .stand-section{padding:18px 16px}
+ .notice{padding:14px 16px}
+ .beats{grid-template-columns:1fr;gap:4px}
+ .beats li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;padding:8px 12px}
+ .beats b{font-size:17px}
+ .section-head{margin-bottom:15px}
+ .outcome{padding:16px 15px 8px}
+ .foot{font-size:13px;gap:9px 15px}
+}
+@media(max-width:500px){
+ .page{width:calc(100% - 24px)}
+ .masthead nav{gap:4px 16px}
+ .masthead nav a{padding:3px 0}
+ .cta{width:100%;justify-content:center;padding:12px 11px;font-size:16px;gap:8px}
+ .model,.stand-section{border-radius:15px}
+ .stage{margin:0 -1px;border-radius:13px;padding:14px 7px}
+ #rig{margin:6px auto}
+ .stage figcaption{font-size:12px;padding-inline:5px}
+ .choice{padding:12px}
+ .choice #rig-note,.choice #dual-view{font-size:14px}
+ .dashboard{padding:16px 14px 7px}
+ .choice h2{font-size:21px}
+ .mode{font-size:14px;padding:8px 1px}
+ .mode small{font-size:12px}
+ .joint-figure{padding:12px 8px}
+ .wind-picker button{font-size:13px}
+ .transfer table{font-size:14px}
+ .transfer th,.transfer td{padding:10px 5px}
+ .speeds{gap:9px;font-size:13px}
+ .speeds>div+div{padding-left:10px}
+ .speeds b{font-size:clamp(19px,5.6vw,24px)}
+ .speeds small{font-size:13px}
+ .rule{padding:12px}
+ .playrow>div{gap:8px}
+ #angle,.playrow>div b{font-size:16px}
+ #play{min-width:105px;padding:11px 12px}
+ .caution{padding:12px}
+ .section-head h2{font-size:25px}
+ .mech-text{font-size:20px}
+}
+@media(max-width:360px){
+ .page{width:calc(100% - 20px)}
+ .stand-section{padding:17px 9px}
+ .key{font-size:12px;gap:5px 10px}
+ .cta{font-size:15px}
+ .dashboard{padding-inline:11px}
+ .rule-head{font-size:13px}
+ .rule-head b{font-size:15px}
+ .speeds{font-size:12px}
+ .beats li{padding:8px;grid-template-columns:38px 1fr auto;font-size:15px}
+ .foot a:last-child{margin-left:0}
+}
+@media print{
+ body{background:white}
+ .page{width:100%}
+ .masthead,.lead .cta,.choice,#play,#phase,#phase+.ticks,.foot{display:none}
+ .model,.stand-section{border:0;box-shadow:none;padding:0}
+ .stage,.diagram,.beats,.key{print-color-adjust:exact}
+ .stage,.builds article,.records>div,.steps li,.beats{break-inside:avoid}
+}
+.mw-wire{
+  --mw-ink:var(--ink,#153342);
+  --mw-muted:var(--muted,#47636c);
+  --mw-border:var(--line,#d1dfdf);
+  --mw-teal:var(--teal,#00695e);
+  --mw-tint:var(--tint,#e5f3f0);
+  --mw-mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+  container:mw / inline-size;
+  color:var(--mw-ink);
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.mw-wire *,.mw-wire *::before,.mw-wire *::after{box-sizing:border-box}
+.mw-wire .mw-fork span.mw-with-wind{display:inline}
+html[data-wind=off] .mw-wire .mw-fork span.mw-with-wind{display:none}
+.mw-wire p,.mw-wire h3,.mw-wire table,.mw-wire ol{margin:0}
+.mw-wire [hidden]{display:none!important}
+.mw-wire a{color:var(--mw-teal);text-underline-offset:.18em}
+.mw-wire .mw-warning{border-left:4px solid #c17414;padding:12px 16px;background:#fff6e6;color:#623e13;border-radius:0 10px 10px 0}
+.mw-wire .mw-warning strong{display:block;margin-bottom:2px}
+.mw-wire .mw-power{margin:18px 0 0;text-align:center}
+.mw-wire .mw-fork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:9px 0}
+.mw-wire .mw-fork>div{background:var(--mw-tint);border-radius:11px;padding:10px 8px;display:grid;align-content:start}
+.mw-wire .mw-fork b{font:700 18px/1.35 var(--mw-mono);color:var(--mw-teal)}
+.mw-wire .mw-fork span,.mw-wire .mw-power p,.mw-wire .mw-note,.mw-wire .mw-key,.mw-wire .mw-link p{font-size:15px}
+.mw-wire .mw-power p,.mw-wire .mw-note,.mw-wire .mw-link p{color:var(--mw-muted)}
+.mw-wire .mw-key{margin:16px 0}
+.mw-wire .mw-hint{color:var(--mw-teal);font-weight:620}
+.mw-wire .mw-grid,.mw-wire .mw-link,.mw-wire .mw-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mw-wire .mw-panel,.mw-wire .mw-link{min-width:0;background:#fff;border:1px solid var(--mw-border);border-radius:13px;overflow:hidden}
+.mw-wire .mw-panel h3{margin:0;font-weight:700;font-size:20px;line-height:1.24;background:#123947;color:#fff;padding:13px 15px;letter-spacing:-.02em}
+.mw-wire .mw-panel h3 span{display:block;font:600 13px/1.4 system-ui,"Segoe UI",sans-serif;letter-spacing:.025em;color:#bbebe2;margin-bottom:3px}
+.mw-wire .mw-note{padding:10px 14px 14px}
+.mw-wire .mw-note b,.mw-wire .mw-link b{color:var(--mw-ink)}
+.mw-wire .mw-link{align-items:center;margin-top:14px}
+.mw-wire .mw-link>div{padding:13px 0 13px 15px}
+.mw-wire .mw-link h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+.mw-wire table{border-collapse:collapse;table-layout:fixed;width:100%;font-variant-numeric:tabular-nums}
+.mw-wire th,.mw-wire td{vertical-align:middle;border:0;text-align:center;padding:0}
+.mw-wire .mw-net thead th,.mw-wire .mw-add thead th{padding:8px 2px;background:#edf3f4;color:#244958;font-size:14px;line-height:1.25;letter-spacing:0;font-weight:670}
+.mw-wire .mw-net thead th:nth-child(2){width:40%}
+.mw-wire .mw-net [data-mw]{--mw-line:#007a71;--mw-bg:#fff;background:var(--mw-bg);scroll-margin-top:12px}
+.mw-wire .mw-net [data-mw]>*{font:700 17px/1.1 var(--mw-mono);border-bottom:1px solid #e3ebeb;height:43px;padding:3px 1px}
+.mw-wire .mw-net [data-mw] .mw-g{--mw-line:#4c5868}
+.mw-wire .mw-net [data-mw] .mw-v{--mw-line:#b0342a}
+.mw-wire .mw-net [data-mw] .mw-r{--mw-line:#975700}
+.mw-wire samp{display:inline-block;vertical-align:middle;font:600 13px/1.3 var(--mw-mono);color:#345568;background:#eff3f5;border:1px solid #cfdddf;border-radius:4px;padding:1px 4px;white-space:nowrap;letter-spacing:0}
+.mw-wire .mw-net [data-mw] td:nth-child(2){position:relative;padding:0}
+.mw-wire .mw-net [data-mw] td:nth-child(2)::before{content:"";position:absolute;inset:calc(50% - 4px) 2px auto;border:0;height:8px;background:radial-gradient(circle 3.8px at 4px 50%,var(--mw-line) 95%,transparent),radial-gradient(circle 3.8px at calc(100% - 4px) 50%,var(--mw-line) 95%,transparent),linear-gradient(var(--mw-line),var(--mw-line)) center/ calc(100% - 8px) 2px no-repeat}
+.mw-wire .mw-net [data-mw] td:nth-child(2) span{position:relative;background:var(--mw-bg);color:var(--mw-line);display:inline-block;font:670 14px/1.35 system-ui,"Segoe UI",sans-serif;padding:2px 6px;white-space:nowrap}
+.mw-wire .mw-net [data-mw] td.mw-r span{border:1px solid #d5ab64;border-radius:4px;background:#fff6dd}
+.mw-wire .mw-net .mw-trigger{appearance:none;display:block;width:100%;min-height:42px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;line-height:1.2}
+.mw-wire .mw-net .mw-trigger:focus-visible{outline:2px solid #c36c05;outline-offset:-3px;border-radius:5px}
+.mw-wire .mw-net .mw-ready{cursor:pointer}
+.mw-wire .mw-net .mw-ready:is(:hover,:focus-within,.mw-current){--mw-bg:#e8f5f2}
+.mw-wire .mw-net .mw-current>*{border-bottom-color:transparent}
+.mw-wire .mw-net .mw-explain td{text-align:left;font:500 15px/1.48 system-ui,"Segoe UI",sans-serif;padding:3px 14px 12px;color:#143f43;border-bottom:1px solid #b1dcd4;background:#e8f5f2}
+.mw-wire .mw-more{margin-top:9px;border:1px solid var(--mw-border);border-radius:11px;background:#fff}
+.mw-wire .mw-more>summary{cursor:pointer;padding:13px 16px;font-weight:680;line-height:1.35;color:var(--mw-teal);border-radius:10px}
+.mw-wire .mw-more[open]>summary{background:#edf5f4;border-radius:10px 10px 0 0}
+.mw-wire .mw-more.mw-active{border-color:#74b8ab}
+.mw-wire .mw-more.mw-active>summary{background:var(--mw-tint)}
+.mw-wire .mw-fold{padding:14px 16px;font-size:15px}
+.mw-wire .mw-fold>*+*,.mw-wire .mw-fold li+li,.mw-wire .mw-boards p{margin-top:11px}
+.mw-wire .mw-fold ol{padding-left:1.4em}
+.mw-wire .mw-fold li::marker{font-weight:750;color:var(--mw-teal)}
+.mw-wire .mw-boards{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+.mw-wire .mw-bx caption{font-size:15px;color:var(--mw-muted);text-align:left;padding-bottom:7px;font-weight:680}
+.mw-wire .mw-bx th,.mw-wire .mw-bx td,.mw-wire .mw-add tbody td,.mw-wire .mw-add tbody th{font:650 15px/1.35 var(--mw-mono);padding:7px 1px;border:1px solid var(--mw-border)}
+.mw-wire .mw-bx th,.mw-wire .mw-add tbody th{background:#edf3f4}
+.mw-wire .mw-bx tr>*:first-child{width:7.6%}
+.mw-wire .mw-bx-s3 tr>*:first-child{width:18%}
+.mw-wire .mw-bx td:nth-child(2){background:#eff2f5}
+.mw-wire .mw-bx td:nth-child(3){background:#fff0eb;color:#9e342b}
+.mw-wire .mw-bx .mw-res{color:#875311;background:#fff4d8}
+.mw-wire .mw-add thead th:first-child{width:14%}
+.mw-wire .mw-add thead th:nth-child(2){width:29%}
+.mw-wire .mw-add thead th{border:1px solid var(--mw-border)}
+.mw-wire .mw-add tbody td:nth-child(2){color:var(--mw-teal);background:#f1faf8}
+.mw-wire .mw-sources{font-size:14px}
+@container mw (max-width:760px){
+  .mw-wire .mw-grid,.mw-wire .mw-link,.mw-wire .mw-boards{grid-template-columns:minmax(0,1fr)}
+  .mw-wire .mw-link{gap:0}
+  .mw-wire .mw-link>div{padding:12px 14px}
+  .mw-wire .mw-power p{text-align:left}
+  .mw-wire .mw-fork{gap:8px}
+  .mw-wire .mw-add samp{display:block;width:fit-content;margin:3px auto 0}
+}
+@container mw (max-width:420px){
+  .mw-wire .mw-warning,.mw-wire .mw-fold,.mw-wire .mw-more>summary{padding:11px 9px}
+  .mw-wire .mw-panel h3{font-size:18px;padding:12px}
+  .mw-wire .mw-fork span,.mw-wire .mw-net thead th,.mw-wire .mw-add thead th{font-size:13px}
+  .mw-wire .mw-fork b{font-size:16px}
+  .mw-wire .mw-net [data-mw]>*{font-size:15px}
+  .mw-wire .mw-net [data-mw] td:nth-child(2) span{font-size:12px;padding:2px 3px}
+  .mw-wire .mw-net samp{display:block;width:fit-content;margin:2px auto 0;padding:0 3px;font-size:12px}
+  .mw-wire .mw-net thead th:nth-child(2){width:39%}
+  .mw-wire .mw-bx th,.mw-wire .mw-bx td{font-size:12px;padding:7px 0}
+  .mw-wire .mw-add tbody td,.mw-wire .mw-add tbody th{font-size:13px}
+  .mw-wire .mw-add thead th{font-size:12px}
+  .mw-wire .mw-note{padding:10px}
+}
+@container mw (max-width:313px){
+  .mw-wire .mw-net thead th{font-size:12px}
+  .mw-wire .mw-add thead th{font-size:11px}
+  .mw-wire .mw-bx th,.mw-wire .mw-bx td{font-size:11px}
+  .mw-wire .mw-net [data-mw] td:nth-child(2) span{font-size:11.5px}
+}
+@media print{
+  .mw-wire .mw-hint,.mw-wire .mw-explain{display:none!important}
+  .mw-wire .mw-net [data-mw],.mw-wire .mw-fold li,.mw-wire .mw-add,.mw-wire .mw-bx{break-inside:avoid}
+  .mw-wire .mw-panel h3,.mw-wire .mw-panel h3 span{color:#153342;background:#fff}
+  .mw-wire .mw-net .mw-trigger{min-height:0}
+  .mw-wire .mw-net [data-mw]>*{height:auto;padding:5px 0}
+  .mw-wire .mw-panel,.mw-wire .mw-link{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+ <header class="masthead">
+  <a class="brand" href="../" aria-label="На главную Open800 M5"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M17 1V23H2Z" fill="#08786b"/><path d="M20 6L29 23H20Z" fill="#204b5a"/><path d="M2 26H30L26 30H7Z" fill="#204b5a"/></svg>OPEN 800 <span>/ M5</span></a>
+  <nav aria-label="Разделы стенда"><a href="#mechanics">Как собрать</a><a href="#wiring">Схема проводов</a><a href="#run">Опыт</a><a href="#data">Данные</a><a href="#wind">С ветром</a></nav>
+ </header>
+ <main>
+  <div class="lead">
+   <div><p class="kicker">Эскиз <span>·</span> ещё не испытан</p><h1 id="page-title">Двухосевой стенд качки</h1></div>
+   <a class="cta" href="./3d/?rig=c&amp;wind=1"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2L25 8V20L14 26L3 20V8Z M3 8L14 14L25 8 M14 14V26"/></svg>Покрутить стенд в 3D<span aria-hidden="true">→</span></a>
+  </div>
+  <p class="lede"><strong>Стол и основание остаются на месте.</strong> Рукой двигаем только рейку<span class="dual-only">: вбок — крен, вперёд и назад — дифферент. Можно и вместе</span>. <a href="#mechanics">Как собрать ↓</a> · <a href="#wiring">Две ESP32 и датчики ↓</a></p>
+
+  <section class="model" id="model" aria-label="Интерактивная модель качки">
+   <div class="choice">
+    <h2 id="model-title">Проверка одной оси</h2>
+    <p id="rig-note">На схеме качаем только вбок. Вторая ось временно зафиксирована.</p>
+    <a class="dual-only sub-link" href="./3d/?rig=c&amp;wind=1" id="dual-view">Обе оси в движении →</a>
+    <button class="return-dual" type="button">Вернуться к двум осям</button>
+    <div class="wind-picker" role="group" aria-label="Комплект датчиков">
+     <button id="wind-mode" type="button" aria-pressed="true">GPS и ветер</button>
+     <button id="gps-mode" type="button" aria-pressed="false">GPS и часы</button>
+    </div>
+   </div>
+   <figure class="stage" data-variant="c">
+    <div class="key"><span>Качается</span><span>Неподвижно</span><span>Кабели</span></div>
+    <svg xmlns="http://www.w3.org/2000/svg" id="rig" viewBox="0 -62 600 592" role="img" aria-labelledby="rig-title rig-desc">
+ <title id="rig-title">Стенд качки, вид спереди. Горизонтальная ось направлена на наблюдателя.</title>
+ <desc id="rig-desc">Две неподвижные опоры удерживают качающуюся рамку. На рейке наверху антенна AN181, GY-50, флюгер, анемометр и ESP32-C3, внизу — BNO085 и ESP32-S3. Вторая ось зафиксирована.</desc>
+ <defs>
+  <pattern id="rig-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#88bbc9" stroke-opacity=".14"/></pattern>
+  <pattern id="rig-hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 7L7 0M6 8L8 6" stroke="#b8d7f0" stroke-opacity=".18"/></pattern>
+  <g id="rig-trim"><rect width="24" height="5" x="-12" rx="1" fill="#14675f" stroke="#82e8ce"/></g>
+  <g id="rig-clamp" fill="#4a718c" stroke="#c3e1ff" stroke-width="1.7" stroke-linejoin="round">
+   <path d="M9 475H-6Q-12 475-12 481V506Q-12 512-6 512H9V505H-5V482H9Z"/>
+   <path d="M4 497V518M-3 518H11" stroke-linecap="round" stroke-width="3"/><rect x="-2" y="498" width="12" height="3" rx="1"/>
+  </g>
+  <g id="rig-stop" stroke="#b5d7f9" stroke-width="1.5">
+   <rect x="-20" width="20" y="-8" height="16" rx="2.5" fill="#527b9a"/>
+   <circle cx="-11.5" r="3" fill="#24415a"/><path d="M0-8V8" stroke="#e3edfa" stroke-width="3"/>
+  </g>
+  <g id="rig-datum" stroke="#c2dffc" stroke-width="1.5" fill="none"><path d="M-7 0H7M0-7V7"/><circle r="4"/></g>
+ </defs>
+ <rect x="0" y="-62" width="600" height="592" fill="url(#rig-grid)"/>
+ <g id="fixed-support" stroke-linejoin="round">
+  <g class="rig-ab">
+  <path id="rig-wall" d="M226 301H374V488H226Z" fill="#26465c" stroke="#83a6bf" stroke-width="2"/>
+  <path id="rig-texture" d="M226 301H374V488H226Z" fill="url(#rig-hatch)"/>
+  <path d="M237 409L208 481H237Z M363 409L392 481H363Z" fill="#4d728c" stroke="#98b9d1" stroke-width="2"/>
+  </g>
+  <g class="rig-c" stroke="#b0d1ee" stroke-width="2" fill="#456f8b">
+   <path d="M225 480L275 404Q300 385 325 404L375 480H353L314 422H286L247 480Z"/>
+   <path d="M228 474H254V480H228ZM346 474H372V480H346Z"/>
+  </g>
+  <path d="M199 480H401V489H199Z" fill="#567f9f" stroke="#b0d1ee" stroke-width="1.7"/>
+  <path d="M168 489H432V497H168Z" fill="#30495d" stroke="#86aacc" stroke-width="1.3"/>
+  <use href="#rig-clamp" x="203"/><use href="#rig-clamp" transform="translate(397 0) scale(-1 1)"/>
+  <g fill="#4f7695" stroke="#b7d6ef" stroke-width="1.5" class="rig-a">
+   <rect x="256" y="393" width="88" height="34" rx="7"/><circle cx="266" cy="410" r="4" fill="#26465c"/><circle cx="334" cy="410" r="4" fill="#26465c"/>
+  </g>
+  <g class="rig-b" fill="#4f7695" stroke="#b7d6ef" stroke-width="1.5">
+   <path d="M230 410H300V422H250V457H230Z"/><path d="M237 457L281 417" fill="none" stroke="#87acc8" stroke-width="7"/>
+   <path d="M240 405H300V410H240Z" fill="#dae4e9"/>
+  </g>
+  <g class="rig-ab">
+  <use id="left-stop" href="#rig-stop" transform="translate(282 327)"/>
+  <use id="right-stop" href="#rig-stop" transform="translate(318 327) scale(-1 1)"/>
+  <use href="#rig-datum" x="244" y="465"/><use href="#rig-datum" x="356" y="465"/>
+  </g>
+ </g>
+ <g stroke="#91bfc9" stroke-width="1.35" fill="none">
+  <path d="M300 37V410" stroke-dasharray="3 5"/>
+  <path d="M282.62 78.46L300 410 317.38 78.46" stroke-dasharray="5 6" stroke-opacity=".8"/>
+  <path d="M185 78H230M185 410H212M195 81V407"/>
+  <path d="M190 88L195 78 200 88M190 400L195 410 200 400"/>
+ </g>
+ <g transform="translate(195 244) rotate(-90)" text-anchor="middle">
+  <rect x="-68" y="-15" width="136" height="29" rx="6" fill="#103443"/>
+  <text id="arm-size" y="6" class="rig-size">1 000 мм</text>
+ </g>
+ <g id="rotor" transform="rotate(0 300 410)" stroke-linejoin="round">
+  <g class="rig-c" stroke="#9aebcc" stroke-width="2.1" fill="#227e6d">
+   <rect x="242" y="397" width="116" height="26" rx="5"/>
+   <path d="M250 410H350" stroke-width="6" stroke="#d6e5de"/>
+   <rect x="269" y="392" width="62" height="36" rx="6"/>
+   <circle cx="250" cy="410" r="6"/><circle cx="350" cy="410" r="6"/>
+  </g>
+  <path id="rail" d="M291 86H309V451H291Z" fill="#b28b60" stroke="#ffe0a4" stroke-width="1.8"/>
+  <path d="M296 152V196M296 220V302M296 423V440" stroke="#876644" stroke-width="1.5"/>
+  <g class="wind-only" id="vane" stroke-linecap="round">
+   <path d="M228 70H355L361 83V137L348 150H241L228 137V83Z" stroke="#92e7cc" stroke-width="2.5" fill="#12584e"/>
+   <path d="M249 67V58H269V67M259 63V-2M147-2H366" fill="none" stroke="#c3ded9" stroke-width="5"/>
+   <path d="M130-37H169V33H130Z" stroke="#9fe7d2" fill="#e1e9d9" stroke-width="2.3"/>
+   <path d="M136-36V32M151-36V32M164-36V32" stroke="#b8cabf" stroke-width="1.6"/>
+   <path d="M347-10H365L389-2L365 6H347Z" fill="#6ed9ba" stroke="#b4f7d9" stroke-width="2"/>
+   <circle cx="259" cy="-2" r="7" stroke="#b4f7d9" fill="#15876d" stroke-width="2.5"/>
+   <rect x="241" y="71" width="22" height="9" rx="2" fill="#53d3af" stroke="#9febcf" stroke-width="1.3"/>
+  </g>
+  <g id="top-pack">
+   <path d="M248 88H352V95H248Z" fill="#228373" stroke="#93eacc" stroke-width="1.8"/>
+   <path d="M262 86H338" stroke="#53cab0" stroke-width="4"/><path d="M271 84V71H329V84Z" fill="#f3d9b3" stroke="#ffedcd" stroke-width="1.8"/>
+   <path d="M277 70H323" stroke="#ffffff" stroke-width="2.5"/>
+   <g stroke="#76e6c6" stroke-linecap="round" fill="none" stroke-width="2" class="sky-arcs">
+    <path d="M283 57Q300 43 317 57M274 47Q300 25 326 47M265 37Q300 8 335 37"/>
+   </g>
+   <path d="M254 96L290 116H310L346 96" fill="none" stroke="#53ac96" stroke-width="4"/>
+   <rect x="256" y="102" width="88" height="39" rx="4" fill="#185548" stroke="#5dbea5"/>
+   <g fill="#209e83" stroke="#b2f6d5" stroke-width="1.5">
+    <rect x="260" y="105" width="34" height="30" rx="3"/><rect x="303" y="102" width="36" height="41" rx="3"/>
+   </g>
+   <path d="M266 109V131M288 109V131M308 107V138M334 107V138" stroke="#fff1bc" stroke-width="2.7" stroke-dasharray="2.4 3"/>
+   <rect x="271" y="114" width="12" height="12" rx="1" fill="#143a40"/>
+   <rect x="313" y="108" width="16" height="20" rx="1.5" fill="#bcd8d7" stroke="#d7f6eb"/>
+   <rect x="316" y="135" width="10" height="9" rx="1" fill="#e1e7e5"/>
+  </g>
+  <path d="M321 143V149Q321 153 312 153H307Q303 153 303 158V344" fill="none" stroke="#ffd088" stroke-width="4"/>
+  <path d="M308 129Q297 131 297 154V337L322 355M292 118H303" fill="none" stroke="#adf3d5" stroke-width="2"/>
+  <use href="#rig-trim" x="300" y="165"/><use href="#rig-trim" x="300" y="284"/>
+  <g class="wind-only" id="cups" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M259 148V177M220 177H315M259 177L278 193" stroke="#c3ded9" stroke-width="4"/>
+   <rect x="246" y="141" width="26" height="8" rx="2.5" fill="#53d3af" stroke="#9febcf" stroke-width="1.3"/>
+   <g stroke="#abf7df" stroke-width="1.8" fill="#278c79">
+    <path d="M242 165V189Q208 183 211 177Q211 170 242 165Z"/><path d="M305 165V189Q339 183 336 177Q336 170 305 165Z"/>
+    <ellipse cx="278" cy="193" rx="14" ry="12"/><ellipse cx="278" cy="193" rx="10" ry="8" fill="#155d53"/>
+    <circle cx="259" cy="177" r="6"/>
+   </g>
+  </g>
+  <rect x="254" y="352" width="92" height="47" rx="6" fill="#196c60" stroke="#84dfc5" stroke-width="1.5"/>
+  <rect x="261" y="364" width="32" height="30" rx="3" fill="#279779" stroke="#b8f4dc" stroke-width="1.7"/>
+  <path d="M266 368V391M288 368V391" stroke="#fff1bc" stroke-width="2.5" stroke-dasharray="2.5 3.2"/>
+  <rect x="271" y="374" width="12" height="11" rx="1" fill="#103d42"/>
+  <rect x="307" y="346" width="33" height="49" rx="3" fill="#228676" stroke="#b8f4dc" stroke-width="1.7"/>
+  <path d="M312 351V390M335 351V390" stroke="#fff1bc" stroke-width="2.5" stroke-dasharray="2.5 3.2"/>
+  <rect x="316" y="351" width="15" height="20" rx="1" fill="#d9e7db"/><rect x="318" y="386" width="11" height="10" rx="1.4" fill="#dde0df"/>
+  <path d="M303 343L300 392Q300 401 317 401H339M324 396Q325 401 339 397" fill="none" stroke="#ffd088" stroke-width="3"/>
+  <g class="rig-a"><rect x="283" y="397" width="34" height="34" rx="7" stroke="#a4ebd0" stroke-width="1.7" fill="#20816f"/></g>
+  <g class="rig-b"><path d="M294 387H300V410H294Z" stroke="#b9f4dc" fill="#228676"/></g>
+  <rect id="hand" x="288" y="429" width="24" height="28" rx="6" stroke="#a4ebd0" stroke-width="1.6" fill="#20816f"/>
+  <path id="grip" d="M292 437H308M292 443H308M292 449H308" stroke="#a4ebd0" stroke-width="2" fill="none"/>
+ </g>
+ <g id="pin" fill="#152e3d" stroke="#d9ebff" stroke-width="1.8">
+  <circle cx="300" cy="410" r="12" stroke-dasharray="3 2"/><circle cx="300" cy="410" r="6"/><path d="M296 410H304M300 406V414"/>
+ </g>
+ <g fill="none" stroke="#ffd088" stroke-width="3" stroke-linecap="round">
+  <path id="umbilical-1" d="M339 397C405 397 382 457 354 444S390 425 413 436"/>
+  <path id="umbilical-2" d="M339 401C398 401 378 450 354 440S390 421 413 432"/>
+ </g>
+ <g id="rig-leaders" fill="none" stroke="#89aebb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path id="lead-gps" d="M166 64H226L270 78"/><path id="lead-gyro" d="M149 141H221L259 120"/>
+  <path id="lead-vane" class="wind-only" d="M425-14H395L367-2"/><path id="lead-cups" class="wind-only" d="M425 178H376L336 177"/>
+  <path id="lead-c3" d="M425 125H371L340 122"/><path id="lead-cable" d="M425 206H355L307 194"/>
+  <path id="lead-bno" d="M164 338H214L260 377"/><path id="lead-s3" d="M425 344H373L341 363"/>
+  <path id="lead-stop" class="rig-ab" d="M425 275H386L340 327"/><path d="M168 389H216L251 410H287"/>
+  <path id="lead-frame" class="rig-c" d="M425 396H389L350 410"/>
+  <path d="M164 458H184L205 479M426 453L413 436"/>
+ </g>
+ <g id="rig-labels">
+  <g class="at-left">
+   <text y="60">AN181</text><text class="minor" y="82">Керамика вверх</text>
+   <text y="138">GY-50</text><text class="minor" y="160">Гироскоп топа</text>
+   <text y="335">BNO085</text><text class="minor" y="357">На рейке!</text>
+   <text y="386" id="axis-title" class="fixed">Болт M6</text><text class="minor" y="408">Центр на месте</text>
+   <text y="455" class="fixed" id="support-label">Опоры</text><text class="minor" y="477">На струбцинах</text>
+  </g>
+  <g class="at-right">
+   <text y="-18" class="wind-only">Флюгер</text><text class="minor wind-only" y="4">AS5600</text>
+   <text y="175" class="wind-only">Чашки</text><text class="minor wind-only" y="197">MT6701</text>
+   <text y="122">ESP32-C3</text><text class="minor" y="144">Данные топа</text>
+   <text y="225" class="cable">Жгут</text><text class="minor" y="247">UART, GND, USB</text>
+   <text y="272" class="fixed rig-ab">Упоры</text><text class="minor rig-ab" y="294">За ходом ±3°</text>
+   <text y="393" class="rig-c">Рамка</text><text class="minor rig-c" y="415">Две оси</text>
+   <text y="341">ESP32-S3</text><text class="minor" y="363">У оси</text>
+   <text y="450" class="cable">Петля USB</text><text class="minor" y="472">Не тянет рейку</text>
+  </g>
+ </g>
+</svg>
+    <figcaption>Вид спереди. Ось крена направлена на вас. Модули увеличены.<span class="wind-only"> Узел впереди показан в разрезе. Вращение чашек и флюгера здесь не моделируется.</span></figcaption>
+   </figure>
+   <div class="dashboard">
+    <p class="wind-only wind-info">AN181 в крышке. Флюгер — AS5600, чашки — MT6701. <a href="#wind">Как проверить ветер ↓</a></p>
+    <p class="watch-only wind-info">Часы лежат перед AN181 вдоль оси крена. На виде спереди показан только приёмник. <a href="#run">Как сравнить ↓</a></p>
+    <div class="playrow">
+     <button type="button" id="play"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path id="play-glyph" d="M3 1L15 8L3 15Z"/></svg><span id="play-text">Качать</span></button>
+     <div><b id="time">0,00 с</b><span id="angle">0,0°</span></div>
+    </div>
+    <label class="sr" for="phase">Момент в цикле качки</label>
+    <input type="range" id="phase" min="0" max="400" value="0" step="1">
+    <div class="ticks" aria-hidden="true"><span>0 с</span><span>1 с</span><span>2 с</span><span>3 с</span><span>4 с</span></div>
+    <div class="rule">
+     <div class="rule-head"><span>Положение антенны</span><b id="offset">0,0 мм</b></div>
+     <div class="rule-track"><span class="rule-span"></span><i id="pointer"></i></div>
+     <div class="ticks"><span id="left-mark">−52,3 мм</span><span>0</span><span id="right-mark">+52,3 мм</span></div>
+    </div>
+    <div class="speeds">
+     <div><span>Сейчас, со знаком</span><b id="velocity">+0,160 уз</b><small id="metric">+0,296 км/ч</small></div>
+     <div><span>Пик в центре</span><b id="peak">0,160 уз</b><small id="max-metric">0,296 км/ч</small></div>
+    </div>
+    <p class="micro">Расчёт, не показания GPS. «+» — вправо, «−» — влево. В крайних точках скорость нулевая. Вручную выдерживать 4 секунды не нужно.</p>
+    <details class="equations">
+     <summary>Изменить плечо и период · формулы</summary>
+     <div class="variables">
+      <label>Плечо L, мм<input type="number" id="arm" min="300" max="1200" step="1" value="1000" inputmode="numeric"></label>
+      <label>Период T, с<input type="number" id="period" min="2" max="12" step=".1" value="4" inputmode="decimal"></label>
+     </div>
+     <p id="parameter-warning" role="status" hidden>Нужно плечо 300–1200 мм и период 2–12 с с шагом 0,1. Пока показан предыдущий расчёт.</p>
+     <p>Меняются числа и темп, не размеры деталей на рисунке. Расчёт для одного направления: центр антенны в нейтрали над осью крена, вынос вдоль этой оси не добавляет скорости.</p>
+     <p>Для идеального движения амплитуда α = 3° = π/60 рад. При L в метрах и T в секундах:</p>
+     <p class="formula">φ = α · sin(2πt/T)<br>x = L · sin φ<br>v = L · cos φ · α · (2π/T) · cos(2πt/T)</p>
+     <p>Пик горизонтальной скорости <b id="max-ms">0,0822 м/с</b>. Из м/с в км/ч — умножить на 3,6; в узлы — на 3600/1852. Рука не даёт точную синусоиду: в опыте измеряем реальное движение.</p>
+    </details>
+    <noscript><p>Для покачивания включите JavaScript. Статический пример — 1 м, ±3°, 4 с.</p></noscript>
+   </div>
+  </section>
+  <aside class="notice"><b>Почему BNO085 не на основании?</b> Он изображает корпус яхты и должен <strong>поворачиваться вместе с рейкой</strong>. Нулевая скорость — у центра шарнира, а не у самого чипа.</aside>
+
+  <section class="stand-section" id="mechanics" aria-labelledby="mech-title">
+   <header class="section-head"><p class="kicker">01 / Механика</p><h2 id="mech-title">Простой шарнир на двух осях · 4 шага</h2></header>
+   <div class="assembly-grid">
+    <figure class="joint-figure">
+     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 202" role="img" aria-labelledby="gimbal-title">
+ <title id="gimbal-title">Вариант В сверху: передняя и задняя опоры удерживают наружную рамку за две цапфы. Внутренний держатель качается на второй, поперечной паре цапф.</title>
+ <g stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#ccdeec" stroke="#527b9a">
+   <rect x="163" y="12" width="104" height="22" rx="4"/><rect x="163" y="168" width="104" height="22" rx="4"/>
+   <path d="M173 23H180M250 23H257M173 179H180M250 179H257" stroke-width="4"/>
+  </g>
+  <path d="M209 24H221V64H209ZM209 138H221V178H209Z" fill="#91b9d1" stroke="#365d7c"/>
+  <path d="M125 54H305V148H125ZM138 67V135H292V67Z" fill-rule="evenodd" fill="#8ad6be" stroke="#177c69"/>
+  <path d="M131 95H194V107H131ZM236 95H299V107H236Z" stroke="#0f7566" fill="#44b799"/>
+  <rect x="188" y="76" width="54" height="50" rx="5" stroke="#137867" fill="#c6eee1"/>
+  <path d="M198 92H232V110H198Z" fill="#edc58b" stroke="#95653b"/>
+  <path d="M215 4V198M114 101H315" stroke="#52737d" stroke-dasharray="6 6" stroke-width="1.3"/>
+  <g fill="none" stroke="#50737e" stroke-width="1.5">
+   <path d="M84 44H207M99 142H125M273 94L321 74H396M230 110L311 156H343"/>
+  </g>
+ </g>
+ <g class="mech-text">
+  <text x="16" y="49">Крен</text><text x="15" y="148" class="turns">Рамка</text>
+  <text x="419" y="62" text-anchor="end" class="turns">Дифферент</text>
+  <text x="345" y="162" class="turns">Рейка</text>
+ </g>
+</svg>
+     <figcaption>Вид сверху. Передняя и задняя опоры держат рамку. Внутри неё поворачивается держатель рейки.</figcaption>
+     <a class="sub-link" id="gimbal-3d" href="./3d/?rig=c&amp;wind=1&amp;view=joint">Рассмотреть шарнир в 3D →</a>
+    </figure>
+    <ol class="steps assembly-steps">
+     <li><b>Основание.</b> Доску зажать двумя струбцинами на жёстком столе. Поставить две одинаковые опоры друг напротив друга: одну спереди, другую сзади.</li>
+     <li><b>Первая ось — крен.</b> Между опорами подвесить открытую рамку на двух коротких болтах M6. Рамка должна свободно качаться влево и вправо.</li>
+     <li><b>Вторая ось — дифферент.</b> Ещё двумя такими же болтами закрепить держатель внутри рамки поперёк первой оси. Он качается вперёд и назад. Обе оси проходят через один центр.</li>
+     <li><b>Рейка и датчики.</b> Зажать цельную рейку в держателе: вниз около 12 см под ручку, вверх 1 м до антенны. BNO085 и S3 — на рейке у шарнира. GPS, GY-50, C3 и ветроузел — наверху, керамика GPS смотрит в небо.</li>
+    </ol>
+   </div>
+   <p class="caution"><strong>Не отпускать ручку.</strong> Верх тяжелее низа. До установки электроники проверить встроенные упоры обеих осей примерно на ±5°. Они должны встречать рамку и держатель, не датчики и не провода. Между опытами фиксировать рейку.</p>
+   <p>Две одинаковые опоры, рамка и держатель — кандидаты для 3D-печати. Это эскиз: длину болтов, зазоры и прочность ещё нужно проверить. Моторы и противовесы не нужны.</p>
+   <details class="sync">
+    <summary>Крепёж, проводка и проверка свободного хода</summary>
+    <p>Всего четыре одинаковых коротких болта M6 с шайбами и самоконтрящимися гайками. Через центр рейки ничего не пропускать. В зоне трения нужна гладкая часть болта без резьбы. Убрать люфт, но не зажать шарнир. Съёмные фиксаторы нуля позволяют оставить свободной только одну ось.</p>
+    <p>Лёгкие платы закрепить на изолирующих стойках. Вести жгут по рейке, два USB вывести свободной петлёй подальше от болтов, упоров и струбцин. Без питания проверить весь ход в обоих направлениях и по диагонали. Магниты, чашки, перо и кабель не должны мешать друг другу.</p>
+   </details>
+   <details id="other-rigs" class="sync">
+    <summary>Другие варианты · только для проверки по одной оси</summary>
+    <p>Это прежние одноосевые эскизы. Для второго направления повернуть <b>оба датчика движения и их систему координат на 90°</b> вокруг вертикали относительно шарнира, заново проверить ноль и знаки. Поворот всей стойки вместе с установленными датчиками этого не заменяет. Два наклона одновременно такие варианты не дают.</p>
+    <div class="switch" role="group" aria-label="Какой шарнир показать на схеме">
+     <button type="button" class="mode" data-rig="c" aria-pressed="true"><span>Две оси</span><small>Основной</small></button>
+     <button type="button" class="mode" data-rig="a" aria-pressed="false"><span>А · Ось M6</span><small>Плечо 1 м</small></button>
+     <button type="button" class="mode" data-rig="b" aria-pressed="false"><span>Б · Петля</span><small>Плечо 0,5 м</small></button>
+    </div>
+    <div class="wind-links"><a class="sub-link" href="#model">Перейти к выбранной схеме ↑</a><a id="joint-3d" href="./3d/?rig=c&amp;wind=1&amp;view=joint">Этот узел в 3D →</a></div>
+   <div class="builds">
+    <article>
+     <div class="diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 202" role="img" aria-labelledby="axle-title">
+ <title id="axle-title">Вариант А сбоку: ось M6 в двух опорах, между ними вращается втулка, с ней соединена рейка.</title>
+ <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+  <g stroke="#547994" fill="#caddeb">
+   <path d="M22 18H48V170H22Z"/><path d="M48 131H301V151H48Z"/>
+   <rect x="112" y="77" width="22" height="55" rx="4"/>
+   <rect x="255" y="77" width="22" height="55" rx="4"/>
+   <path d="M48 151L89 151 48 170Z"/>
+   <path d="M28 37H41M28 109H41M28 143H41" stroke-width="4"/>
+  </g>
+  <g fill="#83d5bd" stroke="#117964">
+   <path d="M182 83V43H349V60H205V83Z"/>
+   <rect x="144" y="79" width="101" height="42" rx="6"/>
+   <rect x="327" y="26" width="21" height="54" rx="3"/>
+  </g>
+  <path d="M348 10H370V181H348Z" fill="#eac792" stroke="#997241"/>
+  <path d="M359 26V43M359 104V146" stroke="#b48b55"/>
+  <g stroke="#415f73" fill="#f3f6f7">
+   <rect x="139" y="84" width="4" height="32"/><rect x="246" y="84" width="4" height="32"/>
+   <path d="M81 94H302V106H81Z"/><path d="M72 86H86V114H72Z"/>
+   <path d="M285 88H299V112H285Z"/><path d="M277 91H282V109H277Z"/>
+  </g>
+  <path d="M61 100H318" stroke="#607b87" stroke-width="1" stroke-dasharray="8 5"/>
+  <g fill="none" stroke="#5d7e89" stroke-width="1.5">
+   <path d="M88 25H64L48 39M187 27V42M123 153V166H267V153M310 114L320 129V148M371 52H395V123"/>
+  </g>
+ </g>
+ <g class="mech-text">
+  <text x="57" y="24">Щит</text><text x="185" y="24" text-anchor="middle" class="turns">Втулка</text>
+  <text x="195" y="189" text-anchor="middle">Две опоры</text><text x="321" y="169" text-anchor="middle">M6</text>
+  <text transform="translate(405 161) rotate(-90)" text-anchor="middle" class="turns">Рейка</text>
+ </g>
+</svg>
+     </div>
+     <h3>А · Болт M6 и поворотная втулка</h3>
+     <p>Для рейки примерно 20 × 10 мм оставить около 120 мм ниже оси под ручку. От оси до центра антенны — 1000 мм. На жёстком щите две опоры, между ними втулка, связанная с рейкой. Пластиковые опоры и держатель можно будет напечатать.</p>
+     <p>Вставить металлический болт M6 гладкой частью в зону вращения. Шайбы и самоконтрящаяся гайка удерживают ось, не зажимая втулку. Убедиться, что нет заметного люфта, заедания и трения рейки о щит.</p>
+    </article>
+    <article>
+     <div class="diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 202" role="img" aria-labelledby="hinge-title">
+ <title id="hinge-title">Вариант Б спереди: неподвижная створка на горизонтальной полке, вертикальная створка прикручена к колодке, угол 90 градусов.</title>
+ <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+  <g stroke="#547994" fill="#caddeb">
+   <path d="M24 13H47V183H24Z"/><path d="M47 125H202V147H47Z"/>
+   <path d="M47 147H111L47 182Z"/><path d="M30 33H41M30 134H41" stroke-width="4"/>
+   <path d="M97 115H222V125H97Z" fill="#7fa3c0"/>
+   <path d="M114 115L114 137M168 115L168 137M110 115H118M164 115H172" stroke="#486c88" stroke-width="3"/>
+  </g>
+  <g fill="#83d5bd" stroke="#117964">
+   <path d="M217 33H227V119H217Z"/><rect x="227" y="23" width="32" height="107" rx="3"/>
+   <path d="M220 47H244M220 81H244M220 43V51M220 77V85" stroke="#117964" stroke-width="3"/>
+  </g>
+  <path d="M259 8H281V184H259Z" fill="#eac792" stroke="#997241"/><path d="M269 25V67M269 125V169" stroke="#b48b55"/>
+  <circle cx="221" cy="120" r="13" fill="#edf6fa" stroke="#486c88"/><circle cx="221" cy="120" r="5" fill="#486c88"/>
+  <g stroke="#5d7e89" stroke-width="1.5" fill="none">
+   <path d="M183 108Q189 83 209 82M184 107L181 101M184 107L189 103M209 82L203 78M209 82L204 87"/>
+   <path d="M106 42L125 58V112M292 50H284M304 98H283M288 158H250L229 130"/>
+  </g>
+ </g>
+ <g class="mech-text">
+  <text x="62" y="28">Створка</text><text x="145" y="89" class="turns">90°</text>
+  <text x="91" y="175">Полка</text><text x="296" y="55" class="turns">Колодка</text>
+  <text x="307" y="104" class="turns">Рейка</text><text x="295" y="164">Штифт</text>
+ </g>
+</svg>
+     </div>
+     <h3>Б · Обычная петля без принтера</h3>
+     <p>Жёстко прикрутить полку к стойке. Одна створка петли лежит на полке, другая стоит вертикально на боковой грани колодки рейки. В нейтрали между ними 90°. Горизонтальный штифт направлен на вас. Ручку вынести перед полкой, чтобы не задевала её.</p>
+     <p>Выбрать петлю без ощутимого люфта и пружины. Плечо 500 мм: разметка ±26,2 мм, пик всего 0,080 уз при том же темпе. Удобно проверить механику и знаки, но GPS труднее отличить это движение от шума.</p>
+    </article>
+   </div>
+   </details>
+  </section>
+
+  <section id="wiring" class="stand-section" aria-labelledby="wire-title">
+   <header class="section-head"><p class="kicker">02 / Электрика</p><h2 id="wire-title">Как соединить модули</h2></header>
+   <p class="wire-intro"><b>Наверху C3</b> собирает GPS, угловую скорость, направление и скорость ветра. <b>У шарнира S3</b> читает BNO085 и получает данные C3 по двум проводам: сигнал и общая земля. <a href="#mw-wind">Флюгер и чашки ↓</a></p>
+   <div class="mw-wire">
+  <aside class="mw-warning">
+    <strong>Оба USB пока вынуты. Экран не подключай.</strong>
+    Это отдельный стенд, не монтаж на печатные платы. В старой дорожной программе C3 ножка <b>3</b> управляет экраном, а здесь на неё приходит выход GPS. Два выхода соединять нельзя. Если неизвестно, что загружено, остановись на прозвонке без питания.
+  </aside>
+
+  <div class="mw-power">
+    <strong>Один USB-хаб с общим выключателем · два кабеля</strong>
+    <div class="mw-fork">
+      <div><b>USB → C3</b><span>3V3 для AN181 и GY-50<span class="mw-with-wind">, а также AS5600 и MT6701</span></span></div>
+      <div><b>USB → S3</b><span>3V3 только для GY-BNO08X</span></div>
+    </div>
+    <p>Плюсы <b>3V3</b> двух плат не соединяй. Контакты <b>5V</b> не используй. Между платами идут только общий минус и один сигнал. Не бери питание от двух разных ПК.</p>
+  </div>
+
+  <p class="mw-key"><strong>Ищи надпись у штырька.</strong> Например, <b>3</b> — это GPIO3, не третий штырёк и не питание <b>3V3</b>. На некоторых платах G означает GND. Адреса вроде <samp>A40</samp> — отверстия макетки. Без адресов — прямой провод.<span class="mw-hint" hidden> Нажми на строку, чтобы увидеть оба конца провода.</span></p>
+
+  <div class="mw-grid">
+    <div class="mw-panel">
+      <h3><span>У конца рейки</span>ESP32-C3 SuperMini</h3>
+      <table class="mw-net" aria-label="C3 и пять проводов AN181">
+        <thead><tr><th scope="col">C3</th><th scope="col">Линия</th><th scope="col">AN181</th></tr></thead>
+        <tbody>
+          <tr data-mw="an-g" data-tip="GND платы C3 → A40. Вставь штырёк от G приёмника в B40."><th scope="row">GND <samp>A40</samp></th><td class="mw-g"><span>Минус</span></td><td>G <samp>B40</samp></td></tr>
+          <tr data-mw="an-v" data-tip="3V3 платы C3 → A42. Провод V приёмника → B42. Перед установкой GPS проверь напряжение B42 относительно B40."><th scope="row">3V3 <samp>A42</samp></th><td class="mw-v"><span>3,3 В →</span></td><td>V <samp>B42</samp></td></tr>
+          <tr data-mw="an-t" data-tip="GPIO3 платы C3 → A44. Провод T приёмника → B44. GPS передаёт, C3 принимает."><th scope="row">3 <samp>A44</samp></th><td><span>← Данные</span></td><td>T <samp>B44</samp></td></tr>
+          <tr data-mw="an-r" data-tip="GPIO4 платы C3 → A46. Ножки одного резистора 220 Ом вставь в C46 и C49. Провод R приёмника → B49. Перемычки в обход резистора не должно быть."><th scope="row">4 <samp>A46</samp></th><td class="mw-r"><span>220 Ом →</span></td><td>R <samp>B49</samp></td></tr>
+          <tr data-mw="an-p" data-tip="GPIO0 платы C3 → A51. Провод P приёмника → B51. Секундная метка приходит на C3, отдельного провода PPS к S3 нет."><th scope="row">0 <samp>A51</samp></th><td><span>← PPS</span></td><td>P <samp>B51</samp></td></tr>
+        </tbody>
+      </table>
+      <p class="mw-note"><b>R — вход GPS.</b> Между <b>C46 и C49</b> поставь один резистор 220 Ом. P — секундная метка, не плюс.</p>
+      <table class="mw-net" aria-label="C3 и гироскоп GY-50">
+        <thead><tr><th scope="col">C3</th><th scope="col">I²C</th><th scope="col">GY-50</th></tr></thead>
+        <tbody>
+          <tr data-mw="gy-g" data-tip="Оставь GND платы C3 в A40. В C40 вставь провод от GND гироскопа. B40 уже занят минусом GPS."><th scope="row">GND <samp>A40</samp></th><td class="mw-g"><span>Минус</span></td><td>GND <samp>C40</samp></td></tr>
+          <tr data-mw="gy-v" data-tip="Оставь 3V3 платы C3 в A42. В C42 вставь провод от VCC гироскопа. B42 уже занят питанием GPS."><th scope="row">3V3 <samp>A42</samp></th><td class="mw-v"><span>3,3 В →</span></td><td>VCC <samp>C42</samp></td></tr>
+          <tr data-mw="gy-sda" data-tip="GPIO6 платы C3 → A53. В C53 вставь провод от SDA гироскопа. Оставь этот провод коротким, рядом с C3."><th scope="row">6 <samp>A53</samp></th><td><span>↔ Данные</span></td><td>SDA <samp>C53</samp></td></tr>
+          <tr data-mw="gy-scl" data-tip="GPIO7 платы C3 → A55. В C55 вставь провод от SCL гироскопа. Это тактовая линия, не SDA."><th scope="row">7 <samp>A55</samp></th><td><span>Такт →</span></td><td>SCL <samp>C55</samp></td></tr>
+        </tbody>
+      </table>
+      <p class="mw-note">Возьми <b>второй GY-50</b>, отвечавший на <b>0x69</b> с ID <b>0xD3</b>. Только четыре провода. Не меняй CS и SDO, не замыкай SDO на землю.</p>
+    </div>
+
+    <div class="mw-panel">
+      <h3><span>У оси, на подвижной части</span>ESP32-S3 N16R8</h3>
+      <table class="mw-net" aria-label="S3 и десять выводов GY-BNO08X с BNO085">
+        <thead><tr><th scope="col">S3</th><th scope="col">SPI</th><th scope="col">GY-BNO08X</th></tr></thead>
+        <tbody>
+          <tr data-mw="bn-g" data-tip="GND платы S3 → F58. Провод GND модуля GY-BNO08X → G58."><th scope="row">GND <samp>F58</samp></th><td class="mw-g"><span>Минус</span></td><td>GND <samp>G58</samp></td></tr>
+          <tr data-mw="bn-v" data-tip="3V3 платы S3 → F62. Провод VCC модуля → G62. Эту группу не связывай с A42."><th scope="row">3V3 <samp>F62</samp></th><td class="mw-v"><span>3,3 В →</span></td><td>VCC <samp>G62</samp></td></tr>
+          <tr data-mw="bn-ps1" data-tip="Оставь 3V3 платы S3 в F62. Провод PS1 модуля → I62. Это буква I между H и J."><th scope="row">3V3 <samp>F62</samp></th><td class="mw-v"><span>3,3 В →</span></td><td>PS1 <samp>I62</samp></td></tr>
+          <tr data-mw="bn-ps0" data-tip="Оставь 3V3 платы S3 в F62. В H62 вставь PS0 модуля. Это выбор SPI, а не GPIO0 и не кнопка BOOT платы S3."><th scope="row">3V3 <samp>F62</samp></th><td class="mw-v"><span>3,3 В →</span></td><td>PS0 <samp>H62</samp></td></tr>
+          <tr data-mw="bn-sck" data-tip="GPIO18 платы S3 напрямую к выводу SCL/SCK модуля. В этом режиме это тактовая линия SPI."><th scope="row">18</th><td><span>SCK →</span></td><td>SCL</td></tr>
+          <tr data-mw="bn-miso" data-tip="GPIO16 платы S3 напрямую к SDA/MISO модуля. Данные идут из BNO085 в S3. Не соединяй с SDA гироскопа у GPS."><th scope="row">16</th><td><span>← MISO</span></td><td>SDA</td></tr>
+          <tr data-mw="bn-mosi" data-tip="GPIO17 платы S3 напрямую к ADDR/MOSI модуля. В режиме SPI это вход данных BNO085, не перемычка адреса."><th scope="row">17</th><td><span>MOSI →</span></td><td>ADDR</td></tr>
+          <tr data-mw="bn-cs" data-tip="GPIO15 платы S3 напрямую к CS модуля. Между обменами программа должна держать CS в единице."><th scope="row">15</th><td><span>Выбор →</span></td><td>CS</td></tr>
+          <tr data-mw="bn-int" data-tip="GPIO6 платы S3 напрямую к INT модуля. Готовность данных сигнализирует сам датчик низким уровнем."><th scope="row">6</th><td><span>← Готов</span></td><td>INT</td></tr>
+          <tr data-mw="bn-rst" data-tip="GPIO5 платы S3 напрямую к RST модуля. Не соединяй RST датчика с кнопкой RESET или контактом EN самой S3."><th scope="row">5</th><td><span>Сброс →</span></td><td>RST</td></tr>
+        </tbody>
+      </table>
+      <p class="mw-note"><b>Сверь именно свой модуль:</b> фиолетовая плата с десятью штырьками. На ней SCL/SCK, SDA/MISO и ADDR/MOSI — по одному контакту с двумя названиями. Площадку BOOT не замыкай.</p>
+    </div>
+  </div>
+
+  <div class="mw-link">
+    <div>
+      <h3>Между C3 и S3 — только две жилы</h3>
+      <p>Сначала общий минус. Сигнал и землю веди рядом. Ищи именно цифры <b>10</b> и <b>1</b>, а не надписи TX и RX на платах. Обратного провода данных нет.</p>
+    </div>
+    <table class="mw-net" aria-label="Две жилы между отладочными платами">
+      <thead><tr><th scope="col">C3</th><th scope="col">Связь</th><th scope="col">S3</th></tr></thead>
+      <tbody>
+        <tr data-mw="link-g" data-tip="Одна перемычка D40 → H58 связывает минусы. На столе A40 уже идёт к GND платы C3, F58 — к GND платы S3."><th scope="row">GND <samp>D40</samp></th><td class="mw-g"><span>Общий</span></td><td>GND <samp>H58</samp></td></tr>
+        <tr data-mw="link-tx" data-tip="GPIO10 платы C3 напрямую к GPIO1 платы S3. UART с логикой 3,3 В, 115200 бит/с, 8N1. Никаких 5 В и преобразователей в этой цепи."><th scope="row">10 · TX</th><td><span>UART →</span></td><td>1 · RX</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mw-key">Это короткая пробная линия <b>3,3 В · 115200 · 8N1</b>. Начни на столе. На рейке проверь её заново. Длинный кабель мачты требует отдельной схемы RS-485 с развязкой: там так соединять земли нельзя. Модуль MAX на 5 В здесь не нужен.</p>
+
+  <details class="mw-more mw-wind" id="mw-wind">
+    <summary>С ветром · ещё два датчика у C3</summary>
+    <div class="mw-fold">
+      <p><b>В полном комплекте подключи оба датчика.</b> После базовой пробы отключи оба USB. Не снимай GY-50. Подключи флюгер AS5600 и датчик чашек MT6701 параллельно ему. На S3 и между платами ничего не меняется.</p>
+      <p>На том же нижнем поле BX-4123 добавь <b>четыре перемычки</b> «папа–папа» из E в A. Дальше — по четыре провода к каждой плате. Восемь «мама–папа» подойдут для штырьков; если на конце уже «мама», вставь «папа–папа».</p>
+      <table class="mw-add" aria-label="Общая шина гироскопа, флюгера и анемометра у C3">
+        <thead><tr><th scope="col">C3</th><th scope="col">Перемычка</th><th scope="col">AS5600<br>флюгер</th><th scope="col">MT6701<br>чашки</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GND</th><td>E40–A57</td><td>GND <samp>B57</samp></td><td>GND <samp>C57</samp></td></tr>
+          <tr><th scope="row">3V3</th><td>E42–A59</td><td>VCC <samp>B59</samp></td><td>VCC <samp>C59</samp></td></tr>
+          <tr><th scope="row">6</th><td>E53–A61</td><td>SDA <samp>B61</samp></td><td>A/SDA <samp>C61</samp></td></tr>
+          <tr><th scope="row">7</th><td>E55–A63</td><td>SCL <samp>B63</samp></td><td>B/SCL <samp>C63</samp></td></tr>
+        </tbody>
+      </table>
+      <p><b>Пример:</b> E53 соединён внутри с A53 и C53. Поставь E53–A61. В B61 вставь SDA флюгера, в C61 — провод A датчика чашек. Буква A у пайки MT6701 и ряд A макетки — разные вещи. У MT6701 сохрани режим IIC, Z оставь свободным. У AS5600 не меняй OUT и DIR.</p>
+      <ol>
+        <li><b>По одному.</b> Подключи сначала AS5600, потом MT6701, каждый раз при снятом питании. Проверь примерно 3,3 В на VCC относительно GND каждого модуля под нагрузкой. Добавление GPS к комплекту трёх датчиков ещё не проверено. При просадке или перезапуске остановись.</li>
+        <li><b>Проверка I²C.</b> Должны отвечать 0x36 (флюгер), 0x06 (чашки), 0x69 (гироскоп). На модулях уже могут стоять резисторы от линий к питанию — подтяжки. Они складываются параллельно, поэтому новые пары на каждый датчик не добавляй. Обе линии в паузе должны быть высокими, не 5 В. При ошибках проверь каждую плату отдельно и укороти провода.</li>
+        <li><b>Проверка магнитов.</b> Свой магнит по центру каждого датчика, закреплён на своей оси. Поверни только флюгер, затем только чашки. Меняться должен угол соответствующего датчика; если движутся оба показания, проверь взаимное влияние магнитов и крепления.</li>
+      </ol>
+      <p><b>На рейке:</b> рядом с C3 нужны четыре отдельные группы контактов — GND, 3V3, SDA и SCL. Подойдут закреплённые изолированные разветвители или небольшая макетка, если она есть. Сохрани отдельные ветви питания GPS и его собственные T, R, P. Не тяни I²C вниз по рейке.</p>
+      <p><a href="../mast-bench/#step-5">На прежней проверке</a> все три адреса ответили 30 раз из 30 без GPS. <a href="../mast-bench/esp-current.html#mt6701">Подписи MT6701</a> взяты оттуда, но не номера отверстий и не питание через шунт. TopV7 читает углы; CabinRx показывает признак <b>angles</b>, а не сами отсчёты. Чтобы получить скорость ветра, нужны обороты за время и калибровка чашек. Флюгеру отдельно нужен ноль направления.</p>
+    </div>
+  </details>
+
+  <details class="mw-more">
+    <summary>Куда вставлять провода на BX-4123</summary>
+    <div class="mw-fold">
+      <p>Положи обе ESP и модули рядом с макеткой на изолирующую поверхность. Клеммы сверху. Работай только на <b>нижнем белом поле, 40–63</b>. Верхнее поле и боковые полосы +/− не трогай. Старую схему с экраном сюда не добавляй.</p>
+      <p>На пустом поле прозвони группы. При одинаковом номере <b>A–E</b> соединены между собой, <b>F–J</b> — отдельно. Например, A40 звонится с B40, C40 и D40, но не с F40 и не с A42. Если иначе — не собирай по этим адресам.</p>
+      <div class="mw-boards">
+        <div>
+          <table class="mw-bx" aria-label="Занятые гнёзда A–D, C3, AN181 и GY-50">
+            <caption>Сторона A–E · конец рейки</caption>
+            <thead><tr><th></th><th>40</th><th>42</th><th>44</th><th>46</th><th>49</th><th>51</th><th>53</th><th>55</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>GND</td><td>3V3</td><td>3</td><td>4</td><td>·</td><td>0</td><td>6</td><td>7</td></tr>
+              <tr><th scope="row">B</th><td>G</td><td>V</td><td>T</td><td>·</td><td>R</td><td>P</td><td>·</td><td>·</td></tr>
+              <tr><th scope="row">C</th><td>GND</td><td>VCC</td><td>·</td><td class="mw-res" colspan="2">220 Ω</td><td>·</td><td>SDA</td><td>SCL</td></tr>
+              <tr><th scope="row">D</th><td>H58</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+            </tbody>
+          </table>
+          <p><b>A</b> — к C3, <b>B</b> — к GPS, <b>C</b> — к GY-50 и резистор между C46 и C49. <b>D40</b> — перемычка в H58.</p>
+        </div>
+        <div>
+          <table class="mw-bx mw-bx-s3" aria-label="Занятые гнёзда F–I, S3 и BNO085">
+            <caption>Сторона F–J · у оси</caption>
+            <thead><tr><th></th><th>58</th><th>62</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">F</th><td>GND</td><td>3V3</td></tr>
+              <tr><th scope="row">G</th><td>GND</td><td>VCC</td></tr>
+              <tr><th scope="row">H</th><td>D40</td><td>PS0</td></tr>
+              <tr><th scope="row">I</th><td>·</td><td>PS1</td></tr>
+            </tbody>
+          </table>
+          <p><b>F</b> — к S3. <b>G58, G62, H62, I62</b> — к BNO085. Провод H58–D40 уже учтён слева. Шесть сигнальных проводов SPI и линия 10 → 1 идут напрямую.</p>
+        </div>
+      </div>
+      <p><b>Показаны только занятые номера.</b> Точка — оставить пустым. Повторный адрес, например A40 или F62, означает тот же провод: не вставляй второй.</p>
+      <p><b>Что взять.</b> Если на обеих ESP и двух гироскопах штырьки: 17 перемычек «мама–папа», 7 «мама–мама», 6 «папа–папа» и резистор 220 Ом. Из шести «папа–папа» пять вставь в уже припаянные гнёзда «мама» AN181, шестая — для D40–H58. Сверяй буквы на GPS, не цвет.</p>
+      <p><b>На рейку</b> перенеси те же соединения, не тяжёлую макетку. В каждом узле сделай свои компактные изолированные разветвления GND и 3V3. Сохрани резистор у C3 и короткие провода к местным датчикам. Зафиксируй жгут без натяга на пайке. У оси оставь свободную петлю двух USB.</p>
+    </div>
+  </details>
+
+  <details class="mw-more">
+    <summary>В каком порядке проверять и когда остановиться</summary>
+    <div class="mw-fold">
+      <ol>
+        <li><b>Без питания.</b> Оба USB вынуты, между платами пока нет ни одной жилы. Чёрный щуп в COM, красный в VΩ. В режиме Ω замкни щупы и запомни показание. Прозвони каждую площадку G, V, T, R, P до её отдельного штырька: почти как у сомкнутых щупов, даже если пошевелить провод. Отдельно измерь резистор: около 220 Ом. Проверь, что нет перемычки между плюсом и землёй и между двумя плюсами.</li>
+        <li><b>Сначала только питание.</b> При совместимой программе подключи на пробу одну ESP без датчиков, только её GND и 3V3 к макетке. В режиме <b>V⎓</b> чёрный щуп на минус, красный на плюс. Для C3 измерь B42 относительно B40, для S3 отдельно G62 относительно G58. Ждём около <b>+3,3 В</b>. При минусе, 5 В или просадке отключи USB и исправь цепь. Никогда не прозванивай под напряжением.</li>
+        <li><b>C3 отдельно.</b> Вынимай USB перед каждым изменением. Подключи пять проводов AN181 с резистором, проверь питание V относительно G и приём сообщений. Затем добавь GY-50, измерь VCC относительно GND под нагрузкой. Цель: адрес 0x69, регистр 0x0F → 0xD3 и меняющиеся при вращении показания. Если нет ответа, проверь SDA, SCL и штатные подтяжки, адрес не меняй.</li>
+        <li><b>S3 отдельно.</b> После снятия питания подключи десять выводов GY-BNO08X. При включении PS1 и PS0 уже на 3V3, BOOTN должен быть высоким за счёт подтяжки модуля. Площадка BOOT остаётся свободной. Удостоверься, что нет перемычек на землю; если BOOTN низкий или не удаётся подтвердить штатную подтяжку, остановись. Программа удерживает CS высоким, даёт сброс RST (0, затем 1) и ждёт, когда INT станет низким. Нужны меняющиеся отчёты при наклоне. Здесь PS0 постоянно высокий, управления пробуждением WAKE нет.</li>
+        <li><b>Теперь вместе.</b> Сними оба USB, свяжи D40 с H58, затем 10 с 1. Вставь оба кабеля в выключенный хаб и включай и выключай их вместе. Не оставляй сигнал на обесточенной плате. Если один USB выпал, сразу отключи оба. Для раздельных проб снова сними обе жилы без питания.</li>
+        <li><b>Проверь линию.</b> Сначала неподвижно, затем на рейке. За 10 минут сравни начало и конец: кадры идут, счётчики ошибок CRC и пропусков не растут. При разрывах, перегреве, перезапусках или просадке питания прекрати опыт. Приём кадров не доказывает синхронизацию часов двух ESP.</li>
+      </ol>
+      <p><b>USB и загрузка.</b> У C3 используется встроенный USB с CDC, у S3 для диагностики CabinRx — разъём USB–UART, если он выведен отдельно. Один кабель на плату. Кнопки BOOT не зажимай. На C3 оставь свободными GPIO2, 8, 9; на S3 — 0, 3, 45, 46. PS0 датчика не соединяется ни с GPIO0, ни с GPIO46.</p>
+      <p><b>Что уже известно.</b> Проверенный <a href="../mast-bench/#step-5">GY-50</a> отвечал и реагировал на вращение. Остальную разводку прежнего стенда не повторяй. Пины C3 взяты из <a href="../gps-top/#pins">проекта топа v7</a>, вход S3 — из CabinRx, SPI отдельной S3 — из TILT v4, не с разъёма JBNO. TopV7 передаёт лишь ID гироскопа; CabinRx не читает BNO085. Общая программа и работа пары по этому кабелю не подтверждены.</p>
+      <p class="mw-sources">Справка: <a href="https://www.ceva-ip.com/wp-content/uploads/BNO080_085-Datasheet.pdf#page=18">CEVA · запуск SPI</a> · <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html#header-block">Espressif · контакты S3</a>.</p>
+    </div>
+  </details>
+</div>
+   <div class="transfer">
+    <h3>Со стола на рейку</h3>
+    <p>Сначала проверить каждую группу на столе. <a href="../mast-bench/#step-5">Прежний стенд электроники мачты</a> проверяет связь с модулями, а не качку. После проверки обесточить обе платы и перенести соединения, но не большую макетку.</p>
+    <table>
+     <thead><tr><th scope="col">Что</th><th scope="col">Где и как закрепить</th></tr></thead>
+     <tbody>
+      <tr><th scope="row">C3, AN181, GY-50</th><td>На верхушке. Короткие линии к GPS, включая PPS, и короткая шина I²C к GY-50. Заменить длинные проводки макетки на лёгкий закреплённый жгут.</td></tr>
+      <tr><th scope="row">S3, BNO085</th><td>На подвижной накладке возле оси. Между ними короткий SPI. Основание остаётся без датчиков.</td></tr>
+      <tr><th scope="row">Между платами</th><td>Вдоль рейки — передача UART от C3 к S3 рядом с общей землёй и отдельный USB к C3. Проверить счётчики и ошибки на реальной длине сначала без качки, потом в движении. Не удлинять I²C на метр.</td></tr>
+      <tr><th scope="row">Флюгер и чашки</th><td>Ещё две параллельные ветви короткой I²C: AS5600 и MT6701. На MT6701 — A/SDA к IO6, B/SCL к IO7. Убрать провода из зоны вращения. Внизу ничего не менять.</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </section>
+
+  <section id="run" class="stand-section" aria-labelledby="run-title">
+   <header class="section-head"><p class="kicker">03 / Опыт под открытым небом</p><h2 id="run-title">Стенд стоит на месте. Двигаем только рейку</h2></header>
+   <p>Не нужны разметка, камера или секундомер. Качать можно рукой в удобном темпе, с паузами.</p>
+   <ol class="steps test-steps">
+    <li><b>Покой.</b> Снять ветроузел. Положить часы на верхнюю полку рядом с AN181 вдоль оси крена. Циферблат и керамика вверх, ничто не закрывает антенну. Закрепить часы и рейку. Дождаться спутников. Для оценки ложного хода записать 15–20 минут покоя, проверить нули гироскопов.</li>
+    <li><b>Два приёмника наверху.</b> Оставить свободным только крен. Медленно качать влево и вправо несколько раз, меняя темп. Остановить рейку и снова проверить ноль BNO085. Сравнить SOG часов и антенны до поправки за качку. <a id="watch-3d" href="./3d/?rig=c&amp;wind=0&amp;view=watch">Где закрепить часы в 3D →</a></li>
+    <li><b>Проверка поправки.</b> Снять часы или положить их на основание. Вернуть ветроузел. Сначала качать по каждой оси отдельно, фиксируя вторую, затем по обеим вместе. Для исправленной скорости ориентир — неподвижный центр шарнира, не расчёт по тому же гироскопу.</li>
+   </ol>
+   <p class="run-goal"><b>Около 0,1 уз без прямого хода.</b> При проходе через вертикаль 3°/с на плече 1 м дают около 0,102 уз. Это пример, не требование к руке. <a href="../gps-field/low-speed.html#versus">Сравнить с Garmin и открыть запись FIT →</a></p>
+   <details class="sync">
+    <summary>Как проверить движение и не спутать его с точностью</summary>
+    <p>Для чистого крена, если антенна по центру над осью, горизонтальная скорость = L × |ω| × cos φ. Берём угловую скорость BNO085 по оси крена в рад/с и фактический угол φ. Измерить перпендикулярное плечо до каждой антенны отдельно. Гироскоп независим от GPS, но его расчёт не эталон прямого хода.</p>
+    <p>Свести время приборов и учитывать задержку на разворотах. Сравнивать средние за общие интервалы, а не мгновенные пики: FIT может иметь всего один отсчёт в секунду. При ровном периоде 4 с отсчёты каждый раз попадут в одни и те же фазы. Четыре секунды в модели — только пример.</p>
+    <p>Сверить направления осей, нули до и после опыта, убедиться, что основание не сдвинулось. Наклон брать по гироскопу и ускорению BNO085. Около болтов и струбцин не доверять магнитному курсу. Ориентацию относительно истинного севера проверить отдельно.</p>
+   </details>
+   <p class="micro">Поворот вокруг вертикали при выносе антенны тоже даёт скорость. Подъём всей лодки — поступательное движение, а изгиб мачты меняет плечо. Сочетание настоящего хода и качки проверять на яхте по независимому эталону у корпуса.</p>
+  </section>
+
+  <section id="data" class="stand-section" aria-labelledby="data-title">
+   <header class="section-head"><p class="kicker">04 / Регистрация</p><h2 id="data-title">Что записать и как понять, что получилось</h2></header>
+   <p class="caution"><b>Нужна новая программа для совместной записи.</b> Сейчас TopV7 проверяет только идентификатор GY-50, а не вращение по X/Y/Z. CabinRx разбирает сообщения, но не пишет синхронные данные BNO085. Соединения двух ESP сами по себе эту задачу не решают.</p>
+   <div class="records">
+    <div><h3>На C3 · верх</h3><p>Из NAV-PVT: время решения iTOW, скорости со знаком на север, восток и вниз (velN/E/D), gSpeed, оценку ошибки sAcc, статус и флаги. Отдельно — номер и время каждого фронта PPS, угловые скорости X/Y/Z GY-50 с метками выборок, счётчиками и пропусками.</p></div>
+    <div><h3>На S3 · у оси</h3><p>Угловые скорости BNO085 по трём осям и ориентацию с временем измерения, а не только чтения. Записывать принятые пакеты C3, номера, местное время приёма, пропуски и качество синхронизации. Сохранить исходные значения и результат поправки.</p></div>
+   </div>
+   <p class="save-log"><b>Один файл на компьютере.</b> Новая программа S3 должна непрерывно передавать туда по USB оба потока с контролем пропусков. Нынешняя секундная сводка CabinRx такой журнал не заменяет.</p>
+   <details class="sync">
+    <summary>Как свести время двух ESP и GPS</summary>
+    <p>PPS — секундный импульс GPS. На C3 хранить несколько фронтов с номерами, проверять привязку к валидной секунде NAV-PVT и различие шкал GPS и UTC. Время получения сообщения — не время, к которому относится скорость.</p>
+    <p>Для связи C3 → S3 выделить отдельные пронумерованные метки времени. На столе измерить задержку от отправки до приёма, например логическим анализатором. По серии меток оценить сдвиг и дрейф часов. Односторонняя передача сама не отделяет постоянную задержку от сдвига часов.</p>
+    <p>На жёсткой рейке сверить время и знак пиков обоих гироскопов. Отдельно найти задержку решения GPS по серии проходов через центр и проверить её на другой серии. Привести показания датчиков к одной системе осей и к моменту решения GPS. Потеряна привязка — результат поправки недоступен.</p>
+   </details>
+   <div class="outcome">
+    <h3>Проверка — не просто «на экране ноль»</h3>
+    <p>При проходе через центр гироскопы должны видеть согласованное вращение. Сравнить скорость GPS вдоль линии качки с расчётом по реальному движению. Знак меняется при развороте. Если сигнал не выделяется на фоне неподвижной серии, результат пока неопределён.</p>
+    <p>Из вектора скорости антенны вычесть скорость её вращения вокруг оси, <b>до</b> сглаживания и вычисления модуля. На новой серии проверить, что периодический остаток уменьшился, а разброс приблизился к неподвижной записи. Сравнить 95-й процентиль ошибки и долю пропусков. Не обнулять всё ниже 0,1 уз: так можно скрыть настоящий дрейф.</p>
+    <details>
+     <summary>Векторная поправка для жёсткой рейки</summary>
+     <p>Пусть O — центр оси, A — антенна, r — измеренный вектор O→A в метрах, ω — угловая скорость в рад/с. Поворот R переводит из системы рейки в север–восток–вниз. Тогда по горизонтали <b>v<sub>O</sub> = v<sub>A</sub> − [R(ω × r)]<sub>NE</sub></b>. Сначала привести обе скорости к общим времени и осям. Угол относительно севера проверить независимо: один наклон его не даёт.</p>
+     <p>Для этой проверки использовать нижний гироскоп, а верхний — для сравнения, не складывать их. Разница может указывать на люфт, изгиб, ошибку времени или монтажа. Из неё нельзя напрямую получить скорость конца гибкой мачты.</p>
+    </details>
+   </div>
+  </section>
+  <section id="wind" class="stand-section" aria-labelledby="wind-title">
+   <header class="section-head"><p class="kicker">05 / Второй опыт</p><h2 id="wind-title">С ветром: чашки и флюгер</h2></header>
+   <p>Анемометр показывает скорость воздуха относительно движущихся чашек, флюгер — откуда дует. Эти данные помогают проверить поправку ветра при качке, но сами по себе не дают независимой скорости яхты над грунтом.</p>
+   <div class="wind-links"><a id="top-3d" href="./3d/?wind=1&amp;view=top">Ветроузел в 3D →</a><a id="show-wind" href="#model">Показать на схеме ↑</a><a href="#mw-wind">Подключить датчики ↑</a><a href="../capsule/">Устройство капсулы →</a></div>
+   <div class="halves">
+    <div><h3>Разместить ветроузел</h3>
+     <p>На жёсткой консоли вперёд, вдоль оси качки, примерить капсулу Ø82 мм. Вынос около 160–180 мм — отправная точка, не проверенный размер. Перенести туда те же C3 и GY-50, <b>единственный AN181</b> — в крышку, керамикой вверх и в стороне от оси магнитов. Высоту антенны над осью оставить прежней.</p>
+     <p>Проверить зазоры и отсутствие взаимных помех между магнитами, датчиками и GPS. Из-за дополнительной массы заново измерить плечи, проверить жёсткость и крепление стойки. Вручную провернуть оба ротора на 360° при разных наклонах. Для пера освободить радиус не менее 0,35 м плюс запас на качку. Убрать из этой зоны провода, руки и голову.</p>
+    </div>
+    <div><h3>Сравнить покой и качку</h3>
+     <p>Без потока проверить нули. Затем при ровном потоке записать покой, качку и снова покой. Независимым прибором проверить поток по всей траектории и ширине ротора: при плече 1 м и ±3° полоса шире его диаметра примерно на 105 мм. Вместе с GPS и гироскопами писать углы обоих датчиков и времена выборок, обороты чашек, направление и скорость после калибровки.</p>
+     <p>MT6701 измеряет угол ротора, не м/с. Учесть переход через 360°, порог пуска и инерцию. При 1 м, ±3° и 4 с пик — 0,082 м/с: чашки могут не тронуться, а флюгер — запоздать. <a href="../vane/#calibration">Калибровка с AR816+, трубой и воздуходувкой</a> — отдельный опыт, не проверка всего стенда.</p>
+    </div>
+   </div>
+   <div class="air-example">
+    <h3>Если воздух движется вправо со скоростью 2,00 м/с</h3>
+    <div class="air-pair">
+     <div><b>Чашки вправо →</b><span>Чувствуют <strong>1,92 м/с</strong></span><span>Поправка: 1,92 + 0,08 = 2,00</span></div>
+     <div><b>← Чашки влево</b><span>Чувствуют <strong>2,08 м/с</strong></span><span>Поправка: 2,08 − 0,08 = 2,00</span></div>
+    </div>
+    <p class="micro">Идеальный пример вдоль одной прямой: центр чашек движется со скоростью 0,08 м/с. Это не обещание, что реальный ротор различит такую разницу.</p>
+   </div>
+   <div class="outcome">
+    <h3>Как не учесть качку дважды</h3>
+    <p>Измерить от оси три разных вектора: до антенны, до центра чашек и до флюгера. Вращение одно, но для каждой точки скорость своя: ω × r. Показания ветра привести к одной точке и времени, учитывая разницу плеч и задержки.</p>
+    <p>Отдельно задать ноль флюгера и направление носа. Путевой угол GPS (COG) — куда движется лодка, а не куда смотрит нос. Развернуть направление «откуда дует» на 180° — получится «куда движется воздух». К относительному потоку в общих осях прибавить скорость <b>местного ветроузла</b> над грунтом.</p>
+    <p>На стенде скорость оси известна — ноль. Сначала прибавить только вращение до ветроузла. Во втором расчёте взять скорость оси после поправки GPS и прибавить вращение до этой точки. Если уже взяли местную скорость, повторно добавлять качку нельзя.</p>
+    <p>На новой серии сравнить результат с независимым контролем потока. Более ровный график сам по себе не доказывает точность. По одной паре «чашки + флюгер» нельзя полностью восстановить вертикальный поток и его влияние при наклоне.</p>
+   </div>
+   <p class="micro">Основание расчёта: <a href="https://www.coaps.fsu.edu/woce/truewind/paper/">COAPS · курс, направление носа и ноль флюгера</a>; <a href="https://journals.ametsoc.org/view/journals/atot/14/3/1520-0426_1997_014_0338_ismotm_2_0_co_2.xml">поправка на движение датчика, формула (16)</a>. Во второй работе анемометр ультразвуковой: здесь используем только кинематику.</p>
+  </section>
+ </main>
+ <footer class="foot"><a href="../gps-top/index.html#mast-motion">GPS на топе</a><a href="../gps-field/low-speed.html#mast">Модель скорости яхты</a><a href="#top">Наверх ↑</a></footer>
+</div>
+<script>
+;(() => {
+ 'use strict';
+ const byId = id => document.getElementById(id);
+ const q = key => document.querySelector(key);
+ const change = (id, value) => {
+  const field = byId(id);
+  if(field.textContent !== value) field.textContent = value;
+ };
+ const d = (id, path) => byId(id).setAttribute('d', path);
+ const fmt = (n, digits, sign = false) => {
+  if (Math.abs(n) < .5 * 10 ** -digits) n = 0;
+  return (n < 0 ? '−' : n > 0 && sign ? '+' : '') + Math.abs(n).toFixed(digits).replace('.', ',');
+ };
+ const TAU = 2 * Math.PI, AMPLITUDE = Math.PI / 60, KNOTS = 3600 / 1852;
+ const stage = q('.stage'), rig = byId('rig'), slider = byId('phase');
+ const arm = byId('arm'), period = byId('period');
+ const buttons = [...document.querySelectorAll('button[data-rig]')];
+ const ticks = [...document.querySelectorAll('#phase + .ticks span')];
+ const axisY = 410, axisX = 300;
+ let lengthMM = 1000, seconds = 4, phase = 0, playing = false, wind = false;
+ let animation, start, zero;
+ const viewer = location.protocol === 'file:' ? './3d/index.html' : './3d/';
+ if(location.protocol === 'file:') {
+  for (const a of document.querySelectorAll('a[href^="../"]')) {
+   if (a.pathname.endsWith('/')) a.setAttribute('href',a.getAttribute('href').replace(/\/(?=[?#]|$)/,'/index.html'));
+  }
+ }
+ function links(){
+  const selected = stage.dataset.variant;
+  const query = viewer+'?rig='+selected+'&wind=';
+  q('.lead .cta').setAttribute('href', query + Number(wind));
+  byId('dual-view').setAttribute('href',viewer+'?rig=c&wind='+(wind?'1':'0&view=watch'));
+  change('dual-view',wind?'Обе оси в движении →':'Полка с часами в 3D →');
+  byId('watch-3d').setAttribute('href',viewer+'?rig=c&wind=0&view=watch');
+  byId('gimbal-3d').setAttribute('href',viewer+'?rig=c&wind=1&view=joint');
+  byId('joint-3d').setAttribute('href', query + Number(wind) + '&view=joint');
+  byId('top-3d').setAttribute('href', query + '1&view=top');
+ }
+ function sizeDiagram(){
+  const narrow = rig.clientWidth <= 485;
+  rig.setAttribute('viewBox', (narrow ? '36 ' : '0 ') + (wind ? '-62 ' : '0 ') + (narrow ? '528 ' : '600 ') + (wind ? '592' : '530'));
+ }
+ function geometry(){
+  // The drawing magnifies the hardware. Distances from pivot along the rail scale with the chosen build.
+  const short = stage.dataset.variant === 'b', dual=stage.dataset.variant === 'c';
+  const stopDistance = short ? 166 : 83;
+  const y = axisY - stopDistance;
+  const gap = 9 / Math.cos(Math.PI / 36) + stopDistance * Math.tan(Math.PI / 36) + 1.5;
+  const wall = 'M226 ' + (y-26) + 'H374V488H226Z';
+  d('rig-wall',wall); d('rig-texture',wall);
+  byId('left-stop').setAttribute('transform','translate(' + (axisX-gap) + ' ' + y + ')');
+  byId('right-stop').setAttribute('transform','translate(' + (axisX+gap) + ' ' + y + ') scale(-1 1)');
+  d('lead-stop', 'M425 275H386L'+(axisX+gap+20)+' '+y);
+  const handle = short ? 459 : 429;
+  byId('hand').setAttribute('y',handle);
+  d('rail','M291 86H309V' + (handle+22) + 'H291Z');
+  d('grip','M292 '+(handle+8)+'h16m-16 6h16m-16 6h16');
+  change('axis-title',dual ? 'Болт M6' : short ? 'Петля' : 'Ось M6');
+  change('support-label',dual?'Опоры':'Щит');
+  change('gps-mode',dual?'GPS и часы':'Без ветроузла');
+  change('page-title',dual?'Двухосевой стенд качки':short?'Эскиз Б · петля':'Эскиз А · одна ось');
+  change('model-title',dual?'Проверка одной оси':'Одноосевая схема');
+  change('rig-desc',dual?'Две неподвижные опоры удерживают качающуюся рамку. Вторая ось зафиксирована. Рейка и обе группы электроники поворачиваются вокруг общего центра.':'Щит и упоры неподвижны. Обе группы электроники, включая BNO085 рядом с шарниром, качаются вместе с рейкой.');
+  change('rig-note', dual ? 'На схеме качаем только вбок. Вторая ось временно зафиксирована.' : short ?
+   'Петля без печати. При том же угле и периоде короткое плечо даёт вдвое меньшую скорость, чем метровое.' :
+   'Рейка на оси M6. Для проверки скорости лучше начать с длинного плеча: сигнал будет сильнее.');
+ }
+ function labels(){
+  const peak = lengthMM / 1000 * AMPLITUDE * TAU / seconds;
+  const mark = lengthMM * Math.sin(AMPLITUDE);
+  change('arm-size', String(lengthMM).replace(/^(\d)(\d{3})$/, '$1 $2') + ' мм');
+  change('left-mark',fmt(-mark,1,true)+' мм');
+  change('right-mark',fmt(mark,1,true)+' мм');
+  change('peak',fmt(peak*KNOTS,3)+' уз');
+  change('max-metric',fmt(peak*3.6,3)+' км/ч');
+  change('max-ms',fmt(peak,4)+' м/с');
+  ticks.forEach((s,i) => { s.textContent = (+(seconds*i/4).toFixed(3)).toString().replace('.',',') + ' с'; });
+ }
+ const leaders = [
+  ['lead-gps','M166 64H226L',270,78],
+  ['lead-gyro','M149 141H221L',259,120],
+  ['lead-c3','M425 125H371L',340,122],
+  ['lead-cable','M425 228H355L',307,218],
+  ['lead-bno','M164 338H214L',260,377],
+  ['lead-s3','M425 344H373L',341,363],
+  ['lead-vane','M425-14H395L',367,-2],
+  ['lead-cups','M425 178H376L',336,177],
+  ['lead-frame','M425 396H389L',350,410]
+ ];
+ function render(){
+  const theta = TAU * phase;
+  const phi = AMPLITUDE * Math.sin(theta);
+  const s = Math.sin(phi), c = Math.cos(phi);
+  const x = lengthMM * s, v = lengthMM/1000 * c * AMPLITUDE * TAU / seconds * Math.cos(theta);
+  const degrees = phi * 180 / Math.PI;
+  const turn = (a,b) => {
+   const dx = a - axisX, dy = b - axisY;
+   return (axisX + c*dx - s*dy).toFixed(2) + ' ' + (axisY + s*dx + c*dy).toFixed(2);
+  };
+  byId('rotor').setAttribute('transform', 'rotate(' + degrees.toFixed(5) + ' 300 410)');
+  for(const [id,prefix,a,b] of leaders) d(id,prefix+turn(a,b));
+  d('umbilical-1','M'+turn(339,397)+'C405 397 382 457 354 444S390 425 413 436');
+  d('umbilical-2','M'+turn(339,401)+'C398 401 378 450 354 440S390 421 413 432');
+  byId('pointer').style.left = (50 + 50 * s / Math.sin(AMPLITUDE)) + '%';
+  change('time',fmt(seconds*phase,2)+' с');
+  change('angle',fmt(degrees,1,true)+'°');
+  change('offset',fmt(x,1,true)+' мм');
+  change('velocity',fmt(v*KNOTS,3,true)+' уз');
+  change('metric',fmt(v*3.6,3,true)+' км/ч');
+  slider.value = Math.round(phase*400);
+  slider.setAttribute('aria-valuetext',byId('time').textContent+', наклон '+byId('angle').textContent+', положение '+byId('offset').textContent);
+ }
+ function frame(now){
+  if (!playing) return;
+  phase = (zero + (now-start)/1000/seconds) % 1;
+  render();
+  animation = requestAnimationFrame(frame);
+ }
+ function run(on){
+  playing = on;
+  if(playing){
+   zero = phase;
+   start = performance.now();
+   animation = requestAnimationFrame(frame);
+  } else cancelAnimationFrame(animation);
+  change('play-text',playing ? 'Пауза' : 'Качать');
+  d('play-glyph',playing ? 'M2 1H6V15H2ZM10 1H14V15H10Z' : 'M3 1L15 8L3 15Z');
+ }
+ function input(){
+  run(false);
+  const valid = [arm,period].every(el => el.value !== '' && el.validity.valid && Number.isFinite(el.valueAsNumber));
+  byId('parameter-warning').hidden = valid;
+  if(!valid) return;
+  lengthMM = arm.valueAsNumber;
+  seconds = period.valueAsNumber;
+  labels(); render();
+ }
+ function variant(mode){
+  buttons.forEach(el => el.setAttribute('aria-pressed',String(el.dataset.rig === mode)));
+  stage.dataset.variant = mode;
+  document.documentElement.dataset.rigMode=mode;
+  if(mode!=='c')byId('other-rigs').open=true;
+  arm.value = mode === 'b' ? 500 : 1000;
+  period.value = 4;
+  phase = 0; geometry(); input(); links();
+ }
+ function setWind(on){
+  wind = on;
+  document.documentElement.dataset.wind = on ? 'on' : 'off';
+  byId('wind-mode').setAttribute('aria-pressed',String(on));
+  byId('gps-mode').setAttribute('aria-pressed',String(!on));
+  change('rig-title','Стенд качки, вид спереди. Горизонтальная ось направлена на наблюдателя.'+(on ? ' Сверху флюгер AS5600, под капсулой чашки MT6701.' : ''));
+  sizeDiagram(); links();
+  document.dispatchEvent(new CustomEvent('stand:wind',{detail:{enabled:on}}));
+ }
+ buttons.forEach(el => el.addEventListener('click',() => variant(el.dataset.rig)));
+ q('.return-dual').addEventListener('click',()=>{variant('c');byId('other-rigs').open=false;});
+ byId('play').addEventListener('click', () => run(!playing));
+ slider.addEventListener('input', () => {run(false); phase = +slider.value / 400; render();});
+ [arm,period].forEach(el => el.addEventListener('input',input));
+ byId('wind-mode').addEventListener('click', () => setWind(true));
+ byId('gps-mode').addEventListener('click', () => setWind(false));
+ byId('show-wind').addEventListener('click', () => setWind(true));
+ document.querySelectorAll('a[href="#mw-wind"]').forEach(el=>el.addEventListener('click', () => {
+  const details = byId('mw-wind');
+  if (details) details.open = true;
+ }));
+ document.addEventListener('visibilitychange',() => {if(document.hidden) run(false);});
+ new ResizeObserver(sizeDiagram).observe(rig);
+ const params = new URLSearchParams(location.search);
+ const mode=params.get('rig');
+ variant(['a','b'].includes(mode)?mode:'c');
+ setWind(params.get('wind') !== '0');
+})();
+;(() => {
+  const root = document.querySelector('.mw-wire');
+  if (!root || root.dataset.mwReady) return;
+  root.dataset.mwReady = '1';
+
+  // The text and all routes remain available before the script runs and on paper.
+  const rows = root.querySelectorAll('tr[data-mw]');
+  const normalize = node => node.textContent.trim().replace(/\s+/g, ' ');
+  let expanded = null;
+  const setOpen = (item, open) => {
+    item.button.setAttribute('aria-expanded', String(open));
+    item.row.classList.toggle('mw-current', open);
+    item.detail.hidden = !open;
+    expanded = open ? item : null;
+  };
+  for (const row of rows) {
+    const table = row.closest('table');
+    const [left, middle, right] = row.cells;
+    const [from, , to] = table.tHead.rows[0].cells;
+    const button = document.createElement('button');
+    const detail = document.createElement('tr');
+    const cell = document.createElement('td');
+    detail.id = 'mw-tip-' + row.dataset.mw;
+    detail.hidden = true;
+    detail.className = 'mw-explain';
+    cell.colSpan = 3;
+    cell.textContent = row.dataset.tip;
+    detail.append(cell);
+    row.after(detail);
+    button.type = 'button';
+    button.className = 'mw-trigger';
+    button.setAttribute('aria-label', [normalize(from), normalize(left), normalize(middle), normalize(to), normalize(right)].join(' · '));
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', detail.id);
+    button.append(middle.firstElementChild);
+    middle.append(button);
+    row.classList.add('mw-ready');
+    const item = {row, detail, button};
+    row.addEventListener('click', () => {
+      const open = expanded !== item;
+      if (expanded) setOpen(expanded, false);
+      if (open) setOpen(item, true);
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && expanded === item) setOpen(item, false);
+    });
+  }
+  root.querySelector('.mw-hint').hidden = false;
+
+  // The main page owns the mode. Reading this disclosure never switches the rig.
+  const wind = root.querySelector('#mw-wind');
+  function showWind(on) {
+    wind.classList.toggle('mw-active', on);
+    wind.open = on;
+  }
+  if (document.documentElement.dataset.wind === 'on') showWind(true);
+  document.addEventListener('stand:wind', event => {
+    if (typeof event.detail?.enabled === 'boolean') showWind(event.detail.enabled);
+  });
+})();
+</script>
+</body>
+</html>

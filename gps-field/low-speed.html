@@ -65,16 +65,60 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 td:nth-child(2){background:#f0f7f6;font-weight:600}
 #motion{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:#fff5e3;color:#704002;padding:8px 12px;border-radius:8px;font-size:14px;margin-top:10px}
 #motion[hidden],.js[hidden]{display:none}
-.plan{background:#e5f3f0;border-color:#c3dfda}
-.plan ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:18px 26px}
-.plan li b{display:block;color:var(--teal);margin-bottom:5px}
+.intro .aim{font-size:16px;margin-top:12px;padding:10px 14px;border-left:3px solid var(--teal);background:var(--tint);border-radius:0 8px 8px 0}
+.aim a{font-weight:690}
+#versus{background:#e7f4f1;border-color:#bfded7}
+#versus h2{margin-bottom:14px}
+.vs-watch{background:#ffffffbd;border:1px solid #cfe0df;border-radius:11px;padding:13px 15px;margin-bottom:17px}
+.vs-watch h3{margin-bottom:8px}
+.vs-watch>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 21px}
+#versus .vs-watch p{margin:0;font-size:14px;line-height:1.48}
+.vs-watch b{color:#045b52}
+#versus .vs-watch .vs-model{margin-top:11px;padding-top:10px;border-top:1px solid #d5e5e3;max-width:none}
+.vs-cols{display:grid;grid-template-columns:1.04fr 1fr;gap:22px;align-items:start;margin-top:12px}
+.vs-stand{margin:0 0 15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 21px}
+.vs-stand h3{margin:0;color:#035b51}
+.vs-stand p{font-size:15px}
+#versus .vs-motion{margin:0 0 15px;border-left:3px solid #08786b;padding:10px 14px;background:#d4ede8;max-width:none;font-size:15px}
+#versus .vs-extra{margin-top:14px;border-top:1px solid #b5d8d1;padding-top:12px}
+.vs-extra>summary{cursor:pointer;font-size:16px;font-weight:690;color:#07574e}
+.vs-extra>summary+p{font-size:14px}
+#watch{margin-top:14px;scroll-margin:16px}
+#o8fit{scroll-margin:16px}
+.vs-cols>*{min-width:0}
+#bench{margin:0;list-style:none;padding:0;scroll-margin:20px;display:grid;gap:13px;font-size:15px;line-height:1.47;color:#234652}
+#bench b{display:block;font-size:16px;color:#045b52;margin-bottom:3px}
+.vs-panel{background:white;border:1px solid #c0ddd8;border-radius:12px;padding:16px}
+.vs-panel h3{margin-bottom:5px;font-size:19px}
+.vs-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0}
+.vs-fields label{display:block;font-size:14px;font-weight:650;min-width:0}
+.vs-fields input{display:block;width:100%;margin-top:4px;padding:8px 10px;line-height:1.25;font-size:16px;border:1px solid #94b5b4;border-radius:7px;background:#f8fbfb}
+.vs-fields input[aria-invalid=true]{border-color:#a03b0f;background:#fff3e9}
+.vs-panel details{font-size:14px;margin-bottom:10px}
+.vs-panel summary{cursor:pointer;color:var(--teal);font-weight:650;padding:3px 0}
+.vs-panel .vs-limits{font-weight:500;display:inline}
+.vs-reference{background:#113544;color:#eff8f8;border-radius:9px;padding:12px 14px;font-size:14px}
+.vs-reference strong{display:block;font-size:25px;line-height:1.3;letter-spacing:-.02em;color:#a6f2d8;overflow-wrap:anywhere}
+.vs-reference small{display:block;font-size:13px;color:#c5dfe6;margin-top:3px;overflow-wrap:anywhere}
+.vs-pair{margin:10px 0 0;font-size:14px}
+.vs-pair div{display:flex;gap:4px 10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #dfebea;padding:5px 0}
+.vs-pair dd{margin:0;font-weight:720;overflow-wrap:anywhere}
+#versus #vs-verdict{min-height:42px;font-size:14px;color:#03584e;font-weight:650;margin-top:9px}
+#versus #vs-verdict[data-state=invalid]{color:#923e1a}
+#versus .vs-rule{margin:15px 0 0;border-top:1px solid #bcd9d6;padding-top:13px;font-size:15px;max-width:none}
+.vs-rule b{color:#07574e}
+.vs-notes{margin-top:10px;font-size:14px}
+.vs-notes summary{cursor:pointer;color:var(--teal);font-weight:670}
+.vs-notes p{max-width:95ch}
 footer{margin-top:18px}
 @media(max-width:850px){
  .grid{grid-template-columns:minmax(0,1fr)}
  aside.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
  aside h3{margin:0;grid-column:1/-1}
  .note{margin:0}
- .plan ol{grid-template-columns:1fr;gap:13px}
+ .vs-cols{grid-template-columns:minmax(0,1fr);gap:16px}
+ .vs-watch>div,.vs-stand{grid-template-columns:minmax(0,1fr);gap:10px}
+ #bench{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
  header{gap:12px}
 }
 @media(max-width:630px){
@@ -94,23 +138,50 @@ footer{margin-top:18px}
  #table td:first-child{max-width:83px}
  #cursor{font-size:13px}
  .columns{grid-template-columns:1fr}
+ #bench{grid-template-columns:minmax(0,1fr)}
+ .vs-fields{gap:9px}
+ .vs-fields label{font-size:13px}
+ .vs-panel{padding:12px}
+ .intro .aim{font-size:15px}
  .intro{margin:22px 0 16px}
 }
 @media(max-width:360px){.card{padding:10px}table,th{font-size:11px}nav{gap:12px}}
+.o8fit{margin:0 0 17px;border:1px solid #b5d5cf;border-radius:11px;background:white;padding:0 15px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.o8fit[open]{padding-bottom:13px}
+.o8fit [hidden],.o8fit[hidden]{display:none}
+.o8fit summary{padding:12px 0;cursor:pointer;font-size:16px;font-weight:690;color:#07574e}
+#versus .o8fit p{margin:0 0 8px;max-width:none;line-height:1.47}
+#versus .o8fit p:last-child{margin-bottom:0}
+.o8fit-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}
+.o8fit-tools button,.o8fit-pick{font-size:14px;font-weight:650;line-height:1.4;padding:9px 13px;max-width:100%;border-radius:8px;cursor:pointer}
+.o8fit-pick{position:relative;background:var(--teal);color:white;overflow:hidden}
+.o8fit-pick:hover{background:#004e46}
+.o8fit-pick:focus-within{outline:3px solid #c17a09;outline-offset:3px}
+.o8fit-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#o8fit-status,#o8fit-point,#o8fit-interval{font-weight:680;color:#07574e}
+#o8fit-status:empty,#o8fit-interval:empty{display:none}
+#o8fit-status.o8fit-error,#o8fit-interval.o8fit-error{color:#8f370a}
+.o8fit-plot{position:relative;overflow:hidden}
+#o8fit-cursor{position:absolute;inset:15px auto 23px 0;width:2px;background:#a45612;pointer-events:none}
+#o8fit-chart{display:block;width:100%;height:154px}
+#o8fit-point{display:block;margin:0 0 5px}
+#o8fit-tsv{display:block;width:100%;min-width:0;margin:6px 0 10px;padding:6px;font-size:13px}
+#o8fit-tsv[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
 <header>
  <a href="index.html#drive-result">← OPEN800 / M5 · AN181</a>
- <nav aria-label="На странице"><a href="#model">Модель</a><a href="#garmin">Опыты с Garmin</a><a href="#bench">Стенд</a></nav>
+ <nav aria-label="На странице"><a href="#model">Модель</a><a href="#versus">Сравнить с Garmin</a><a href="#garmin">Другие опыты</a></nav>
 </header>
 <div class="intro">
  <span class="eyebrow">Исследование · без изменений плат и профиля AN181</span>
  <h1>Как отличить дрейф 0,1 уз от шума GPS?</h1>
- <p>На таком ходу яхта смещается всего на <b>5,1 см за секунду</b>. Даже маленький приёмник может оценить скорость по <a href="https://www.mdpi.com/1999-4893/17/1/2">доплеровскому сдвигу сигналов спутников</a>, не вычитая две неточные позиции. Но на мачте он измеряет движение <b>антенны</b>, а не только корпуса.</p>
+ <p>На таком ходу яхта смещается всего на <b>5,1 см за секунду</b>. На мачте GPS измеряет движение <b>антенны</b>, а нужна скорость корпуса над грунтом (SOG).</p>
+ <p class="aim"><b>Цель — измерять скорость точнее часов Garmin.</b> Координаты оцениваем отдельно. <a href="#versus">Как сравнить на том же стенде ↓</a></p>
 </div>
-<noscript><p class="card">Для графика включите JavaScript. Выводы и план проверки доступны ниже без скриптов.</p></noscript>
+<noscript><p class="card">Для графика и калькулятора включите JavaScript. План проверки и формулы доступны ниже без скриптов.</p></noscript>
 <section class="js" id="model" aria-labelledby="model-title" hidden>
  <div class="row" id="mast"><h2 id="model-title">Что покажет прибор?</h2><b class="small">Синтетическая модель · 10 Гц · не замер с яхты</b></div>
  <div class="tabs" id="modes" role="group" aria-label="Сценарий">
@@ -146,8 +217,104 @@ footer{margin-top:18px}
   </aside>
  </div>
 </section>
+<section class="card text" id="versus" aria-labelledby="vs-title">
+ <span class="eyebrow">План парного теста · не результаты</span>
+ <h2 id="vs-title">Open800 и Garmin: сравнение на одном стенде</h2>
+ <div class="vs-stand">
+  <div><h3>1 · Покой</h3><p>Поставить стенд под открытым небом. Снять ветроузел. Закрепить часы на верхней полке рядом с AN181, циферблат и керамика вверх. Не закрывать антенну. Зафиксировать рейку, записать стоянку и ноль BNO085.</p></div>
+  <div><h3>2 · Приёмники рядом</h3><p>Оставить свободным только крен. Медленно качать рейку из стороны в сторону, менять темп, делать паузы. Снова проверить ноль BNO085. Сравнить скорость часов с SOG антенны <b>до</b> поправки за качку. <a href="../mast-motion/3d/index.html?rig=c&amp;wind=0&amp;view=watch">Часы и GPS в 3D →</a></p></div>
+  <div><h3>3 · Поправка корпуса</h3><p>Убрать часы или положить их на основание. Вернуть ветроузел, освободить обе оси. Качать вбок, вперёд и по кругу. Ориентир — неподвижный центр шарнира, а не расчёт по тому же гироскопу. <a href="../mast-motion/index.html#run">Порядок опыта →</a></p></div>
+ </div>
+ <p class="vs-motion"><b>Пример без секундомера.</b> На плече 1 м при проходе через вертикаль со скоростью поворота 3°/с верхушка движется примерно на <b>0,102 уз</b>. Это расчёт по BNO085, не показание GPS. Стол остаётся на месте. Камера и разметка не нужны.</p>
+ <details class="vs-notes">
+  <summary>Как сравнить скорости, если рукой качаем неровно</summary>
+  <p>Поставить приёмники на одну линию вдоль оси крена, на одинаковой высоте. Для чистого крена и центра антенны над осью горизонтальная скорость = L × |ω| × cos φ. Здесь L — плечо в метрах, φ — крен, ω — показание BNO085 по оси крена в рад/с. Из м/с в узлы — умножить на 3600/1852. Измерить плечо до каждой антенны отдельно; при смещении вбок нужен полный вектор вращения.</p>
+  <p>Свести время часов и обеих ESP, проверить задержку и реакцию при разворотах. Сравнить средние за одни и те же интервалы с учётом времени между отсчётами. При записи FIT примерно раз в секунду не сравнивать мгновенные пики с частым потоком AN181. Пропуски не заполнять нулями. При смене направления усреднять модуль горизонтальной скорости, иначе движения взаимно погасятся.</p>
+  <p>Гироскоп даёт независимую от GPS инженерную оценку движения верхушки. Если его же использовали для поправки скорости корпуса, он не годится для проверки этой поправки. Сравнение на дуге не доказывает превосходство на прямом ходу. Комбинацию хода и качки проверять на яхте по независимому эталону у корпуса. Синхронный регистратор двух ESP пока не готов.</p>
+ </details>
+ <div class="vs-watch" id="watch">
+  <h3>Как снять скорость с часов</h3>
+  <div>
+   <p><b>Настройки.</b> Уточнить модель и профиль. Выбрать занятие на улице с GPS без внешних источников скорости. Если доступны настройки, включить запись каждую секунду и выключить Auto Pause. Дождаться спутников.</p>
+   <p><b>Проба около двух минут.</b> Часы рядом с GPS на полке. Начать запись: покой, несколько движений рейки, снова покой. Сохранить занятие и синхронизировать часы. Для проверки одного только покоя подойдёт и неподвижное основание.</p>
+   <p><b>В браузере.</b> <a href="https://support.garmin.com/en-PH/?faq=W1TvTPW8JZ6LfJSfK512Q8&amp;identifier=1555457&amp;tab=topics">Garmin Connect</a> → Занятия → Все занятия → нужное занятие → шестерёнка → «Экспорт файла». Нужен оригинал <a href="https://developer.garmin.com/fit/file-types/activity">FIT</a>, не GPX и не сводный CSV. ZIP распаковать. <a href="#o8fit">Проверить время и скорость в FIT ↓</a> Экран может показывать другое.</p>
+  </div>
+  <p class="vs-model"><b>Если это именно quatix 8.</b> На циферблате удерживать среднюю левую кнопку → Настройки часов → Система → Расширенные → <a href="https://www8.garmin.com/manuals/webhelp/GUID-3A4F9C4A-8735-46C0-8DA9-65F11400B150/RU-RU/GUID-62E32BA1-D258-421A-A192-D7DB5453F7EB.html">Запись данных → Частота → Каждую секунду</a>. Для пробы: Занятия → Водные виды спорта → <a href="https://www8.garmin.com/manuals/webhelp/GUID-3A4F9C4A-8735-46C0-8DA9-65F11400B150/RU-RU/quatix_8_OM_RU-RU.pdf#page=26">Хождение под парусом</a>, не «Парусная экспедиция» и не «Парусные гонки». Не подключать трансляцию внешних датчиков.</p>
+ </div>
+ <details class="o8fit" id="o8fit" hidden>
+ <summary>Проверить скорость в файле FIT с часов</summary>
+ <p>Выберите оригинал FIT до 16 МиБ. Архив ZIP сначала распакуйте. Файл остаётся в браузере.</p>
+ <div class="o8fit-tools">
+  <label class="o8fit-pick">Выбрать FIT<input type="file" id="o8fit-file" accept=".fit,application/zip"></label>
+  <button type="button" id="o8fit-clear" hidden>Очистить</button>
+ </div>
+ <p id="o8fit-status" role="status" aria-live="polite"></p>
+ <div id="o8fit-result" hidden>
+  <p id="o8fit-info"></p>
+  <p id="o8fit-period"></p>
+  <div class="o8fit-plot">
+   <canvas id="o8fit-chart" role="img" aria-label="Скорость в узлах по времени UTC. Линия прерывается при пропусках или шаге больше секунды."></canvas>
+   <i id="o8fit-cursor" aria-hidden="true"></i>
+  </div>
+  <input id="o8fit-index" type="range" min="0" max="0" value="0" aria-label="Запись FIT по времени">
+  <output id="o8fit-point" for="o8fit-index"></output>
+  <p>Передвиньте ползунок к первой и последней отметкам прохода. Шаг стрелками — одна запись. Разрывы линии могут означать паузу или умную запись.</p>
+  <div class="o8fit-tools"><button type="button" id="o8fit-from">Начало</button><button type="button" id="o8fit-to">Конец</button><button type="button" id="o8fit-reset" hidden>Снять отметки</button></div>
+  <p id="o8fit-interval" role="status"></p>
+  <p>Среднюю считаем методом трапеций только по непрерывной записи. Разрешение меток FIT — 1 с. Для эталона используйте время по видео, а не округлённые границы FIT.</p>
+  <div class="o8fit-tools"><button type="button" id="o8fit-copy">Скопировать время и скорость</button><span id="o8fit-copied" role="status"></span></div>
+  <textarea id="o8fit-tsv" aria-label="Две колонки через табуляцию: UTC и узлы" rows="4" readonly hidden></textarea>
+ </div>
+ <p>Это записи FIT, а не показания экрана. Берём <code>enhanced_speed</code>, при отсутствии значения — <code>speed</code>. Поле <code>sog</code> приложения APPro не читаем. Из координат скорость не вычисляем.</p>
+</details>
+ <details class="vs-extra" id="vs-extra">
+ <summary>Дополнительно: независимая проверка на прямой</summary>
+ <p>Только если понадобится отдельная проверка прямого хода. На тележку положить рядом часы и AN181 с платой записи. Сам стенд не перевозить.</p>
+ <div class="vs-cols">
+  <ol id="bench">
+   <li><b>01 · Одинаковые условия</b>Двигать жёсткую тележку под открытым небом прямо, без поворотов и качки. Записать точную модель часов, профиль, настройки записи и обработки обоих приборов. Сравнивать одну и ту же точку и одно направление движения.</li>
+   <li><b>02 · Ноль и задержка</b>На стоянке записать 15–20 минут. Для каждого прибора найти p95 ложной скорости: 95% показаний не выше этого числа. Отдельно по видео измерить запаздывание при старте и остановке, а также долю времени без данных. Пропуски не заменять нулями.</li>
+   <li><b>03 · Тянуть за шнур, не ловить секунды</b>Две метки через 5 м. Разгон до первой, торможение после второй. Тянуть медленно, как получается. Неподвижный телефон сбоку снимает обе метки и один указатель. Взять время с видео, не из трека: 80 с → 0,121 уз, 100 с → 0,097, 120 с → 0,081. Сделать по пять проходов в каждую сторону, потом пройти быстрее для контроля около 0,3 и 0,5 уз.</li>
+   <li><b>04 · Одинаковый интервал</b>Связать видео и записи общим видимым событием. Взять среднюю SOG каждого прибора за эти же границы с учётом времени между отсчётами. Сравнивать запись Open800 с полем скорости FIT часов, экран — с экраном. Не смешивать их. Если интервал неполный, отметить пропуск и повторить проход.</li>
+  </ol>
+  <div class="vs-panel js" role="group" aria-labelledby="vs-one" hidden>
+   <h3 id="vs-one">Один парный проход</h3>
+   <p class="small">97,2 с — только пример, не заданный темп. Введите фактическое время с видео и средние скорости за этот же интервал.</p>
+   <div class="vs-fields">
+    <label>Участок, м<input id="vs-distance" inputmode="decimal" autocomplete="off" maxlength="12" value="5,00"></label>
+    <label>Время, с<input id="vs-time" inputmode="decimal" autocomplete="off" maxlength="12" value="97,2"></label>
+    <label>Open800, уз<input id="vs-open" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Нет замера" aria-description="Средняя скорость AN181 после обработки"></label>
+    <label>Garmin, уз<input id="vs-garmin" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Нет замера"></label>
+   </div>
+   <details id="vs-accuracy">
+    <summary>Погрешности <span class="vs-limits" id="vs-bounds"></span></summary>
+    <p class="small">Это примеры границ, не заявленная точность. Укажите оценку для всей длины и всего интервала, включая обе метки.</p>
+    <div class="vs-fields">
+     <label>Длина ±, м<input id="vs-dl" inputmode="decimal" autocomplete="off" maxlength="12" value="0,02"></label>
+     <label>Время ±, с<input id="vs-dt" inputmode="decimal" autocomplete="off" maxlength="12" value="0,20"></label>
+    </div>
+   </details>
+   <div class="vs-reference">Эталонная средняя скорость<strong id="vs-reference">—</strong><small id="vs-range"></small></div>
+   <dl class="vs-pair">
+    <div><dt>Ошибка Open800</dt><dd id="vs-open-error">—</dd></div>
+    <div><dt>Ошибка Garmin</dt><dd id="vs-garmin-error">—</dd></div>
+    <div><dt>Разница ошибок</dt><dd id="vs-difference">—</dd></div>
+   </dl>
+   <p id="vs-verdict" role="status" aria-live="polite"></p>
+  </div>
+ </div>
+ <p class="vs-rule"><b>Если темп меняется,</b> добавить метки через 0,5 м. Для каждого отрезка взять его длину, фактическое время и средние показания за те же секунды. Для всей прямой учитывать длительность отрезков, не усреднять их скорости поровну. Средняя за 5 м не доказывает мгновенную точность или чувствительность при ровных 0,1 уз.</p>
+ <p class="vs-rule"><b>Что считать преимуществом.</b> Зафиксировать настройки до контрольных проходов. На новых парных повторах у Open800 должна быть меньше средняя абсолютная ошибка (MAE) скоростей проходов в обоих направлениях. Разница должна устойчиво превышать влияние погрешности эталона, а ложный ход, задержка и доля пропусков — не ухудшаться. Один проход, максимум скорости или число знаков после запятой этого не доказывают.</p>
+ <details class="vs-notes">
+  <summary>Как считаем ошибки и что ещё нужно проверить</summary>
+  <p>Эталон в узлах = длина в метрах / время в секундах × 3600 / 1852. Границы — (L − ΔL) / (T + ΔT) и (L + ΔL) / (T − ΔT) с тем же переводом в узлы. Обозначим через U большее отклонение границы от эталона.</p>
+  <p>Ошибка прохода — модуль разницы между средней SOG прибора и эталоном. Разница двух таких ошибок может измениться до 2U. Поэтому разрыв не больше 2U консервативно считаем неразличимым. Для MAE усредняем ошибки проходов с одинаковым весом и сверяем разрыв с удвоенным средним U отдельно в каждом направлении. Это не доверительный интервал: важны воспроизводимость и качество синхронизации.</p>
+  <p>Берём обработанную SOG Open800 и сопоставимую SOG Garmin. Поле FIT и его единицы проверить заранее. Мгновенную точность участок не подтверждает. Стенд с фиксированной осью проверяет поправку за качку, а не чувствительность к дрейфу. Для лодки нужна отдельная слепая проверка по независимому эталону в выбранной точке корпуса, без подстройки по контрольной серии. Совместная запись GPS и обоих гироскопов пока не готова.</p>
+ </details>
+ </details>
+</section>
 <section class="card text" id="garmin" aria-labelledby="garmin-title">
- <h2 id="garmin-title">Что проверили владельцы Garmin</h2>
+ <h2 id="garmin-title">Независимые опыты с fēnix и другими Garmin</h2>
  <div class="columns">
   <div><h3>Два опыта на неподвижной опоре</h3>
    <p>Michael George (Logiqx) сравнил показания за шесть часов и более. В таблице — p95 поля <code>sog</code> приложения APPro в файле FIT, а не показаний экрана.</p>
@@ -158,7 +325,7 @@ footer{margin-top:18px}
      <tr><th scope="row"><a href="https://logiqx.github.io/gps-details/devices/garmin/testing/forerunner-70/2026-11-27-static/">Ноябрь 2026</a></th><td>0,127</td><td>0,109</td></tr>
     </tbody>
    </table>
-   <p>В первом опыте fēnix 7 Pro — Sapphire Solar, во втором — версия 47 мм. Разброс на стоянке меняется: это не калибровка и не гарантия точности при ходе 0,1 уз.</p>
+   <p>В первом опыте fēnix 7 Pro — Sapphire Solar, во втором — версия 47 мм. Разброс на стоянке меняется. Это не испытания quatix 8 и не гарантия точности при ходе 0,1 уз.</p>
   </div>
   <div><h3>Один маршрут, разные графики</h3>
    <p>В <a href="https://logiqx.github.io/gps-details/devices/garmin/filtering/">сравнении профилей Logiqx</a> запись Kayaking сильнее сглаживала изменения, чем Other. На <a href="https://www.seabreeze.com.au/forums/Windsurfing/Gps/Garmin-Fenix-7?page=2">SeaBreeze участник K888</a> заметил у fēnix 7 задержку пиков на несколько секунд. Это виндсёрфинг, не тест малой скорости.</p>
@@ -175,7 +342,8 @@ footer{margin-top:18px}
  <h2 id="m5">Что попробуем на Open800</h2>
  <div class="columns">
   <div><h3>Сохранять горизонтальную скорость</h3>
-   <p>В <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=99">NAV-PVT приёмника M10</a> поле <b>gSpeed</b> даёт скорость над грунтом, <b>velN и velE</b> — её составляющие на север и восток со знаком. Сохранять их с временем и качеством решения. <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=113">NAV-VELNED.speed</a> включает и вертикальное движение, поэтому не заменяет SOG.</p>
+   <p>Из <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=99">NAV-PVT приёмника M10</a> брать <b>gSpeed</b> — горизонтальную скорость над грунтом, <b>velN и velE</b> — составляющие на север и восток со знаком. Сохранять также вертикальную velD, время iTOW, оценку ошибки sAcc и качество решения. <a href="https://content.u-blox.com/sites/default/files/u-blox-M10-SPG-5.10_InterfaceDescription_UBX-21035062.pdf#page=113">NAV-VELNED.speed</a> включает и вертикальное движение, поэтому не заменяет SOG.</p>
+   <p>Скорость не вычисляем из разности координат. <a href="https://www.mdpi.com/1999-4893/17/1/2">Доплеровский сдвиг сигналов спутников</a> позволяет оценивать скорость, но это не доказывает, что AN181 использует только его.</p>
    <p><a href="https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf#page=17">Static Hold</a> может удержать позицию и обнулить скорость. Для опыта не включать этот режим и не отсекать всё ниже 0,1 уз: так можно потерять дрейф. При сомнении — «неуверенно», без свежих данных — «—».</p>
   </div>
   <div><h3>Отдельно сглаживать показание экрана</h3>
@@ -189,16 +357,9 @@ footer{margin-top:18px}
   <div><h3>Отделить качку от хода</h3>
    <p>При условном плече 11 м и синусоидальном крене ±3° с периодом 4 с боковая скорость антенны достигает <b>1,76 уз</b>. Это расчёт, не обмер мачты. Простое сглаживание качку не устраняет.</p>
    <p><a href="../gps-top/index.html#mast-motion">Поправка предусмотрена проектом</a>. В модели движение антенны от качки известно и вычитается до фильтра. На лодке ещё нужны замер плеча и синхронизация датчиков с GPS. Пока это SOG антенны, а не скорость корпуса и не скорость относительно воды.</p>
+   <p><a href="../mast-motion/index.html"><strong>Стенд качки · 3D, крепления и схема двух ESP32 →</strong></a></p>
   </div>
  </div>
-</section>
-<section class="card text plan" id="bench" aria-labelledby="bench-title">
- <h2 id="bench-title">Как проверить 0,1 уз без второго GPS</h2>
- <ol>
-  <li><b>01 · Разметить 5,00 м</b>На открытом месте закрепить приёмник на тележке. Сначала записать стоянку. Разгон и торможение вынести за отметки.</li>
-  <li><b>02 · Снять проход на видео</b>Поставить камеру неподвижно, связать запись с журналом общим видимым событием. Повторить в обе стороны. При 0,1 уз ориентир — 97,2 с.</li>
-  <li><b>03 · Сверить среднюю скорость</b>Разделить 5 м на фактическое время между отметками и перевести в узлы. Сравнить с исходной SOG и экраном за тот же интервал. Задержку старта проверить отдельно.</li>
- </ol>
 </section>
 <footer><span>Open800 M5 · модель для экспериментов, не навигационный прибор</span><a href="#model">К модели ↑</a></footer>
 </main>
@@ -417,6 +578,304 @@ window.addEventListener('resize',draw);
 $('model').hidden=false;
 choose(mode);
 document.documentElement.dataset.ready='true';
+;(() => {
+ 'use strict';
+ const section=document.getElementById('versus');
+ const get=id=>section.querySelector('#vs-'+id);
+ const say=(id,text)=>{get(id).textContent=text;};
+ const verdict=(state,text)=>{get('verdict').dataset.state=state;say('verdict',text);};
+ const entries=['distance','time','dl','dt','open','garmin'];
+ const knots=3600/1852;
+ function value(id){
+  const raw=get(id).value.trim();
+  if(!raw) return null;
+  return /^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)?Number(raw.replace(',','.')):NaN;
+ }
+ function pretty(n){
+  if(n>0&&n<.00005) return '<0,0001';
+  return n.toFixed(4).replace('.',',');
+ }
+ const speed=n=>pretty(n)+' уз';
+ const decimal=n=>String(n).replace('.',',');
+ const positive=n=>Number.isFinite(n)&&n>0;
+ const nonnegative=n=>Number.isFinite(n)&&n>=0;
+ function compare(){
+  const [L,T,dL,dT,open,garmin]=entries.map(value);
+  const valid=[
+   positive(L),positive(T),
+   nonnegative(dL)&&(!positive(L)||dL<L),nonnegative(dT)&&(!positive(T)||dT<T),
+   open===null||nonnegative(open),garmin===null||nonnegative(garmin)
+  ];
+  entries.forEach((id,i)=>get(id).setAttribute('aria-invalid',String(!valid[i])));
+  for(const id of ['reference','open-error','garmin-error','difference']) say(id,'—');
+  say('range','');
+  say('bounds',valid[2]&&valid[3]?'· ±'+decimal(dL)+' м, ±'+decimal(dT)+' с':'· проверьте границы');
+  if(!valid[0]||!valid[1])return verdict('invalid','Длина и время должны быть числами больше нуля. Подойдут и запятая, и точка.');
+  if(!valid[2]||!valid[3])return verdict('invalid','Проверьте «Погрешности»: нужны неотрицательные границы меньше самой длины и времени.');
+  const ref=L/T*knots,lo=(L-dL)/(T+dT)*knots,hi=(L+dL)/(T-dT)*knots;
+  const uncertainty=Math.max(ref-lo,hi-ref);
+  say('reference',speed(ref));
+  say('range','По границам: '+pretty(lo)+' – '+speed(hi));
+  const a=valid[4]&&open!==null?Math.abs(open-ref):null;
+  const b=valid[5]&&garmin!==null?Math.abs(garmin-ref):null;
+  if(a!==null)say('open-error',speed(a));
+  if(b!==null)say('garmin-error',speed(b));
+  if(!valid[4]||!valid[5])return verdict('invalid','Введите скорость числом от нуля, без единиц. Нет показания — оставьте поле пустым.');
+  if(a===null||b===null)return verdict('empty','Для сравнения введите обе средние скорости. Пустое поле не считается нулём.');
+  const gap=Math.abs(a-b),limit=2*uncertainty;
+  const eps=Number.EPSILON*16*Math.max(1,ref,open,garmin,limit);
+  say('difference',speed(gap<=eps?0:gap));
+  if(gap<=eps)return verdict('equal','В этом проходе обе абсолютные ошибки равны.');
+  if(gap<=limit+eps)return verdict('uncertain','Разницу не различаем: она не больше 2U ('+speed(limit)+'). Проверьте границы погрешности.');
+  const closer=a<b?'Open800':'Garmin';
+  verdict(a<b?'open':'garmin','В этом проходе ошибка меньше у '+closer+'. Это не итог сравнения приборов.');
+ }
+ for(const id of entries)get(id).addEventListener('input',compare);
+ section.querySelector('.vs-panel').hidden=false;
+ compare();
+})();
+;(() => {
+ 'use strict';
+ const limit=16*1024*1024, epoch=631065600, toKnots=3.6/1852;
+ function check(ok,why='Нарушена структура FIT. Выберите исходный файл занятия.'){
+  if(!ok) throw new Error(why);
+ }
+ function crc(bytes,end){
+  const table=new Uint16Array(256);
+  for(let i=0;i<256;i++){
+   let v=i;
+   for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xa001:0);
+   table[i]=v;
+  }
+  let c=0;
+  for(let i=0;i<end;i++)c=(c>>>8)^table[(c^bytes[i])&255];
+  return c;
+ }
+ // FIT Record (20). Store time and the two standard unsigned speed fields only.
+ function decode(buffer){
+  const b=new Uint8Array(buffer), view=new DataView(buffer);
+  check(b[0]!==80||b[1]!==75,'Это архив ZIP. Распакуйте его и выберите файл FIT.');
+  check(b.length<=limit,'Файл больше 16 МиБ.');
+  check(b.length>=14 && b[8]===46 && b[9]===70 && b[10]===73 && b[11]===84,'Не найден заголовок FIT. Нужен оригинал занятия.');
+  const header=b[0], end=header+view.getUint32(4,true);
+  check((header===12||header===14) && (b[1]>>>4)<=2,'Неподдерживаемая версия FIT.');
+  check(end+2===b.length,'Нужен один целый FIT. Размер не совпадает с заголовком.');
+  if(header===14)check(!view.getUint16(12,true)||crc(b,12)===view.getUint16(12,true),'Ошибка контрольной суммы заголовка FIT.');
+  check(crc(b,end)===view.getUint16(end,true),'Ошибка контрольной суммы FIT. Экспортируйте оригинал заново.');
+  const defs=[],rows=[];
+  let pos=header,count=0,records=0,fast=0,normal=0,unseen=0;
+  function take(n){const p=pos;pos+=n;check(pos<=end);return p;}
+  function byte(){return b[take(1)];}
+  while(pos<end){
+   check(++count<=500000,'Превышен лимит в 500 000 сообщений FIT.');
+   const h=byte(), local=h&15;
+   check(!(h&128),'Сжатые метки времени FIT здесь не поддерживаются. Данные не показаны.');
+   check(!(h&16));
+   if(h&64){
+    byte();
+    const arch=byte(), le=arch===0;
+    check(arch<=1);
+    const num=view.getUint16(take(2),le), fields=byte(), def={num,le,size:0};
+    for(let i=0;i<fields;i++){
+     const id=byte(), width=byte(), type=byte()&31;
+     check(width>0);
+     if(num===20 && (id===253||id===73||id===6)){
+      const short=id===6;
+      check(width===(short?2:4) && type===(short?4:6) && def[id]===undefined,'Неожиданный формат полей скорости или времени FIT.');
+      def[id]=def.size;
+     }
+     if(num===0 && id===0 && width===1)def.kind=def.size;
+     def.size+=width;
+    }
+    if(h&32){
+     const extra=byte();
+     for(let i=0;i<extra;i++){const p=take(3);def.size+=b[p+1];}
+    }
+    defs[local]=def;
+    continue;
+   }
+   const d=defs[local];
+   check(d && !(h&32));
+   const p=take(d.size);
+   if(d.num===0 && d.kind!==undefined)check(b[p+d.kind]===4,'Это не FIT занятия. Экспортируйте само занятие, а не маршрут или тренировочный план.');
+   if(d.num!==20)continue;
+   check(++records<=100000,'Превышен лимит в 100 000 записей скорости.');
+   const t=d[253]===undefined?null:view.getUint32(p+d[253],d.le);
+   let s=null;
+   if(d[73]!==undefined){
+    const v=view.getUint32(p+d[73],d.le);
+    if(v!==0xffffffff)s=v;
+   }
+   const enhanced=s!==null;
+   if(s===null && d[6]!==undefined){
+    const v=view.getUint16(p+d[6],d.le);
+    if(v!==0xffff)s=v;
+   }
+   // FIT date_time below 0x10000000 is system time, not an absolute UTC date.
+   if(t===null||t===0xffffffff||t<0x10000000){if(s!==null)unseen++;continue;}
+   if(enhanced)fast++;else if(s!==null)normal++;
+   rows.push({t,k:s===null?null:s*toKnots,order:records});
+  }
+  check(records,'В файле нет записей Record. Нужен оригинал занятия.');
+  check(fast+normal+unseen,'В '+records+' записях Record нет действительных значений скорости. Из координат её не вычисляем.');
+  check(fast+normal,'Для записанной скорости нет подходящих меток UTC. Восстановить время по номеру строки нельзя.');
+  rows.sort((a,b)=>a.t-b.t);
+  const steps=[];
+  let peak=0,gaps=0,seconds=0,last=null,repeats=0;
+  for(let i=0;i<rows.length;i++){
+   const r=rows[i];
+   if(i){
+    const step=r.t-rows[i-1].t;
+    if(step)steps.push(step);else repeats++;
+    if(step>1)gaps++;
+   }
+   if(r.k!==null){
+    peak=Math.max(peak,r.k);
+    if(last!==r.t)seconds++;
+    last=r.t;
+   }
+  }
+  steps.sort((a,b)=>a-b);
+  const n=steps.length,median=n?(steps[(n-1)>>1]+steps[n>>1])/2:null;
+  return {rows,records,fast,normal,seconds,peak,gaps,repeats,median,maxStep:n?steps[n-1]:null};
+ }
+ function interval(rows,a,b){
+  if(a>b)return {error:'Конец выбран раньше начала.'};
+  const first=rows[a].t,last=rows[b].t;
+  if(first===last)return {error:'Выберите две разные секунды.'};
+  if(rows[a-1]?.t===first||rows[b+1]?.t===last)return {error:'На границе есть повторная метка времени.'};
+  let total=0;
+  for(let i=a;i<=b;i++){
+   const r=rows[i];
+   if(r.k===null)return {error:'Внутри интервала нет значения скорости.'};
+   if(i===a)continue;
+   const prev=rows[i-1],dt=r.t-prev.t;
+   if(!dt)return {error:'Внутри интервала есть повторная метка времени.'};
+   if(dt>1)return {error:'Есть разрыв между записями больше 1 с.'};
+   if(r.order!==prev.order+1)return {error:'Есть запись без UTC или нарушен порядок времени.'};
+   total+=(prev.k+r.k)*dt/2;
+  }
+  return {mean:total/(last-first),duration:last-first};
+ }
+ const stamp=t=>new Date((t+epoch)*1000).toISOString().slice(0,19);
+ const fmt=k=>k.toFixed(3).replace('.',',');
+ const tsv=rows=>['UTC\tСкорость, уз',...rows.map(r=>stamp(r.t)+'Z\t'+(r.k===null?'':fmt(r.k)))].join('\n');
+ const root=document.getElementById('o8fit');
+ const get=id=>document.getElementById('o8fit-'+id);
+ const input=get('file'),status=get('status'),result=get('result'),range=get('index'),canvas=get('chart'),box=get('tsv');
+ let data=null, token=0,from=null,to=null,xAt=null;
+ function clear(){
+  token++;data=null;input.value='';box.value='';box.hidden=true;
+  result.hidden=true;get('clear').hidden=true;status.className='';
+  for(const name of ['status','info','period','point','copied','interval'])get(name).textContent='';
+  from=to=xAt=null;get('reset').hidden=true;
+  canvas.width=1;range.max=range.value='0';range.removeAttribute('aria-valuetext');
+ }
+ function point(){
+  const r=data.rows[+range.value];
+  const text=stamp(r.t).replace('T',' ')+' UTC · '+(r.k===null?'нет скорости':fmt(r.k)+' уз');
+  get('point').textContent=text;
+  range.setAttribute('aria-valuetext',text);
+  if(xAt)get('cursor').style.left=xAt(r.t)+'px';
+ }
+ function marks(){
+  const out=get('interval'),rows=data.rows;
+  const time=i=>i===null?'—':stamp(rows[i].t).replace('T',' ');
+  out.className='';get('reset').hidden=from===null && to===null;
+  out.textContent=get('reset').hidden?'':'UTC: '+time(from)+' → '+time(to)+'. ';
+  if(from!==null && to!==null){
+   const part=interval(rows,from,to);
+   if(part.error){out.className='o8fit-error';out.textContent+=part.error+' Средняя не рассчитана.';}
+   else out.textContent+='За '+part.duration+' с по FIT: в среднем '+fmt(part.mean)+' уз.';
+  }
+  draw();
+ }
+ function draw(){
+  if(!data || !root.open || !canvas.clientWidth)return;
+  const {rows,peak}=data, first=rows[0].t,last=rows[rows.length-1].t;
+  const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const g=canvas.getContext('2d');
+  if(!g)return;
+  g.scale(scale,scale);g.font='12px system-ui';g.fillStyle='#47636c';
+  const top=Math.max(.1,Math.ceil(peak*100)/100), left=Math.ceil(g.measureText(fmt(top)).width)+10;
+  const y=k=>h-25-(h-45)*k/top;
+  xAt=t=>left+(w-left-5)*(t-first)/Math.max(1,last-first);
+  get('cursor').style.left=xAt(rows[+range.value].t)+'px';
+  if(from!==null && to!==null && to>from){
+   g.fillStyle='#e5f3f0';g.fillRect(xAt(rows[from].t),15,xAt(rows[to].t)-xAt(rows[from].t),h-40);
+   g.fillStyle='#47636c';
+  }
+  g.fillText('уз',2,12);g.strokeStyle='#d5e5e3';
+  for(const k of [top,top/2,0]){
+   g.fillText(fmt(k),2,y(k)+4);
+   g.beginPath();g.moveTo(left,y(k));g.lineTo(w-4,y(k));g.stroke();
+  }
+  g.fillText(stamp(first).slice(11),left,h-5);
+  if(last>first){g.textAlign='right';g.fillText(stamp(last).slice(11),w-4,h-5);}
+  g.strokeStyle=g.fillStyle='#00665c';g.lineWidth=1.5;g.beginPath();
+  let previous=null;
+  for(const r of rows){
+   if(r.k===null){previous=null;continue;}
+   const x=xAt(r.t),v=y(r.k);
+   if(previous && r.t===previous.t+1 && r.order===previous.order+1)g.lineTo(x,v);else g.moveTo(x,v);
+   g.fillRect(x-1.3,v-1.3,2.6,2.6);previous=r;
+  }
+  g.stroke();
+ }
+ function show(d){
+  data=d;
+  const {rows,records,fast,normal,seconds,gaps,repeats,median,maxStep}=d, first=rows[0].t,last=rows[rows.length-1].t;
+  status.textContent='Время и скорость: '+(fast+normal)+' из '+records+' записей. Секунд со скоростью: '+seconds+' из '+(last-first+1)+'.';
+  get('info').textContent='enhanced_speed: '+fast+' · speed: '+normal+' · без скорости при известном времени: '+(rows.length-fast-normal)+' · без UTC: '+(records-rows.length)+'. '+(median===null?'Одна метка времени.':'Шаг между метками: медиана '+String(median).replace('.',',')+' с, максимум '+maxStep+' с. Интервалов > 1 с: '+gaps+'.')+(repeats?' Повторных меток: '+repeats+'.':'');
+  get('period').textContent='UTC: '+stamp(first).replace('T',' ')+' — '+stamp(last).replace('T',' ')+'.';
+  result.hidden=false;range.max=String(rows.length-1);range.value='0';range.disabled=rows.length===1;
+  point();draw();
+ }
+ input.addEventListener('change',async()=>{
+  const f=input.files[0];if(!f)return;
+  clear();const current=token;
+  get('clear').hidden=false;status.textContent='Проверяем FIT…';
+  try{
+   check(f.size<=limit,'Файл больше 16 МиБ. Если это ZIP, сначала распакуйте архив.');
+   const buffer=await f.arrayBuffer();
+   if(current===token)show(decode(buffer));
+  }catch(e){
+   if(current!==token)return;
+   result.hidden=true;data=null;status.className='o8fit-error';
+   status.textContent=e.constructor===Error?e.message:'Не удалось прочитать файл FIT.';
+  }
+ });
+ get('clear').addEventListener('click',clear);
+ get('from').addEventListener('click',()=>{from=+range.value;marks();});
+ get('to').addEventListener('click',()=>{to=+range.value;marks();});
+ get('reset').addEventListener('click',()=>{from=to=null;marks();});
+ range.addEventListener('input',()=>{if(data)point();});
+ get('copy').addEventListener('click',()=>{
+  if(!data)return;
+  box.value=tsv(data.rows);box.hidden=false;box.focus();box.select();
+  let done=false;
+  try{done=document.execCommand('copy');}catch{}
+  if(done){box.hidden=true;box.value='';get('copy').focus();}
+  get('copied').textContent=(done?'Скопировано.':'Скопируйте выделенный текст вручную.')+' Только UTC и узлы. Пропуски скорости — пустые ячейки, записи без UTC исключены.';
+ });
+ root.addEventListener('toggle',draw);
+ if(typeof ResizeObserver==='function')new ResizeObserver(draw).observe(canvas);
+ else window.addEventListener('resize',draw);
+ root.hidden=false;
+})();
+;(() => {
+ const box=document.getElementById('o8fit');
+ function reveal(){
+  const hash=location.hash;
+  if(hash!=='#o8fit'&&hash!=='#bench'&&hash!=='#vs-extra')return;
+  (hash==='#o8fit'?box:document.getElementById('vs-extra')).open=true;
+  requestAnimationFrame(()=>document.querySelector(hash).scrollIntoView({block:'start'}));
+ }
+ document.querySelectorAll('a[href="#o8fit"]').forEach(link=>link.addEventListener('click',()=>{box.open=true;}));
+ window.addEventListener('hashchange',reveal);
+ reveal();
+})();
 </script>
 </body>
 </html>
