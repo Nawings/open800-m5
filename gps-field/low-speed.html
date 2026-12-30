@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Дрейф 0,1 уз и качка мачты · Open800 M5</title>
+<meta name="description" content="Чему учат независимые тесты Garmin и как проверить малую скорость яхты. Интерактивная модель шума, фильтра и качки.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e38;--muted:#47636c;--teal:#00665c;--line:#d1dfdf;--tint:#e5f3f0}
+body{margin:0;color:var(--ink);background:#f2f5f5;font:16px/1.48 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:18px auto 34px}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+header,nav,.row,.tabs,.bar,label,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row,label,footer{justify-content:space-between}
+header,footer,.small{font-size:13px;color:var(--muted)}
+header>a{font-weight:750;letter-spacing:.04em}
+nav{gap:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.8vw,46px);line-height:1.13;letter-spacing:-.036em;text-wrap:balance}
+h2{font-size:clamp(21px,2.4vw,27px);line-height:1.23;letter-spacing:-.025em}
+h3{font-size:17px;line-height:1.3}
+p{max-width:84ch}
+section{scroll-margin:16px}
+.intro{margin:26px 0 20px}
+.intro p{margin-top:11px;font-size:clamp(16px,1.5vw,19px);max-width:86ch}
+.eyebrow{display:block;color:var(--teal);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;min-width:0;padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:14px}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px}
+.text{margin-top:16px}
+.text h2{margin-bottom:16px}
+.text p{margin-top:6px;color:#304e59}
+.text h3{color:#14434a}
+button,input,select{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{padding:8px 13px;border:1px solid #a9bfbe;border-radius:8px;background:#fff;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+button[aria-pressed=true]{color:white;border-color:var(--teal);background:var(--teal)}
+:focus-visible{outline:3px solid #c17a09;outline-offset:3px}
+.tabs{margin:13px 0 12px}
+.tabs button{font-weight:600;font-size:15px}
+#explain{margin-top:7px;min-height:44px;font-size:14px;color:var(--muted)}
+#chart{display:block;width:100%;height:258px;touch-action:pan-y;cursor:crosshair;margin-top:8px}
+input[type=range]{width:100%;margin:1px 0 5px;min-height:30px;display:block;cursor:pointer}
+input:disabled{cursor:default}
+#time{margin:0 0 5px}
+#legend{gap:0 16px}
+.bar label{min-height:32px;font-size:14px;gap:4px;cursor:pointer}
+.bar label input{margin:0 3px 0 0;width:16px;height:16px}
+.bar label i{display:inline-block;width:16px;border-top:3px solid}
+aside h3{margin-bottom:14px}
+aside label{font-size:14px;font-weight:600}
+aside output,.metric{color:var(--teal);font-weight:700}
+aside select{margin-top:5px;width:100%;background:#f9fbfc}
+.note{padding:12px;margin:15px 0;background:var(--tint);border-radius:9px;color:#0c4e50;font-size:14px}
+.note strong{font-size:18px;display:block;margin-bottom:3px}
+aside p{font-size:14px;margin:7px 0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin:9px 0}
+th,td{border-bottom:1px solid #e1e9ed;padding:6px 5px}
+th{font-size:13px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:nth-child(2){background:#f0f7f6;font-weight:600}
+#motion{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:#fff5e3;color:#704002;padding:8px 12px;border-radius:8px;font-size:14px;margin-top:10px}
+#motion[hidden],.js[hidden]{display:none}
+.plan{background:#e5f3f0;border-color:#c3dfda}
+.plan ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:18px 26px}
+.plan li b{display:block;color:var(--teal);margin-bottom:5px}
+footer{margin-top:18px}
+@media(max-width:850px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ aside.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+ aside h3{margin:0;grid-column:1/-1}
+ .note{margin:0}
+ .plan ol{grid-template-columns:1fr;gap:13px}
+ header{gap:12px}
+}
+@media(max-width:630px){
+ main{width:94%;margin-top:14px}
+ .card{padding:14px}
+ .tabs{gap:6px}
+ .tabs button{font-size:14px;padding:8px 10px}
+ #chart{height:216px}
+ #explain{min-height:0}
+ table,th{font-size:12px}
+ th,td{padding:6px 2px}
+ aside.card{display:block}
+ aside h3{margin-bottom:12px}
+ .note{margin:14px 0}
+ #legend{gap:2px 10px}
+ .bar label{font-size:13px}
+ #table td:first-child{max-width:83px}
+ #cursor{font-size:13px}
+ .columns{grid-template-columns:1fr}
+ .intro{margin:22px 0 16px}
+}
+@media(max-width:360px){.card{padding:10px}table,th{font-size:11px}nav{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <a href="index.html#drive-result">← OPEN800 / M5 · AN181</a>
+ <nav aria-label="На странице"><a href="#model">Модель</a><a href="#garmin">Опыты с Garmin</a><a href="#bench">Стенд</a></nav>
+</header>
+<div class="intro">
+ <span class="eyebrow">Исследование · без изменений плат и профиля AN181</span>
+ <h1>Как отличить дрейф 0,1 уз от шума GPS?</h1>
+ <p>На таком ходу яхта смещается всего на <b>5,1 см за секунду</b>. Даже маленький приёмник может оценить скорость по <a href="https://www.mdpi.com/1999-4893/17/1/2">доплеровскому сдвигу сигналов спутников</a>, не вычитая две неточные позиции. Но на мачте он измеряет движение <b>антенны</b>, а не только корпуса.</p>
+</div>
+<noscript><p class="card">Для графика включите JavaScript. Выводы и план проверки доступны ниже без скриптов.</p></noscript>
+<section class="js" id="model" aria-labelledby="model-title" hidden>
+ <div class="row"><h2 id="model-title">Что покажет прибор?</h2><b class="small">Синтетическая модель · 10 Гц · не замер с яхты</b></div>
+ <div class="tabs" id="modes" role="group" aria-label="Сценарий">
+  <button data-mode="steady">Дрейф</button><button data-mode="stop">Стоянка</button>
+  <button data-mode="mast">Качка</button><button data-mode="step">Старт и стоп</button>
+  <button data-mode="turn">Повороты</button><button data-mode="gap">Пропуски</button>
+ </div>
+ <div class="grid">
+  <article class="card">
+   <div class="row"><h3>Скорость над грунтом (SOG), уз</h3><strong id="cursor" class="metric"></strong></div>
+   <p id="explain"></p>
+   <div id="motion" hidden><span>Крен <b id="roll"></b></span><span>Скорость поперёк курса <b id="lateral"></b></span></div>
+   <svg id="chart" role="img" aria-label="Синтетические скорости за 24 секунды. Передвигайте ползунок для чтения значений в таблице."></svg>
+   <input type="range" min="0" max="240" step="1" value="120" aria-label="Время на графике" id="time">
+   <div id="legend" class="bar" role="group" aria-label="Показать линии на графике"></div>
+   <table id="table" aria-label="Показания в узлах">
+    <thead><tr><th>Канал, уз</th><th>Курсор</th><th>Среднее</th><th>p95</th><th>RMSE</th></tr></thead>
+    <tbody id="metrics"></tbody>
+   </table>
+   <p class="small">Двигайте ползунок под графиком. Статистика — за 24 с без пустых значений. p95 — уровень, который не превышают 95% показаний; RMSE — среднеквадратичная ошибка относительно заданного хода корпуса.</p>
+  </article>
+  <aside class="card" aria-label="Условия модели">
+   <h3>Условия модели</h3>
+   <div><label for="speed">Ход корпуса <output id="sText" for="speed"></output></label><input id="speed" type="range" min="1" max="5" step="1" value="1"></div>
+   <div><label for="tau">Сглаживание τ <output id="tText" for="tau"></output></label><input id="tau" type="range" min="5" max="30" step="1" value="10"></div>
+   <div><label for="noise">Шум σ на ось <output id="nText" for="noise"></output></label><input id="noise" type="range" min="0" max="100" step="5" value="35"></div>
+   <div><label for="tc">Время корреляции шума</label><select id="tc"><option value="0.2">0,2 с · короткое</option><option value="2">2 с · длительное</option></select></div>
+   <div class="note"><strong id="lag"></strong>До 90% резкого изменения хода без шума, от первого нового отсчёта. Это задержка фильтра, не приёмника.</div>
+   <div><p><b>Скаляр:</b> сглаживаем длину вектора скорости. Даже в покое шум даёт положительную скорость.</p>
+    <p><b>Вектор:</b> сглаживаем скорости на север и восток отдельно, затем считаем длину.</p>
+    <p class="small">Один пример шума AR(1), не запись Garmin или AN181. При смене сценария шум и курсор сбрасываются.</p>
+   </div>
+  </aside>
+ </div>
+</section>
+<section class="card text" id="garmin" aria-labelledby="garmin-title">
+ <h2 id="garmin-title">Что проверили владельцы Garmin</h2>
+ <div class="columns">
+  <div><h3>Шесть часов на неподвижной опоре</h3>
+   <p>У <a href="https://logiqx.github.io/gps-details/devices/garmin/testing/2025-02-10-static/">Michael George (Logiqx)</a> 95% показаний не превышали <b>0,054 уз</b> на fēnix 7 Pro и <b>0,073 уз</b> на Forerunner 255. Это поле <code>sog</code> приложения APPro в файле FIT, не экран часов. Такой тест измеряет шум на стоянке, а не точность при движении.</p>
+  </div>
+  <div><h3>Один маршрут, разные графики</h3>
+   <p>В <a href="https://logiqx.github.io/gps-details/devices/garmin/filtering/">сравнении профилей Logiqx</a> запись Kayaking сильнее сглаживала изменения, чем Other. На <a href="https://www.seabreeze.com.au/forums/Windsurfing/Gps/Garmin-Fenix-7?page=2">SeaBreeze участник K888</a> заметил у fēnix 7 задержку пиков на несколько секунд. Это виндсёрфинг, не тест малой скорости.</p>
+  </div>
+  <div><h3>Часы и картплоттер — разные приборы</h3>
+   <p>В <a href="https://www8.garmin.com/manuals/webhelp/GUID-3A4F9C4A-8735-46C0-8DA9-65F11400B150/EN-US/GUID-C950F63E-2687-4B1D-AAF7-F67CE6B05EFF.html">руководстве quatix 8</a> есть текущая и средняя SOG, но алгоритм малой скорости часов не раскрыт. <a href="https://www8.garmin.com/manuals/webhelp/GUID-3E67C80C-0812-4EEC-BC60-699751B9CF6F/EN-US/GUID-173D310E-9188-4FF7-8767-61EF7D1317D7.html">Speed Filter</a> описан для картплоттеров GPSMAP.</p>
+  </div>
+  <div><h3>Сглаживание по двум позициям</h3>
+   <p><a href="https://github.com/pintail105/SailingTools/blob/63a453594e323e02c5ac92a75ab5018fa80c4f24/source/SailingToolsApp.mc#L107-L134">SailingTools</a> — стороннее приложение для часов Garmin, не штатная функция. Его алгоритм делит смещение на разность меток времени. В заполненном буфере из 10 позиций — 9 интервалов, при 1 Гц это около 9 с.</p>
+  </div>
+ </div>
+</section>
+<section class="card text" aria-labelledby="m5">
+ <h2 id="m5">Что попробуем на Open800</h2>
+ <div class="columns">
+  <div><h3>Разделить запись и индикацию</h3>
+   <p>Сохранять исходную SOG приёмника, время, качество решения и обе компоненты скорости. Для экрана сравнить с ней экспоненциальное сглаживание (EMA) по северу и востоку с <b>τ = 0,5 с</b> и фактическим интервалом между измерениями. Это кандидат, не настройка прошивки.</p>
+   <p>Слабый дрейф не обнулять. При сомнении помечать его как неуверенный, без свежих данных показывать «—». В нашем контрольном варианте с окном ровно 10 с скорость по смещению запаздывает: при резком старте по прямой половину хода увидим лишь через 5 с.</p>
+  </div>
+  <div><h3>Отделить качку от хода</h3>
+   <p>При условном плече 11 м и синусоидальном крене ±3° с периодом 4 с антенна движется поперёк курса со скоростью <b>до 1,76 уз</b>. Это расчёт, не обмер мачты. Простое сглаживание такую качку не устраняет.</p>
+   <p>В модели мы точно знаем движение мачты и вычитаем его до фильтра. На лодке сначала нужны замер плеча, ориентация и синхронизация гироскопа с GPS. Такой компенсации пока нет. Даже после неё SOG — скорость над грунтом, а не относительно воды.</p>
+  </div>
+ </div>
+</section>
+<section class="card text plan" id="bench" aria-labelledby="bench-title">
+ <h2 id="bench-title">Как проверить 0,1 уз без второго GPS</h2>
+ <ol>
+  <li><b>01 · Разметить 5,00 м</b>На открытом месте закрепить приёмник на тележке. Сначала записать стоянку. Разгон и торможение вынести за отметки.</li>
+  <li><b>02 · Снять проход на видео</b>Поставить камеру неподвижно, связать запись с журналом общим видимым событием. Повторить в обе стороны. При 0,1 уз ориентир — 97,2 с.</li>
+  <li><b>03 · Сверить среднюю скорость</b>Разделить 5 м на фактическое время между отметками и перевести в узлы. Сравнить с исходной SOG и экраном за тот же интервал. Задержку старта проверить отдельно.</li>
+ </ol>
+</section>
+<footer><span>Open800 M5 · модель для экспериментов, не навигационный прибор</span><a href="#model">К модели ↑</a></footer>
+</main>
+<script>
+'use strict';
+const SogLab = (() => {
+  const KNOTS = 3600 / 1852, WEEK = 604800000, FRESH = 350;
+  function makeSog({source = 'vector', tau = 0.5} = {}) {
+    if (!['vector', 'scalar'].includes(source) || !Number.isFinite(tau) || tau < 0)
+      throw new RangeError('Expected source vector/scalar and nonnegative tau in seconds');
+    let tow, at, n, e, clock;
+    function reset() { tow = null; clock = at = -Infinity; n = e = NaN; }
+    reset();
+    function checkTime(now) {
+      if (!Number.isFinite(now) || now < clock) throw new RangeError('Use monotonic milliseconds');
+      clock = now;
+    }
+    function read(now) {
+      checkTime(now);
+      return now - at <= FRESH ? Math.hypot(n, e) * KNOTS : null;
+    }
+    function push(p, now) {
+      checkTime(now);
+      const {towMs: t, ageMs: age = 0} = p;
+      if (!Number.isInteger(t) || t < 0 || t >= WEEK ||
+          !Number.isFinite(age) || age < 0 || age > FRESH) return null;
+      const dt = tow === null ? null : (t - tow + WEEK) % WEEK;
+      // Old datagrams never rewind the stream. A no-fix update can revoke the
+      // current epoch (TopV7 heartbeat), but a repeat must not restore it.
+      if (dt > WEEK / 2) return null;
+      if (dt === 0) {
+        if (p.valid !== true) at = -Infinity;
+        return null;
+      }
+      const scalar = source === 'scalar';
+      const x = scalar ? p.sogMps : p.northMps, y = scalar ? 0 : p.eastMps;
+      if (p.valid !== true || !Number.isFinite(x) || !Number.isFinite(y) || (scalar && x < 0)) {
+        // An unsynchronised startup heartbeat (e.g. t=0) cannot anchor the week.
+        if (tow !== null) tow = t;
+        at = -Infinity;
+        return null;
+      }
+      tow = t;
+      if (dt === null || dt > FRESH || now - at > FRESH || tau === 0) {
+        n = x; e = y;
+      } else {
+        const a = -Math.expm1(-dt / (1000 * tau));
+        n += a * (x - n);
+        e += a * (y - e);
+      }
+      at = now - age;
+      return read(now);
+    }
+    return {push, read, reset};
+  }
+  return {KNOTS, makeSog};
+})();
+const SogSim = (() => {
+  const {KNOTS, makeSog} = SogLab;
+  const OMEGA = 2*Math.PI/4, ROLL = 3*Math.PI/180;
+  const mastEast = t => 11*Math.cos(ROLL*Math.sin(OMEGA*t))*ROLL*OMEGA*Math.cos(OMEGA*t);
+  // A pair of standard normals from a seeded PRNG. AR(1) sigma is per axis, stationary.
+  function normals(seed) {
+    let state = seed >>> 0;
+    function uniform() {
+      state = (Math.imul(state,1664525)+1013904223) >>> 0;
+      return (state+.5)/4294967296;
+    }
+    return () => {
+      const r = Math.sqrt(-2*Math.log(uniform())), a = 2*Math.PI*uniform();
+      return [r*Math.cos(a),r*Math.sin(a)];
+    };
+  }
+  function simulate({mode = 'step', speed = .2, tau = .5, sigma = .035,
+                     tc = .2, seed = 810, samples = 241} = {}) {
+    const rng = normals(seed), s = speed/KNOTS;
+    const rho = Math.exp(-.1/tc), innovation = sigma*Math.sqrt(1-rho*rho);
+    const scalar = makeSog({source:'scalar',tau}), vector = makeSog({tau});
+    const corrected = makeSog({tau}), late = makeSog({tau});
+    const series = [];
+    let dn=0, de=0;
+    for (let i=0; i<samples; ++i) {
+      const t = i/10, now = 100*i;
+      let north=s, east=0;
+      if (mode==='step' && (t<5 || t>=17)) north=0;
+      if (mode==='turn' && t>=8) { north=0; east=t>=16 ? -s : s; }
+      if (mode==='gap' && t>=12.5) north=s/2;
+      const truth = KNOTS*Math.hypot(north,east);
+      const [x,y] = rng();
+      dn = i ? rho*dn+innovation*x : sigma*x;
+      de = i ? rho*de+innovation*y : sigma*y;
+      const received = mode!=='gap' || !((i%10===1 && i<100) || (i>=120 && i<135));
+      const row = {t,truth,received,raw:null};
+      if (received) {
+        const northMps = north+dn, eastMps = east+de+(mode==='mast'?mastEast(t):0);
+        const sogMps = Math.hypot(northMps,eastMps);
+        const p = {towMs:now, valid:true, northMps,eastMps,sogMps};
+        row.raw = KNOTS*sogMps;
+        scalar.push(p,now);
+        vector.push(p,now);
+        if (mode==='mast') {
+          row.corrected = corrected.push({...p,eastMps:eastMps-mastEast(t)},now);
+          row.late = late.push({...p,eastMps:eastMps-mastEast(t-.1)},now);
+        }
+      }
+      // A caller receives no new measurement during packet loss. It can still poll display age.
+      row.scalar=scalar.read(now);
+      row.vector=vector.read(now);
+      series.push(row);
+    }
+    return series;
+  }
+  function stats(series,key) {
+    const rows = series.filter(r=>Number.isFinite(r[key]));
+    if (!rows.length) return null;
+    const v = rows.map(r=>r[key]).sort((a,b)=>a-b);
+    const q = p=>v[Math.round(p*(v.length-1))], avg = f=>rows.reduce((z,r)=>z+f(r),0)/rows.length;
+    const mean = avg(r=>r[key]), truth = avg(r=>r.truth);
+    return {n:v.length, mean, bias:mean-truth, p05:q(.05), median:q(.5), p95:q(.95),
+      sd:Math.sqrt(avg(r=>(r[key]-mean)**2)), rmse:Math.sqrt(avg(r=>(r[key]-r.truth)**2)),
+      ge01Pct:100*avg(r=>Number(r[key]>=.1))};
+  }
+  return {simulate, stats, mastEast};
+})();
+const $=id=>document.getElementById(id);
+const fmt=(x,k=3)=>Number.isFinite(x)?x.toFixed(k).replace('.',','):'—';
+const txt=(id,x)=>$(id).textContent=x;
+const notes={
+ step:'Ход начинается на 5-й секунде и прекращается на 17-й. Сравните, как быстро меняются показания и остаётся ли скорость после остановки.',
+ stop:'Корпус неподвижен. Положительные значения возникают из-за шума N/E. Увеличьте время корреляции: сглаживание станет менее эффективным.',
+ steady:'Ход постоянный, на север. Переключитесь между «Дрейф» и «Стоянка»: при 0,1 уз показания могут пересекаться даже после фильтра.',
+ turn:'На 8-й секунде поворот на 90°, на 16-й — разворот на 180°. Ход не изменился, но старый и новый векторы частично гасят друг друга.',
+ gap:'Сначала пропускается каждый десятый пакет. С 12,0 до 13,5 с нет новых данных. После 350 мс без обновления — прочерк; восстановление без старого значения.',
+ mast:'Условное плечо 11 м, крен ±3°, период 4 с. Антенна движется поперёк курса. Сравните точную поправку и ту же поправку с опозданием на 100 мс. Сдвиньте курсор: при нулевом крене боковая скорость максимальна.'
+};
+const colors={truth:'#112c3f',raw:'#526e85',scalar:'#ad5200',vector:'#006e6d',corrected:'#376f22',late:'#953982'};
+const titles={truth:'Ход корпуса',raw:'Антенна',scalar:'Скаляр',vector:'Вектор',corrected:'С поправкой',late:'Сдвиг 100 мс'};
+let mode='steady', series=[], keys=[], visible=new Set(), W=0, chartH=0;
+const left=38,right=13;
+function choose(newMode){
+ mode=newMode;
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ $('speed').disabled=mode==='stop';
+ $('noise').value=['gap','mast','turn'].includes(mode)?0:35;
+ $('time').value=({step:60,gap:126,turn:163,mast:80,steady:120,stop:120})[mode];
+ txt('explain',notes[mode]);
+ $('motion').hidden=mode!=='mast';
+ keys=['truth','raw','scalar','vector'].concat(mode==='mast'?['corrected','late']:[]);
+ visible=new Set(keys);
+ $('legend').innerHTML=keys.map(k=>'<label><input type="checkbox" checked value="'+k+'"><i style="border-color:'+colors[k]+'"></i>'+titles[k]+'</label>').join('');
+ recalc();
+}
+function recalc(){
+ const tau=+$('tau').value/20,speed=mode==='stop'?0:+$('speed').value/10,sigma=+$('noise').value/1000;
+ txt('sText',fmt(speed,1)+' уз');txt('tText',fmt(tau,2)+' с');txt('nText',fmt(sigma*1000,0)+' мм/с');
+ txt('lag','+'+fmt((Math.ceil(Math.log(10)*tau*10)-1)/10,1)+' с');
+ for(const [input,output] of [['speed','sText'],['tau','tText'],['noise','nText']])
+  $(input).setAttribute('aria-valuetext',$(output).textContent);
+ series=SogSim.simulate({mode,tau,speed,sigma,tc:+$('tc').value});
+ $('metrics').innerHTML=keys.map(k=>{
+  const s=SogSim.stats(series,k);
+  return '<tr><td style="color:'+colors[k]+';font-weight:600">'+titles[k]+'</td><td id="v'+k+'"></td><td>'+fmt(s.mean)+'</td><td>'+fmt(s.p95)+'</td><td>'+fmt(s.rmse)+'</td></tr>';
+ }).join('');
+ draw();
+}
+function xx(t){return left+(W-left-right)*t/24}
+function draw(){
+ if($('model').hidden)return;
+ const svg=$('chart'); W=svg.clientWidth; chartH=svg.clientHeight;
+ const top=10,bot=chartH-26;
+ const plotted=keys.filter(k=>visible.has(k));
+ const peak=Math.max(.15,...series.flatMap(r=>plotted.map(k=>r[k]??0)));
+ const interval=peak<=.25?.05:peak<=.5?.1:peak<=1?.2:.5;
+ const ceiling=interval*Math.ceil(peak*1.03/interval);
+ const yy=v=>bot-(bot-top)*v/ceiling;
+ function line(a,b,c,d,color){return '<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+color+'"/>'}
+ function label(x,y,t,align){return '<text x="'+x+'" y="'+y+'" font-size="11" fill="#46616f" text-anchor="'+align+'">'+t+'</text>'}
+ let html='';
+ if(mode==='gap')html+='<rect x="'+xx(12)+'" y="'+top+'" width="'+(xx(13.5)-xx(12))+'" height="'+(bot-top)+'" fill="#fff1d9"/>';
+ for(let v=0;v<=ceiling+.0001;v+=interval)html+=line(left,yy(v),W-right,yy(v),'#d7e3e7')+label(left-6,yy(v)+4,fmt(v,interval<.1?2:1),'end');
+ for(let i=0;i<=24;i+=W<490?6:3)html+=line(xx(i),top,xx(i),bot,'#e5edef')+label(xx(i),bot+18,i===24?'24 с':i,'middle');
+ for(const k of ['raw','scalar','vector','late','corrected','truth']){
+  if(!visible.has(k))continue;
+  let points='',cmd='M';
+  for(const r of series){
+   if(!Number.isFinite(r[k])){cmd='M';continue}
+   points+=cmd+xx(r.t).toFixed(1)+' '+yy(r[k]).toFixed(1);cmd='L';
+  }
+  html+='<path data-series="'+k+'" fill="none" stroke="'+colors[k]+'" stroke-width="'+(k==='raw'?1.25:k==='vector'?2.7:2)+'" '+(k==='truth'?'stroke-dasharray="6 4"':'')+' d="'+points+'"/>';
+ }
+ svg.innerHTML=html+'<line id="pick" y1="'+top+'" y2="'+bot+'" stroke="#2b4859" stroke-dasharray="2 2"/>';
+ cursor();
+}
+function cursor(){
+ const r=series[+$('time').value];
+ $('time').setAttribute('aria-valuetext',fmt(r.t,1)+' с');
+ if(mode==='mast'){
+  const roll=3*Math.sin(Math.PI*r.t/2), lateral=SogSim.mastEast(r.t)*SogLab.KNOTS;
+  txt('roll',fmt(Math.abs(roll)<.005?0:roll,2)+'°');
+  txt('lateral',fmt(Math.abs(lateral)<.005?0:lateral,2)+' уз');
+ }
+ txt('cursor',fmt(r.t,1)+' с'+(r.received?'':r.vector===null?' · нет данных':' · ждём пакет'));
+ for(const k of keys)txt('v'+k,fmt(r[k]));
+ for(const attr of ['x1','x2'])$('pick').setAttribute(attr,xx(r.t));
+}
+$('modes').onclick=e=>{if(e.target.dataset.mode)choose(e.target.dataset.mode)};
+$('legend').onchange=e=>{const box=e.target;box.checked?visible.add(box.value):visible.delete(box.value);draw()};
+for(const id of ['tau','speed','noise','tc'])$(id).oninput=recalc;
+$('time').oninput=cursor;
+function pick(e){
+ $('time').value=Math.round(240*(e.clientX-$('chart').getBoundingClientRect().left-left)/(W-left-right));cursor();
+}
+$('chart').onpointerdown=pick;
+$('chart').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)};
+window.addEventListener('resize',draw);
+$('model').hidden=false;
+choose(mode);
+document.documentElement.dataset.ready='true';
+</script>
+</body>
+</html>
